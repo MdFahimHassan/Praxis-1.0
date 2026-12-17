@@ -27,23 +27,21 @@ if (root && html.classList.contains('intro-on')) {
 }
 
 function run(root: HTMLElement) {
-  const SLOW = 1.05; // one knob for the whole intro: higher is slower
+  const SLOW = 1.35; // one knob for the whole intro: higher is slower
   const q = gsap.utils.selector(root);
   const mist = root.querySelector<HTMLElement>('.shb-mist')!;
-  const canvas = root.querySelector<HTMLCanvasElement>('.shb-cotton')!;
+  const rim = root.querySelector<HTMLElement>('.shb-rim')!;
+  const fly = root.querySelector<HTMLElement>('.shb-fly')!;
   const bloom = root.querySelector<SVGSVGElement>('.shb-bloom')!;
   const bud = q('.shb-bud-g');
-  const seeds = q('.shb-seed');
-  const stems = q('.shb-stem');
+  const seed = q('.shb-seed');
+  const stem = q('.shb-stem');
   const [leafL, leafR] = [q('.shb-lf1'), q('.shb-lf2')];
   const flower = q('.shb-flower');
-  const pts = q('.shb-pt') as unknown as SVGGElement[];
-  const inner = q('.shb-in') as unknown as SVGGElement[];
+  const pts = Array.from(root.querySelectorAll<SVGGElement>('.shb-pt'));
+  const inner = Array.from(root.querySelectorAll<SVGGElement>('.shb-in'));
   const ctr = q('.shb-ctr');
   const dots = q('.shb-dots');
-  const pod = q('.shb-pod');
-  const [halfL, halfR] = [q('.shb-hl'), q('.shb-hr')];
-  const lint = q('.shb-lint');
 
   /* a petal's angle, wrapped so it unfurls the short way round */
   const ang = (el: Element) => { const a = Number((el as SVGElement).dataset.a); return a > 180 ? a - 360 : a; };
@@ -57,11 +55,9 @@ function run(root: HTMLElement) {
   gsap.set(pts, { svgOrigin: '0 0', rotation: 0, scale: .2 });
   gsap.set(inner, { svgOrigin: '0 0', rotation: (_i, el) => ang(el) - 40, scale: 0 });
   gsap.set([ctr, dots], { svgOrigin: '0 0', scale: 0 });
-  gsap.set(pod, { svgOrigin: '0 14', scale: .2 });
-  gsap.set([halfL, halfR], { svgOrigin: '0 14' });
-  gsap.set(lint, { svgOrigin: '0 -10', scale: .7 });
 
   let ended = false;
+  let flyTl: gsap.core.Timeline | undefined;
   const ac = new AbortController();
   const bail = window.setTimeout(() => finish(), 10000); // never leave the page covered
   const finish = () => {
@@ -71,6 +67,7 @@ function run(root: HTMLElement) {
     open();
     ac.abort();
     tl.kill();
+    flyTl?.kill();
     html.classList.remove('intro-on');
     root.remove();
   };
@@ -79,6 +76,7 @@ function run(root: HTMLElement) {
     if (ended) return;
     open();
     tl.kill();
+    flyTl?.kill();
     gsap.to(root, { opacity: 0, duration: .2, ease: 'none', onComplete: finish });
   };
   const hold = { signal: ac.signal };
@@ -91,120 +89,146 @@ function run(root: HTMLElement) {
     skip();
   }, hold);
 
-  /* The cotton. One puff is drawn once, then stamped on a canvas, which stays cheap even when the
-     whole screen is covered. The puffs fly out of the pod to a grid that hides everything, the mist
-     is dropped behind them, and they blow away to show the hero. */
-  const COVER = .65; // clock time at which every puff has landed
-  const END = 1.6;
-  const prepareCotton = () => {
+  /* the growing circle: a hole in the mist layer, with an orange sunrise ring on its edge */
+  const canClip = typeof CSS !== 'undefined' && CSS.supports('clip-path', 'path("M0 0H1V1Z")');
+  const iris = { r: 0 };
+  const k = root.querySelector<HTMLElement>('.shb-stage')!.clientWidth / 120; // px per bloom unit (layout size, ignores the pop-in scale)
+  const circle = (cx: number, cy: number, r: number) =>
+    `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  const draw = () => {
+    const W = root.clientWidth, H = root.clientHeight, cx = W / 2, cy = H / 2, r = iris.r;
+    const ro = r + 12 * k + r * .08; // at r = 0 the ring is exactly the bloom's orange centre
+    mist.style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${circle(cx, cy, r)}")`;
+    rim.style.clipPath = `path(evenodd,"${circle(cx, cy, ro)}${circle(cx, cy, r)}")`;
+  };
+  const rMax = Math.hypot(root.clientWidth, root.clientHeight) / 2 + 4;
+  if (canClip) draw(); // start with the ring hidden at the centre
+
+  /* 3 loose petals blow off the bloom and settle onto the hero's own petals.
+     Built and measured before the timeline starts, so the reveal frame has no layout work to do. */
+  const prepareBlow = () => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const d = root.querySelector('.shb-pt path')!.getAttribute('d')!;
+    const br = bloom.getBoundingClientRect();
     const W = root.clientWidth, H = root.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // soft shapes don't need more
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    const ctx = canvas.getContext('2d')!;
-    ctx.scale(dpr, dpr);
+    const heroPetals = Array.from(document.querySelectorAll<HTMLElement>('.hero .petals i'));
+    const onScreen = heroPetals.length > 8 && heroPetals[0].offsetParent !== null; // hidden on phones
+    const clamp = gsap.utils.clamp;
+    const targets = onScreen
+      ? [2, 5, 8].map((n) => { // the red ones, so the hand-off is seamless
+          const r = heroPetals[n].getBoundingClientRect();
+          return [clamp(24, W - 24, r.left + r.width / 2), clamp(24, H - 24, r.top + r.height / 2)];
+        })
+      : [[W * .86, H * .16], [W * .7, H * .08], [W * .94, H * .3]];
+    const spin = [200, -160, 250];
+    const sEnd = clamp(.14, .5, 26 / (56 * k)); // lands about as big as a hero petal
 
-    const css = getComputedStyle(html);
-    const colour = (name: string) => css.getPropertyValue(name).trim();
-    const puff = document.createElement('canvas');
-    puff.width = puff.height = 256;
-    const pc = puff.getContext('2d')!;
-    const lobes = [[0, 0, 82], ...[0, 1, 2, 3, 4, 5, 6].map((n) => {
-      const a = (n / 7) * Math.PI * 2;
-      return [Math.cos(a) * 72, Math.sin(a) * 72, 48];
-    })];
-    ([[colour('--leaf-pale'), 5], [colour('--paper'), 0]] as [string, number][]).forEach(([fill, edge]) => {
-      pc.fillStyle = fill;
-      lobes.forEach(([x, y, r]) => {
-        pc.beginPath();
-        pc.arc(128 + x, 128 + y, r + edge, 0, Math.PI * 2);
-        pc.fill();
+    const loose = [0, 1, 2].map((i) => {
+      const a = ang(pts[i]) * Math.PI / 180;
+      const ox = Math.sin(a) * 28 * k, oy = -Math.cos(a) * 28 * k; // petal centre from bloom centre
+      const s = document.createElementNS(NS, 'svg');
+      s.setAttribute('viewBox', '-60 -60 120 120');
+      s.setAttribute('class', 'shb-loose');
+      s.style.cssText = `left:${br.left}px;top:${br.top}px;width:${br.width}px;height:${br.height}px;transform-origin:${br.width / 2 + ox}px ${br.height / 2 + oy}px`;
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('transform', `rotate(${a * 180 / Math.PI})`);
+      s.appendChild(p);
+      fly.appendChild(s);
+
+      const dx = targets[i][0] - (br.left + br.width / 2 + ox);
+      const dy = targets[i][1] - (br.top + br.height / 2 + oy);
+      return { s, dx, dy, spin: spin[i] };
+    });
+
+    return () => {
+      flyTl = gsap.timeline({ onComplete: finish });
+      flyTl.timeScale(1 / SLOW);
+      loose.forEach(({ s, dx, dy, spin }, i) => {
+        /* one unbroken curve (quadratic bezier), so a petal never slows down half way */
+        const cx = dx * .3, cy = dy * .3 - H * .2;
+        const at = { p: 0 };
+        const move = () => {
+          const p = at.p, m = 2 * (1 - p) * p, e = p * p;
+          gsap.set(s, { x: m * cx + e * dx, y: m * cy + e * dy, rotation: spin * p, scale: 1 + (sEnd - 1) * p });
+        };
+        const one = gsap.timeline();
+        one.set(pts[i], { opacity: 0 }, 0)
+          .set(s, { opacity: 1 }, 0)
+          .to(at, { p: 1, duration: .85, ease: 'sine.inOut', onUpdate: move }, 0)
+          .to(s, { opacity: 0, duration: .25, ease: 'none' }, .6);
+        flyTl!.add(one, i * .06);
       });
-    });
-
-    const box = bloom.getBoundingClientRect();
-    const ox = box.left + box.width / 2, oy = box.top + box.height * (50 / 120); // middle of the pod
-    const cell = Math.max(W, H) / 7;
-    const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
-    const far = Math.hypot(W, H);
-    const puffs = Array.from({ length: cols * rows }, (_, i) => {
-      const jitter = () => gsap.utils.random(-.15, .15) * cell;
-      const x = (i % cols) * (W / (cols - 1)) + jitter();
-      const y = Math.floor(i / cols) * (H / (rows - 1)) + jitter();
-      return {
-        x, y,
-        r: cell * gsap.utils.random(1.15, 1.35),
-        turn: gsap.utils.random(-1.2, 1.2),
-        wait: (Math.hypot(x - ox, y - oy) / far) * .1, // near puffs land first
-        leave: COVER + ((x / W) * .5 + (1 - y / H) * .5) * .36, // swept off from bottom left
-      };
-    });
-
-    const out = gsap.parseEase('sine.out');
-    const away = gsap.parseEase('power1.in');
-    const unit = gsap.utils.clamp(0, 1);
-    return (t: number) => {
-      ctx.clearRect(0, 0, W, H);
-      for (const p of puffs) {
-        const a = unit((t - p.wait) / .55);
-        const b = unit((t - p.leave) / .55);
-        if (!a || b === 1) continue;
-        const go = out(a), off = away(b);
-        const x = ox + (p.x - ox) * go + off * W * .5;
-        const y = oy + (p.y - oy) * go - off * (H * .7 + p.r);
-        const r = p.r * (.06 + .94 * go) * (1 - .45 * off);
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, a * 5) * (1 - off);
-        ctx.translate(x, y);
-        ctx.rotate(p.turn * (go + off + t * .15)); // never quite still
-        ctx.drawImage(puff, -r, -r, r * 2, r * 2);
-        ctx.restore();
-      }
     };
   };
-  let cotton: (t: number) => void = () => {};
-  const clock = { p: 0 };
+  let blow = () => {};
 
-  const tl = gsap.timeline({ paused: true, onComplete: finish });
+  /* cotton fluff drifting up and across, toward the hero */
+  const fluffTufts = [[.06, .72], [.2, .4], [.3, .86], [.1, .18], [.46, .9], [.04, .52]];
+  const fluffAt = [1.0, 1.25, 1.5, 1.75, 2.0, 2.2];
+  const tufts = fluffTufts.map(([fx, fy], i) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const pf = [[-4, -7, 4.5], [4, -7, 4.5], [0, -11, 5], [-2, -3, 4], [3, -3, 4]];
+    el.setAttribute('viewBox', '-12 -16 24 28');
+    el.setAttribute('class', 'shb-fluff');
+    el.style.cssText = `left:${fx * root.clientWidth}px;top:${fy * root.clientHeight}px;width:${24 + (i % 3) * 8}px`;
+    el.innerHTML =
+      pf.map(([x, y, r]) => `<circle class="o" cx="${x}" cy="${y}" r="${r + .8}"/>`).join('') +
+      pf.map(([x, y, r]) => `<circle class="f" cx="${x}" cy="${y}" r="${r}"/>`).join('') +
+      '<circle class="sd" cx="0" cy="6" r="2"/>';
+    fly.appendChild(el);
+    return el;
+  });
 
-  /* Order of growth: seeds, stems, bud, leaves, flower, pod, cotton. */
+  const tl = gsap.timeline({ paused: true, onComplete: () => { if (!flyTl) finish(); } }); // the petals' timeline ends the intro
+
+  /* Order of growth: seeds, stems, bud at the tip, leaves, flower. */
 
   /* 1. three seeds land, their stems twist together, the bud forms at the tip, then the leaves unfold */
-  tl.fromTo(seeds, { y: -110 }, { y: 0, duration: .5, ease: 'power2.in', stagger: .08, immediateRender: false }, 0)
-    .to(seeds, { opacity: 1, duration: .15, ease: 'none', stagger: .08 }, 0)
-    .to(stems, { strokeDashoffset: 0, duration: .8, ease: 'sine.inOut', stagger: .06 }, .55)
-    .to(seeds, { opacity: 0, duration: .45, ease: 'sine.inOut' }, .95)
-    .to(bud, { opacity: 1, duration: .12, ease: 'none' }, 1.35) // the stems have met
-    .to(bud, { scale: 1, duration: .45, ease: 'back.out(1.4)' }, 1.35)
-    .to(leafL, { opacity: 1, duration: .12, ease: 'none' }, 1.65)
-    .to(leafL, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 1.65)
-    .to(leafR, { opacity: 1, duration: .12, ease: 'none' }, 1.75)
-    .to(leafR, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 1.75)
+  tl.fromTo(seed, { y: -110 }, { y: 0, duration: .5, ease: 'power2.in', stagger: .08, immediateRender: false }, 0)
+    .to(seed, { opacity: 1, duration: .15, ease: 'none', stagger: .08 }, 0)
+    .to(stem, { strokeDashoffset: 0, duration: .65, ease: 'sine.inOut', stagger: .06 }, .55)
+    .to(seed, { opacity: 0, duration: .45, ease: 'sine.inOut' }, .95)
+    .to(bud, { opacity: 1, duration: .12, ease: 'none' }, 1.3) // the stems have met
+    .to(bud, { scale: 1, duration: .45, ease: 'back.out(1.4)' }, 1.3)
+    .to(leafL, { opacity: 1, duration: .12, ease: 'none' }, 1.6)
+    .to(leafL, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 1.6)
+    .to(leafR, { opacity: 1, duration: .12, ease: 'none' }, 1.7)
+    .to(leafR, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 1.7)
 
   /* 2. the bud lets go and five petals unfurl */
-    .to(bud, { opacity: 0, scale: 1.18, duration: .25, ease: 'sine.inOut' }, 2.15)
-    .to(pts, { rotation: (_i, el) => ang(el), scale: 1, duration: .5, ease, stagger: .07 }, 2.13)
-    .to(pts, { opacity: 1, duration: .12, ease: 'none', stagger: .07 }, 2.13)
-    .to(inner, { rotation: (_i, el) => ang(el), scale: .62, duration: .45, ease, stagger: .05 }, 2.45)
-    .to(inner, { opacity: 1, duration: .12, ease: 'none', stagger: .05 }, 2.45)
-    .to(ctr, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)' }, 2.6)
-    .to(dots, { scale: 1, opacity: 1, duration: .32, ease: 'back.out(1.7)' }, 2.7)
-    .to(dots, { rotation: 60, duration: .6, ease: 'sine.inOut' }, 2.9)
+    .to(bud, { opacity: 0, scale: 1.18, duration: .25, ease: 'sine.inOut' }, 2.1)
+    .to(pts, { rotation: (_i, el) => ang(el), scale: 1, duration: .5, ease, stagger: .07 }, 2.08)
+    .to(pts, { opacity: 1, duration: .12, ease: 'none', stagger: .07 }, 2.08)
+    .to(inner, { rotation: (_i, el) => ang(el), scale: .62, duration: .45, ease, stagger: .05 }, 2.4)
+    .to(inner, { opacity: 1, duration: .12, ease: 'none', stagger: .05 }, 2.4)
+    .to(ctr, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)' }, 2.55)
+    .to(dots, { scale: 1, opacity: 1, duration: .32, ease: 'back.out(1.7)' }, 2.65)
 
-  /* 3. the petals fold away and the seed pod swells in their place */
-    .to([...pts, ...inner], { rotation: 0, scale: .2, opacity: 0, duration: .45, ease: 'sine.inOut' }, 3.45)
-    .to([ctr, dots], { scale: 0, opacity: 0, duration: .3, ease: 'sine.inOut' }, 3.45)
-    .to(pod, { opacity: 1, duration: .15, ease: 'none' }, 3.6)
-    .to(pod, { scale: 1, duration: .5, ease: 'back.out(1.6)' }, 3.6)
+  /* 3. the bloom takes a breath */
+    .to(flower, { scale: 1.06, duration: .28, ease: 'sine.inOut' }, 2.9)
+    .to(flower, { scale: 1, duration: .28, ease: 'sine.inOut' }, 3.18)
+    .to(dots, { rotation: 60, duration: .56, ease: 'sine.inOut' }, 2.9);
 
-  /* 4. the pod splits and the cotton bursts out */
-    .to(halfL, { rotation: -48, duration: .35, ease: 'back.out(2)' }, 4.25)
-    .to(halfR, { rotation: 48, duration: .35, ease: 'back.out(2)' }, 4.25)
-    .to(lint, { scale: 1.25, duration: .35, ease: 'back.out(2)' }, 4.25);
+  tufts.forEach((el, i) => {
+    const st = fluffAt[i], dur = 1.05;
+    const r0 = (i * 53) % 90 - 45;
+    tl.fromTo(el, { x: 0, y: 0, rotation: r0 }, { x: root.clientWidth * (.32 + (i % 3) * .06), duration: dur, ease: 'none' }, st)
+      .to(el, { y: -root.clientHeight * (.14 + (i % 2) * .1), rotation: r0 + 70, duration: dur, ease: 'sine.inOut' }, st)
+      .to(el, { opacity: .95, duration: .25, ease: 'none' }, st)
+      .to(el, { opacity: 0, duration: .3, ease: 'none' }, st + dur - .3);
+  });
 
-  const burst = 4.45;
-  tl.to(clock, { p: END, duration: END, ease: 'none', onUpdate: () => cotton(clock.p) }, burst)
-    .call(() => { mist.style.visibility = 'hidden'; open(); }, undefined, burst + COVER);
+  /* 4. the orange centre opens like a sunrise and the hero shows through */
+  const t = 3.4;
+  tl.call(open, undefined, t);
+  if (canClip) {
+    tl.to(rim, { opacity: .95, duration: .12, ease: 'none' }, t)
+      .to(iris, { r: rMax, duration: .95, ease: 'power2.inOut', onUpdate: draw }, t);
+  } else {
+    tl.to(mist, { opacity: 0, duration: .6, ease: 'power1.in' }, t); // no clip-path path(): plain fade
+  }
+  tl.call(() => blow(), undefined, t);
   tl.timeScale(1 / SLOW);
 
   /* Start only once fonts and the page underneath have settled, so their work can't drop frames
@@ -217,7 +241,7 @@ function run(root: HTMLElement) {
   Promise.race([Promise.all([loaded, document.fonts?.ready]), cap]).then(() =>
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (ended || opened) return; // skipped while waiting
-      cotton = prepareCotton();
+      blow = prepareBlow();
       tl.play();
     })),
   );
