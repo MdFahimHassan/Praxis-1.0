@@ -10,16 +10,7 @@ const tint: Record<string, string> = { leaf: '#DDE9C9', root: '#FBFCF5', vine: '
       <h2>{d.roles.title}</h2>
       <p>{d.roles.intro}</p>
     </div>
-    <svg class="spread" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true" data-roots>
-      <g fill="none" stroke="#7A5634" stroke-linecap="round" vector-effect="non-scaling-stroke">
-        <path pathLength="1" d="M600 0C600 90 210 40 200 170" stroke-width="5"/>
-        <path pathLength="1" d="M600 0C590 60 615 110 600 170" stroke-width="6"/>
-        <path pathLength="1" d="M600 0C600 90 990 40 1000 170" stroke-width="5"/>
-        <path pathLength="1" d="M420 82C390 120 410 130 370 160" stroke-width="3"/>
-        <path pathLength="1" d="M782 82C810 120 790 136 835 160" stroke-width="3"/>
-        <path pathLength="1" d="M603 70C640 100 660 110 690 150" stroke-width="3"/>
-      </g>
-    </svg>
+    <canvas class="spread" aria-hidden="true" data-roots></canvas>
     <ul class="cards">
       {d.roles.items.map((r) => (
         <li class={`card ${r.id}`} data-tilt style={`--tint:${tint[r.id]}`}>
@@ -46,10 +37,13 @@ const tint: Record<string, string> = { leaf: '#DDE9C9', root: '#FBFCF5', vine: '
     </ul>
   </div>
 </section>
+<script>
+  import '../scripts/roots';
+</script>
 <style>
   .roles { background: var(--soil); }
-  .spread { display: block; width: 100%; height: clamp(90px, 12vw, 160px); margin-top: 8px; }
-  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; perspective: 1100px; }
+  .spread { display: block; width: 100%; height: clamp(120px, 15vw, 190px); margin: 8px 0 -14px; }
+  .cards { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; perspective: 1100px; }
   .card { display: flex; flex-direction: column; background: var(--tint); padding: 28px 26px 24px; border-radius: 999px 999px var(--r-card) var(--r-card); text-align: center; align-items: center; box-shadow: 0 24px 40px -32px rgb(74 50 20 / .7); transition: transform 500ms var(--ease-out); }
   .icon { width: 104px; height: 104px; margin: 26px 0 16px; overflow: visible; }
   .meta { color: var(--shimul-deep); font-size: 1.15rem; margin: 4px 0 14px; }

@@ -29,6 +29,7 @@ import d from '../data/landing.json';
       <ul>
         {d.how.safety.map((s) => (
           <li>
+            {s.icon === 'snail' && <svg class="ic crawl" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-snail"/></svg>}
             {s.icon === 'birdhouse' && <svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-birdhouse"/></svg>}
             {s.icon === 'bee' && <Bee class="ic fly" />}
             <div><strong>{s.title}</strong> {s.text}</div>
@@ -57,6 +58,8 @@ import d from '../data/landing.json';
   .safety li { display: grid; grid-template-columns: 52px 1fr; gap: 0 16px; align-items: start; }
   .safety li > div { grid-column: 2; }
   .safety li > :global(.ic) { grid-column: 1; grid-row: 1; width: 52px; height: auto; margin-top: 2px; }
+  .crawl { animation: crawl 7s ease-in-out infinite alternate; }
+  @keyframes crawl { from { transform: translateX(-6px); } to { transform: translateX(4px); } }
   .safety strong { display: block; font: 400 1.35rem/1.25 var(--display); }
   @media (max-width: 860px) {
     .sprints { grid-template-columns: 1fr; padding: 0 0 0 34px; gap: 30px; }

@@ -154,6 +154,7 @@
     "safety": [
       {
         "title": "Falling behind?",
+        "icon": "snail",
         "text": "Every week has a Survival Cut Line that tells you what is safe to skip."
       },
       {
