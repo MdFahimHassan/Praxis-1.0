@@ -101,15 +101,18 @@ mm.add(OK, () => {
   gsap.to('.hero .h2', { y: 34, ease: 'none', scrollTrigger: hero });
   gsap.to('.hero .sun', { y: -150, ease: 'none', scrollTrigger: hero });
 
-  /* first shoot: the stem climbs with a fine tip, then the leaves unfurl and settle */
+  /* first shoot: tied to the scroll, so it grows at the pace you scroll and never finishes before you reach it */
   const stemEl = document.querySelector<SVGPathElement>('.shoot-stem .limb');
-  const shoot = gsap.timeline({ scrollTrigger: { trigger: '[data-shoot]', start: 'top 80%', once: true } });
-  if (stemEl) growLimb(shoot, stemEl, 0, 1.7, 'sine.inOut');
-  unfurl(shoot, gsap.utils.toArray('.shoot-leaf'), 1.2, 1.5, .22);
+  const shoot = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '[data-shoot]', start: 'top 92%', end: 'bottom 48%', scrub: 1 } });
+  if (stemEl) {
+    shoot.to('.lip-l', { rotation: 8, duration: .5, ease: 'power2.out' }, 0).to('.lip-r', { rotation: -8, duration: .5, ease: 'power2.out' }, 0);
+    growLimb(shoot, stemEl, 0, 2, 'sine.inOut');
+  }
+  unfurl(shoot, gsap.utils.toArray('.shoot-leaf'), 1.5, 1.6, .25);
 
-  /* role cards: each icon grows as its card scrolls in */
-  gsap.utils.toArray<HTMLElement>('.cards .card').forEach((card, n) => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 88%', once: true }, delay: n * .08 });
+  /* role cards: each icon grows as you scroll it into view */
+  gsap.utils.toArray<HTMLElement>('.cards .card').forEach((card) => {
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: card.querySelector('.icon'), start: 'top 94%', end: 'top 48%', scrub: 1 } });
     card.querySelectorAll<SVGPathElement>('.icon path.limb').forEach((l, k) => growLimb(tl, l, k * .12, 1.1, 'sine.inOut'));
     unfurl(tl, card.querySelectorAll('.ic-pop'), .5, 1.1);
     const b = card.querySelector('.ic-bloom');
@@ -122,7 +125,7 @@ mm.add(OK, () => {
   gsap.to('[data-dusk]', { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.demo', start: 'top 45%', end: 'bottom 75%', scrub: true } });
   gsap.to('[data-flies]', { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.demo', start: 'center 65%', end: 'bottom 80%', scrub: true } });
   gsap.utils.toArray<Element>('[data-pop]').forEach((el) =>
-    gsap.from(el, { scale: .5, rotate: -22, opacity: 0, transformOrigin: '50% 60%', duration: 1.5, ease: 'back.out(1.25)', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }),
+    gsap.from(el, { scale: .5, rotate: -22, opacity: 0, transformOrigin: '50% 60%', ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 55%', scrub: 1 } }),
   );
 });
 
@@ -143,19 +146,15 @@ mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
 
   const tl = gsap.timeline({ paused: true });
   // every stem and root grows by its own schedule (data-at / data-dur, set in Plant.astro)
-  q('.limb').forEach((l) => {
-    const limb = l as unknown as SVGPathElement;
-    growLimb(tl, limb, +(limb.dataset.at!), +(limb.dataset.dur!));
-  });
-  gsap.set(q('.leaf-2, .leaf-3, .bud, .bloom, .fruit'), { opacity: 0 });
+  q('.limb').forEach((l) => growLimb(tl, l as SVGPathElement, +(l as SVGElement).dataset.at!, +(l as SVGElement).dataset.dur!));
+  gsap.set(q('.leaf-2, .leaf-3, .bud, .bloom'), { opacity: 0 });
   tl.to(q('.seed'), { opacity: 0, scale: .8, transformOrigin: '50% 50%', duration: .4, ease: 'power1.out' }, 1.15);
   unfurl(tl, q('.leaf-2'), 1.45, .9, .14);
   unfurl(tl, q('.leaf-3'), 2.4, .8, .07);
   tl.fromTo(q('.bud'), { scale: .1, opacity: 0, transformOrigin: '50% 100%' }, { scale: 1, opacity: 1, duration: .55, stagger: .1, ease: 'power2.out' }, 2.65)
     .to(q('.bud'), { scale: 1.18, opacity: 0, duration: .4, stagger: .1, ease: 'power1.in' }, 3.1);
   q('.bloom').forEach((b, i) => openBloom(tl, b, 3.15 + i * .14));
-  tl.fromTo(q('.fruit'), { scale: .15, opacity: 0, transformOrigin: '50% 0%' }, { scale: 1, opacity: 1, duration: .8, ease: 'power2.out' }, 3.5)
-    .to({}, { duration: .1 }, 4.3);
+  tl.to({}, { duration: .1 }, 4.3);
 
   const st = ScrollTrigger.create({
     trigger: root, start: 'top top', end: '+=2600', pin: true, scrub: 1, animation: tl,

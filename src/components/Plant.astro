@@ -9,7 +9,7 @@ const show = (n: number) => (!live && stage < n ? 'display:none' : undefined);
 
 type Spec = L & { from: number; at: number; dur: number; kind: 'stem' | 'root'; id: string };
 const roots: Spec[] = [
-  { id: 'r1', b: [200, 436, 198, 480, 206, 520, 196, 576], w0: 11, w1: 1.4, wobble: 3, seed: 2, at: 0, dur: .9 },
+  { id: 'r1', b: [200, 428, 198, 480, 206, 520, 196, 576], w0: 11, w1: 1.4, wobble: 3, seed: 2, at: 0, dur: .9 },
   { id: 'r2', b: [200, 452, 160, 468, 138, 500, 94, 510], w0: 7, w1: 1.1, wobble: 3, seed: 5, at: .08, dur: .8 },
   { id: 'r3', b: [201, 466, 248, 480, 262, 522, 314, 536], w0: 7, w1: 1.1, wobble: 3, seed: 9, at: .12, dur: .8 },
   { id: 'r4', b: [198, 514, 172, 530, 160, 552, 132, 568], w0: 4.4, w1: .9, wobble: 2.2, seed: 4, at: .5, dur: .6 },
@@ -28,11 +28,10 @@ const forks: Spec[] = roots.flatMap((p, n) => [.3, .52, .74].map((f, i) => {
   };
 }));
 const stems: Spec[] = [
-  { id: 's1', from: 2, kind: 'stem', b: [200, 428, 196, 392, 204, 360, 201, 318], w0: 10, w1: 8.4, wobble: 2, seed: 3, at: 1.0, dur: .55 },
+  { id: 's1', from: 2, kind: 'stem', b: [200, 436, 196, 396, 204, 360, 201, 318], w0: 10, w1: 8.4, wobble: 2, seed: 3, at: 1.0, dur: .55 },
   { id: 's2', from: 3, kind: 'stem', b: [201, 322, 196, 250, 208, 180, 202, 90], w0: 8.4, w1: 2.2, wobble: 2.4, seed: 6, at: 2.0, dur: .6 },
   { id: 's3', from: 3, kind: 'stem', b: [199, 292, 160, 252, 130, 230, 93, 178], w0: 5.4, w1: 1.2, wobble: 2, seed: 8, at: 2.15, dur: .5 },
   { id: 's4', from: 3, kind: 'stem', b: [202, 252, 246, 222, 270, 192, 308, 136], w0: 5.4, w1: 1.2, wobble: 2, seed: 10, at: 2.25, dur: .5 },
-  { id: 'pd', from: 4, kind: 'stem', b: [237, 222, 250, 236, 266, 244, 276, 259], w0: 2.2, w1: 1.8, wobble: 0, seed: 1, at: 3.2, dur: .4 },
 ];
 const leaves = [
   [2, 200, 372, -152, 1], [2, 202, 342, -28, 1.05],
@@ -53,7 +52,7 @@ const lp = (s: Spec) => ({ b: s.b, w0: s.w0, w1: s.w1, wobble: s.wobble, seed: s
   <use class="seed" href="#k-seed" x="178" y="405" width="44" height="58" style={!live && stage >= 2 ? 'display:none' : undefined}/>
   <g class="stems">
     {stems.map((s) => (
-      <g style={show(s.from)}><Limb {...lp(s)} class={s.id === 'pd' ? 'pedicel' : s.id === 's1' ? 'stem1' : 'stem2'}/></g>
+      <g style={show(s.from)}><Limb {...lp(s)} class={s.id === 's1' ? 'stem1' : 'stem2'}/></g>
     ))}
   </g>
   {leaves.map(([from, x, y, rot, s], i) => (
@@ -79,16 +78,9 @@ const lp = (s: Spec) => ({ b: s.b, w0: s.w0, w1: s.w1, wobble: s.wobble, seed: s
       </g>
     </g>
   ))}
-  <g transform="translate(276 262)" style={show(4)}>
-    <g class="pop fruit"><g class="swing"><use href="#k-fruit" x="-32" y="-10" width="64" height="70"/></g></g>
-  </g>
 </svg>
 <style>
   .plant { display: block; width: 100%; height: auto; overflow: visible; }
   .pop { transform-box: fill-box; transform-origin: center; }
   .leaf-2, .leaf-3 { transform-origin: 0% 50%; }
-  .fruit { transform-origin: 50% 0%; }
-  .swing { transform-box: fill-box; transform-origin: 50% 12%; animation: swing 4.8s ease-in-out infinite alternate; }
-  @keyframes swing { from { transform: rotate(-3.5deg); } to { transform: rotate(4deg); } }
-  @media (prefers-reduced-motion: reduce) { .swing { animation: none; } }
 </style>
