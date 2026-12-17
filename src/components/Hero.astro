@@ -10,17 +10,18 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
   </div>
   <div class="grid wrap">
     <div class="copy">
-      <p class="presents">{d.hero.presents}</p>
+      <p class="presents"><img src="/bucc-logo.png" alt="" width="34" height="34" />{d.hero.presents}</p>
       <h1>Praxis <span class="v">1.0</span></h1>
       <p class="tagline">{d.hero.tagline.join(' ')}</p>
       <p class="intro">{d.hero.intro}</p>
+      <ul class="facts">{d.facts.map((x) => <li>{x}</li>)}</ul>
       <div class="actions">
         <Cta />
-        <a class="skip" href={d.launch.journeyUrl}>Skip the story</a>
+        <a class="skip" href="#dates">See the dates</a>
       </div>
     </div>
     <div class="packet-slot">
-      <div class="packet" data-countdown={d.launch.date}>
+      <div class="packet" data-countdown data-open={d.launch.regOpen} data-close={d.launch.regClose} data-start={d.launch.date}>
         <div class="crimp"></div>
         <svg class="art" viewBox="-110 -105 220 200" aria-hidden="true">
           <circle r="92" fill="#F4B6C2" fill-opacity=".45"/>
@@ -30,8 +31,8 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
           <use href="#k-bloom" x="-72" y="-105" width="144" height="144"/>
         </svg>
         <p class="name">Shimul, variety 1.0</p>
-        <p class="sow hand" data-sow>Sow by {d.launch.label}</p>
-        <div class="clock" role="timer" aria-label={`Launches ${d.launch.label}`}>
+        <p class="sow" data-sow>Registration opens in</p>
+        <div class="clock" role="timer" aria-label="Countdown">
           {units.map(([k, label]) => (
             <div class="unit">
               <span class="odo" data-unit={k} aria-hidden="true">
@@ -92,12 +93,25 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
   .petals i:nth-child(3n) b { background: var(--shimul); opacity: .75; animation-duration: 12s; }
   @keyframes drift { to { transform: translate(14px, 30px) rotate(50deg); } }
 
+  .presents { display: flex; align-items: center; gap: 8px; }
+  .facts { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .facts li { font-size: .9rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--paper); }
+  .actions { margin-top: 22px; }
+
   @media (max-width: 900px) {
-    .hero { padding-top: 98px; padding-bottom: 110px; }
-    .grid { grid-template-columns: 1fr; gap: 46px; }
+    .hero h1 { font-size: 3.8rem; }
+    .tagline { font-size: 1.4rem; margin-top: 12px; }
+    .intro { font-size: 1rem; margin-top: 8px; }
+    .facts { gap: 5px; margin-top: 10px; }
+    .facts li { font-size: .78rem; padding: 4px 9px; }
+    .actions { margin-top: 14px; }
+    .hero { padding-top: 90px; padding-bottom: 90px; justify-content: flex-start; }
+    .grid { grid-template-columns: 1fr; gap: 18px; }
     .packet-slot { justify-self: center; width: min(320px, 94%); }
     .packet { rotate: 2.5deg; }
-    .art { width: 42%; }
+    .art, .name { display: none; }
+    .packet { padding: 22px 14px 12px; }
+    .clock { margin-top: 8px; }
     .sun { left: 42%; bottom: 4vh; }
     .petals { display: none; }
   }

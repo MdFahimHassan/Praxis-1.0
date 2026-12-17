@@ -1,0 +1,16 @@
+---
+import d from '../data/landing.json';
+---
+<section class="dates section" id="dates"><div class="wrap">
+  <h2>Mark your calendar</h2>
+  <p class="tz">All times are Bangladesh time.</p>
+  <ol>{d.dates.map(([day, what, time]) => <li><strong>{day}</strong><span>{what}</span><small>{time}</small></li>)}</ol>
+</div></section>
+<style>
+  .dates { background: var(--paper); }
+  .tz { margin-top: 8px; }
+  ol { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  li { display: grid; gap: 4px; padding: 20px; border-radius: var(--r-card); background: var(--leaf-pale); }
+  strong { font: 400 2rem/1.1 var(--display); }
+  span { font-weight: 600; }
+</style>

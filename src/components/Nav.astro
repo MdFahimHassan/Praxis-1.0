@@ -10,7 +10,7 @@ import d from '../data/landing.json';
     <nav class="links" aria-label="Main">
       {d.nav.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
-    <a class="shelter" href="/shelter"><svg width="20" height="20" aria-hidden="true"><use href="#k-umbrella"/></svg>Shelter</a>
+    <a class="shelter" data-cta data-nav href="#dates">Register</a>
     <button class="menu" aria-expanded="false" aria-controls="drawer">Menu</button>
   </div>
   <nav id="drawer" class="drawer" aria-label="Mobile" hidden>
@@ -34,13 +34,13 @@ import d from '../data/landing.json';
   .links { display: flex; gap: 4px; margin-left: auto; }
   .links a { text-decoration: none; font-weight: 500; font-size: .97rem; padding: 11px 15px; border-radius: 999px; transition: background-color 180ms ease; }
   .links a:hover { background: var(--leaf-pale); }
-  .shelter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 17px; border-radius: 999px; background: var(--blossom); text-decoration: none; font-weight: 600; font-size: .97rem; transition: transform 160ms var(--ease-out); }
+  .shelter { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 17px; border-radius: 999px; background: var(--blossom); text-decoration: none; font-weight: 600; font-size: .97rem; transition: transform 160ms var(--ease-out); }
   .shelter:active { transform: scale(.97); }
   .menu { display: none; }
   .drawer { display: none; }
   @media (max-width: 900px) {
     .links { display: none; }
-    .shelter { margin-left: auto; padding: 0 13px; }
+    .shelter { position: relative; overflow: hidden; margin-left: auto; padding: 0 13px; }
     .menu { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 66px; border: 1px solid rgb(23 53 31 / .2); background: transparent; border-radius: 999px; font: 600 .95rem var(--body); color: inherit; }
     .drawer:not([hidden]) { display: grid; margin: 8px 12px 0; padding: 8px; border-radius: var(--r-card); background: var(--paper); border: 1px solid rgb(23 53 31 / .1); box-shadow: 0 20px 40px -24px rgb(23 53 31 / .5); }
     .drawer a { padding: 14px; text-decoration: none; font-weight: 500; border-radius: 14px; }

@@ -8,6 +8,7 @@ import d from '../data/landing.json';
       <h2>{d.demo.title}</h2>
       <p>{d.demo.intro}</p>
     </div>
+    <h3 class="slot-h">Your seven minutes</h3>
     <ol class="slot" aria-label="Your seven minutes">
       {d.demo.format.map((f) => (
         <li style={`--w:${f.mins}`}>
@@ -32,12 +33,13 @@ import d from '../data/landing.json';
 </section>
 <style>
   .demo { background: linear-gradient(#FAF0D8 0%, #FBE2AE 45%, #F8CDA9 100%); overflow: hidden; isolation: isolate; }
-  .bigsun { position: absolute; z-index: -1; width: min(880px, 130%); right: -18%; top: -4%; }
-  .slot { list-style: none; margin: clamp(38px, 5vw, 58px) 0 0; padding: 0; display: flex; gap: 10px; }
+  .bigsun { position: absolute; z-index: -1; width: min(880px, 130%); right: -18%; top: 22%; }
+  .slot { list-style: none; margin: 18px 0 0; padding: 0; display: flex; gap: 10px; }
   .slot li { flex: var(--w) 1 0; min-width: 0; border-radius: var(--r-card); padding: 22px 22px 24px; display: grid; gap: 6px; align-content: start; background: var(--paper); }
   .slot li:first-child { background: var(--forest); color: var(--mist); }
   .slot li:last-child { background: rgb(251 252 245 / .55); }
-  .mins { font: 400 clamp(3rem, 2rem + 4vw, 5.4rem)/.95 var(--display); }
+  .mins { font: 400 clamp(3rem, 2rem + 4vw, 5.4rem)/1.05 var(--display); margin-bottom: 8px; }
+  .slot-h { margin-top: clamp(38px, 5vw, 58px); }
   .mins small { font: 600 1rem var(--body); }
   .judged-h { margin-top: clamp(56px, 7vw, 88px); }
   .judged { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 56px; max-width: 980px; }

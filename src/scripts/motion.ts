@@ -6,22 +6,26 @@ gsap.registerPlugin(ScrollTrigger);
 /* ---------- countdown odometer + launch state (runs even with reduced motion) ---------- */
 const clock = document.querySelector<HTMLElement>('[data-countdown]');
 if (clock) {
-  const launch = new Date(clock.dataset.countdown!).getTime();
+  const { open, close, start } = clock.dataset;
+  const [o, c, st] = [open, close, start].map((x) => new Date(x!).getTime());
   const timer = clock.querySelector<HTMLElement>('.clock')!;
-  let id = 0;
+  const note = clock.querySelector('[data-sow]')!;
   const tick = () => {
-    const left = Math.max(0, launch - Date.now());
-    if (left === 0) {
-      clearInterval(id);
-      timer.style.display = 'none';
-      clock.querySelector('[data-sow]')!.textContent = 'It has sprouted. Praxis is live.';
-      document.querySelectorAll<HTMLAnchorElement>('[data-cta]').forEach((a) => {
-        a.href = '/journey';
-        a.querySelector('[data-cta-label]')!.textContent = 'Enter the journey';
-      });
-      return;
-    }
-    const s = Math.floor(left / 1000);
+    const now = Date.now();
+    const [text, target, label, href] =
+      now < o ? ['Registration opens in', o, 'Registration opens 19 Jan', '#dates'] :
+      now <= c ? ['Registration closes in', c, 'Register now', '/register'] :
+      now < st ? ['Week 1 begins in', st, 'Registration closed', '#dates'] :
+      ['Praxis is live.', 0, 'Enter the journey', '/journey'];
+    note.textContent = text as string;
+    document.querySelectorAll<HTMLAnchorElement>('[data-cta]').forEach((a) => {
+      a.setAttribute('href', href as string);
+      const span = a.querySelector('[data-cta-label]');
+      if (span) span.textContent = label as string;
+      else if (now >= st) a.textContent = 'Enter';
+    });
+    timer.style.display = target ? '' : 'none';
+    const s = Math.max(0, Math.floor(((target as number) - now) / 1000));
     const v: Record<string, number> = { d: Math.min(99, Math.floor(s / 86400)), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
     for (const k in v) {
       const str = String(v[k]).padStart(2, '0');
@@ -29,10 +33,10 @@ if (clock) {
         r.style.transform = `translateY(-${+str[i] * 1.3}em)`;
       });
     }
-    timer.setAttribute('aria-label', `${v.d} days, ${v.h} hours and ${v.m} minutes until launch`);
+    timer.setAttribute('aria-label', `${text} ${v.d} days, ${v.h} hours and ${v.m} minutes`);
   };
   tick();
-  if (launch > Date.now()) id = window.setInterval(tick, 1000);
+  window.setInterval(tick, 1000);
 }
 
 /* ---------- pond ripple, main buttons only ---------- */
