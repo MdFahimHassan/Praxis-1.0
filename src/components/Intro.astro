@@ -1,6 +1,6 @@
 ---
 // "Shimul Bloom" intro. Plays once per browser session; src/scripts/intro.ts runs it.
-// Petal shape and colours are the ones in Kit.astro (#k-bloom); the bud is Kit's #k-bud.
+// Petal shape and colours are the ones in Kit.astro (#k-bloom); bud, seed and leaf are Kit's own symbols.
 import d from '../data/landing.json';
 const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z"; // same path as Kit.astro
 ---
@@ -22,15 +22,22 @@ const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z
 </script>
 <div class="shb" data-intro aria-hidden="true">
   <div class="shb-mist">
+    <p class="shb-presents"><img src="/bucc-logo.png" alt="" width="28" height="28" />{d.hero.presents}</p>
     <div class="shb-stage">
       <svg class="shb-bloom" viewBox="-60 -60 120 120" focusable="false">
+        <path class="shb-stem" d="M0 60C-4 46 4 30 0 6" pathLength="1" />
+        <g class="shb-leaf shb-lf1"><use href="#k-leaf" y="-14" width="46" height="28" transform="translate(0 56) rotate(-165)" /></g>
+        <g class="shb-leaf shb-lf2"><use href="#k-leaf" y="-14" width="46" height="28" transform="translate(0 48) rotate(-15)" /></g>
+        <g class="shb-seed"><use href="#k-seed" x="-9" y="58" width="18" height="24" /></g>
         <g class="shb-bud-g"><use href="#k-bud" x="-30" y="-60" width="60" height="80" /></g>
-        {[0, 72, 144, 216, 288].map((a) => <g class="shb-pt" data-a={a}><path d={petal} class="shb-red" /></g>)}
-        {[36, 108, 180, 252, 324].map((a) => <g class="shb-in" data-a={a}><path d={petal} class="shb-dark" /></g>)}
-        <circle class="shb-ctr" r="12" />
-        <g class="shb-dots">{[0, 60, 120, 180, 240, 300].map((a) => <circle cx="0" cy="-17" r="3.2" transform={`rotate(${a})`} />)}</g>
+        <g class="shb-flower">
+          {[0, 72, 144, 216, 288].map((a) => <g class="shb-pt" data-a={a}><path d={petal} class="shb-red" /></g>)}
+          {[36, 108, 180, 252, 324].map((a) => <g class="shb-in" data-a={a}><path d={petal} class="shb-dark" /></g>)}
+          <circle class="shb-ctr" r="12" />
+          <g class="shb-dots">{[0, 60, 120, 180, 240, 300].map((a) => <circle cx="0" cy="-17" r="3.2" transform={`rotate(${a})`} />)}</g>
+        </g>
       </svg>
-      <div class="shb-line"><p>{d.hero.tagline.join(' ')}</p></div>
+      <div class="shb-line"><p>{d.hero.tagline.map((w) => <><span>{w}</span>{' '}</>)}</p></div>
     </div>
   </div>
   <div class="shb-rim"></div>
@@ -38,27 +45,40 @@ const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z
 </div>
 <script>import '../scripts/intro.ts';</script>
 <style is:global>
-  .shb { display: none; position: fixed; inset: 0; z-index: 100; --b: min(56vw, 42vh, 300px); }
+  .shb { display: none; position: fixed; inset: 0; z-index: 100; --b: min(56vw, 38vh, 300px); }
   html.intro-on .shb { display: block; }
+  @media (max-height: 480px) { .shb { --b: min(56vw, 32vh, 300px); } }
 
   .shb-mist { position: absolute; inset: 0; background: var(--mist); overflow: hidden; touch-action: none; }
   .shb-stage { position: absolute; left: 50%; top: 50%; width: var(--b); height: var(--b); translate: -50% -50%; }
-  .shb-bloom { display: block; width: 100%; height: 100%; overflow: visible; animation: shb-in 360ms var(--ease-out) both; }
-  @keyframes shb-in { from { opacity: 0; transform: scale(.55); } }
+  .shb-bloom { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  /* "BUCC R&D presents": CSS-only fade so the first paint is never an empty screen */
+  .shb-presents { position: absolute; top: clamp(28px, 7vh, 64px); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font: 500 clamp(1rem, .9rem + .5vw, 1.3rem)/1.2 var(--hand); color: var(--shimul-deep); animation: shb-up 600ms var(--ease-out) 100ms both; }
+  .shb-presents img { width: 28px; height: 28px; }
+  @keyframes shb-up { from { opacity: 0; transform: translateY(8px); } }
 
   /* start states; the script animates them */
-  .shb-pt, .shb-in, .shb-ctr, .shb-dots { opacity: 0; }
+  .shb-seed, .shb-leaf, .shb-bud-g, .shb-pt, .shb-in, .shb-ctr, .shb-dots { opacity: 0; }
+  .shb-stem { fill: none; stroke: var(--forest); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+  .shb-lf1 { color: var(--leaf); }
+  .shb-lf2 { color: var(--leaf-light); }
   .shb-red { fill: var(--shimul); }
   .shb-dark { fill: var(--shimul-deep); }
   .shb-ctr { fill: var(--marigold); }
   .shb-dots circle { fill: var(--forest); }
 
-  .shb-line { position: absolute; top: 100%; left: 50%; width: min(92vw, 34rem); translate: -50% 0; margin-top: clamp(18px, 4vh, 36px); text-align: center; }
-  .shb-line p { opacity: 0; font: 400 clamp(1.2rem, .85rem + 1.9vw, 2.1rem)/1.15 var(--display); color: var(--forest); text-wrap: balance; }
+  .shb-line { position: absolute; top: 100%; left: 50%; width: min(92vw, 34rem); translate: -50% 0; margin-top: calc(var(--b) * .22 + 24px); text-align: center; }
+  .shb-line p { font: 400 clamp(1.2rem, .85rem + 1.9vw, 2.1rem)/1.15 var(--display); color: var(--forest); text-wrap: balance; }
+  .shb-line span { display: inline-block; opacity: 0; }
 
   /* the sunrise edge of the growing circle */
   .shb-rim { position: absolute; inset: 0; background: var(--marigold); opacity: 0; }
   .shb-fly { position: absolute; inset: 0; pointer-events: none; }
   .shb-loose { position: absolute; overflow: visible; opacity: 0; will-change: transform; }
   .shb-loose path { fill: var(--shimul); }
+  .shb-fluff { position: absolute; overflow: visible; opacity: 0; will-change: transform; }
+  .shb-fluff .o { fill: var(--leaf-pale); }
+  .shb-fluff .f { fill: var(--paper); }
+  .shb-fluff .sd { fill: var(--bark); }
 </style>

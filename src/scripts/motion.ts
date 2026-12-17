@@ -61,7 +61,7 @@ const html = document.documentElement;
 const heroGo = html.classList.contains('intro-on') && !html.classList.contains('intro-open')
   ? new Promise<void>((go) => {
       window.addEventListener('intro:open', () => go(), { once: true });
-      window.setTimeout(go, 4500); // never leave the hero waiting
+      window.setTimeout(go, 7000); // never leave the hero waiting
     })
   : null;
 

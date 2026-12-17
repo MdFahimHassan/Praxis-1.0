@@ -33,29 +33,38 @@ function run(root: HTMLElement) {
   const fly = root.querySelector<HTMLElement>('.shb-fly')!;
   const bloom = root.querySelector<SVGSVGElement>('.shb-bloom')!;
   const bud = q('.shb-bud-g');
+  const seed = q('.shb-seed');
+  const stem = q('.shb-stem');
+  const [leafL, leafR] = [q('.shb-lf1'), q('.shb-lf2')];
+  const flower = q('.shb-flower');
   const pts = q('.shb-pt') as SVGGElement[];
   const inner = q('.shb-in') as SVGGElement[];
   const ctr = q('.shb-ctr');
   const dots = q('.shb-dots');
-  const line = q('.shb-line p');
+  const words = q('.shb-line span');
 
   /* a petal's angle, wrapped so it unfurls the short way round */
   const ang = (el: Element) => { const a = Number((el as SVGElement).dataset.a); return a > 180 ? a - 360 : a; };
   const ease = 'back.out(1.8)'; // soft spring
 
   /* start states */
-  gsap.set(bud, { svgOrigin: '0 12' });
+  gsap.set(bud, { svgOrigin: '0 14', scale: .3 });
+  gsap.set(leafL, { svgOrigin: '0 56', scale: 0 });
+  gsap.set(leafR, { svgOrigin: '0 48', scale: 0 });
+  gsap.set(flower, { svgOrigin: '0 0' });
   gsap.set(pts, { svgOrigin: '0 0', rotation: 0, scale: .2 });
   gsap.set(inner, { svgOrigin: '0 0', rotation: (_i, el) => ang(el) - 40, scale: 0 });
   gsap.set([ctr, dots], { svgOrigin: '0 0', scale: 0 });
-  gsap.set(line, { y: 12 });
+  gsap.set(words, { y: 10 });
 
   let ended = false;
   let flyTl: gsap.core.Timeline | undefined;
   const ac = new AbortController();
+  const bail = window.setTimeout(() => finish(), 7000); // never leave the page covered
   const finish = () => {
     if (ended) return;
     ended = true;
+    window.clearTimeout(bail);
     open();
     ac.abort();
     tl.kill();
@@ -140,18 +149,61 @@ function run(root: HTMLElement) {
     });
   };
 
-  const tl = gsap.timeline({ onComplete: () => { if (!flyTl) finish(); } }); // the petals' timeline ends the intro
-  tl.to(bud, { opacity: 0, scale: 1.18, duration: .22, ease: 'power1.in' }, .2)
-    .to(pts, { rotation: (_i, el) => ang(el), scale: 1, duration: .46, ease, stagger: .07 }, .14)
-    .to(pts, { opacity: 1, duration: .1, ease: 'none', stagger: .07 }, .14)
-    .to(inner, { rotation: (_i, el) => ang(el), scale: .62, duration: .4, ease, stagger: .05 }, .42)
-    .to(inner, { opacity: 1, duration: .1, ease: 'none', stagger: .05 }, .42)
-    .to(ctr, { scale: 1, opacity: 1, duration: .32, ease: 'back.out(2.4)' }, .5)
-    .to(dots, { scale: 1, opacity: 1, duration: .3, ease: 'back.out(2)' }, .56)
-    .to(line, { opacity: 1, y: 0, duration: .36, ease: 'power2.out' }, .42);
+  /* cotton fluff drifting up and across, toward the hero */
+  const fluffTufts = [[.06, .72], [.2, .4], [.3, .86], [.1, .18], [.46, .9], [.04, .52]];
+  const fluffAt = [1.0, 1.25, 1.5, 1.75, 2.0, 2.2];
+  const tufts = fluffTufts.map(([fx, fy], i) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const pf = [[-4, -7, 4.5], [4, -7, 4.5], [0, -11, 5], [-2, -3, 4], [3, -3, 4]];
+    el.setAttribute('viewBox', '-12 -16 24 28');
+    el.setAttribute('class', 'shb-fluff');
+    el.style.cssText = `left:${fx * root.clientWidth}px;top:${fy * root.clientHeight}px;width:${24 + (i % 3) * 8}px`;
+    el.innerHTML =
+      pf.map(([x, y, r]) => `<circle class="o" cx="${x}" cy="${y}" r="${r + .8}"/>`).join('') +
+      pf.map(([x, y, r]) => `<circle class="f" cx="${x}" cy="${y}" r="${r}"/>`).join('') +
+      '<circle class="sd" cx="0" cy="6" r="2"/>';
+    fly.appendChild(el);
+    return el;
+  });
 
-  /* the orange centre opens like a sunrise and the hero shows through */
-  const t = .85;
+  const tl = gsap.timeline({ onComplete: () => { if (!flyTl) finish(); } }); // the petals' timeline ends the intro
+
+  /* 1. seed drops, stem and leaves grow, the bud rises ("Learn it.") */
+  tl.fromTo(seed, { y: -110, opacity: 1 }, { y: 0, duration: .55, ease: 'bounce.out' }, 0)
+    .to(words[0], { opacity: 1, y: 0, duration: .4, ease: 'power2.out' }, .35)
+    .to(stem, { strokeDashoffset: 0, duration: .55, ease: 'power2.inOut' }, .5)
+    .to(leafL, { scale: 1, opacity: 1, duration: .4, ease: 'back.out(2)' }, .8)
+    .to(leafR, { scale: 1, opacity: 1, duration: .4, ease: 'back.out(2)' }, .92)
+    .to(seed, { opacity: 0, duration: .4, ease: 'power1.in' }, 1.1)
+    .to(bud, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(1.6)' }, .85)
+
+  /* 2. the bud lets go and five petals unfurl ("Build it.") */
+    .to(bud, { opacity: 0, scale: 1.18, duration: .22, ease: 'power1.in' }, 1.22)
+    .to(words[1], { opacity: 1, y: 0, duration: .4, ease: 'power2.out' }, 1.25)
+    .to(pts, { rotation: (_i, el) => ang(el), scale: 1, duration: .46, ease, stagger: .08 }, 1.2)
+    .to(pts, { opacity: 1, duration: .1, ease: 'none', stagger: .08 }, 1.2)
+    .to(inner, { rotation: (_i, el) => ang(el), scale: .62, duration: .4, ease, stagger: .05 }, 1.55)
+    .to(inner, { opacity: 1, duration: .1, ease: 'none', stagger: .05 }, 1.55)
+    .to(ctr, { scale: 1, opacity: 1, duration: .32, ease: 'back.out(2.4)' }, 1.65)
+    .to(dots, { scale: 1, opacity: 1, duration: .3, ease: 'back.out(2)' }, 1.75)
+
+  /* 3. the bloom takes a breath ("Ship it.") */
+    .to(flower, { scale: 1.07, duration: .2, ease: 'power2.out' }, 2.0)
+    .to(flower, { scale: 1, duration: .22, ease: 'power2.inOut' }, 2.2)
+    .to(dots, { rotation: 60, duration: .5, ease: 'sine.inOut' }, 2.0)
+    .to(words[2], { opacity: 1, y: 0, duration: .4, ease: 'power2.out' }, 2.0);
+
+  tufts.forEach((el, i) => {
+    const st = fluffAt[i], dur = 1.05;
+    const r0 = (i * 53) % 90 - 45;
+    tl.fromTo(el, { x: 0, y: 0, rotation: r0 }, { x: root.clientWidth * (.32 + (i % 3) * .06), duration: dur, ease: 'none' }, st)
+      .to(el, { y: -root.clientHeight * (.14 + (i % 2) * .1), rotation: r0 + 70, duration: dur, ease: 'sine.inOut' }, st)
+      .to(el, { opacity: .95, duration: .25, ease: 'none' }, st)
+      .to(el, { opacity: 0, duration: .3, ease: 'none' }, st + dur - .3);
+  });
+
+  /* 4. the orange centre opens like a sunrise and the hero shows through */
+  const t = 2.45;
   tl.call(open, undefined, t);
   if (canClip) {
     tl.set(rim, { opacity: .95 }, t)
