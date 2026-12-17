@@ -158,10 +158,12 @@
       },
       {
         "title": "Code broken?",
+        "icon": "birdhouse",
         "text": "The Shelter has fixes for the usual suspects: CORS, 404s, 500s, merge conflicts."
       },
       {
         "title": "Properly stuck?",
+        "icon": "bee",
         "text": "Every team has a gardener, an R&D mentor who reviews your work and helps you unstick it."
       }
     ]
