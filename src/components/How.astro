@@ -1,4 +1,5 @@
 ---
+import Bee from './Bee.astro';
 import d from '../data/landing.json';
 ---
 <section class="how section" id="how">
@@ -26,7 +27,13 @@ import d from '../data/landing.json';
     <div class="safety">
       <svg class="umb" width="120" height="120" aria-hidden="true"><use href="#k-umbrella"/></svg>
       <ul>
-        {d.how.safety.map((s) => <li><strong>{s.title}</strong> {s.text}</li>)}
+        {d.how.safety.map((s) => (
+          <li>
+            {s.icon === 'birdhouse' && <svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-birdhouse"/></svg>}
+            {s.icon === 'bee' && <Bee class="ic fly" />}
+            <div><strong>{s.title}</strong> {s.text}</div>
+          </li>
+        ))}
       </ul>
     </div>
   </div>
@@ -47,6 +54,9 @@ import d from '../data/landing.json';
   .safety { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; margin-top: clamp(56px, 7vw, 90px); }
   .umb { color: var(--blossom); rotate: -12deg; width: clamp(100px, 13vw, 160px); height: auto; aspect-ratio: 1; }
   .safety ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; font-size: 1.1rem; }
+  .safety li { display: grid; grid-template-columns: 52px 1fr; gap: 0 16px; align-items: start; }
+  .safety li > div { grid-column: 2; }
+  .safety li > :global(.ic) { grid-column: 1; grid-row: 1; width: 52px; height: auto; margin-top: 2px; }
   .safety strong { display: block; font: 400 1.35rem/1.25 var(--display); }
   @media (max-width: 860px) {
     .sprints { grid-template-columns: 1fr; padding: 0 0 0 34px; gap: 30px; }

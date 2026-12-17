@@ -86,6 +86,9 @@ mm.add(OK, () => {
 
   /* sunset scroll */
   gsap.fromTo('[data-sunset]', { yPercent: -22 }, { yPercent: 38, ease: 'none', scrollTrigger: { trigger: '.demo', start: 'top bottom', end: 'bottom top', scrub: true } });
+  /* sunset turns to dusk: the sky cools, then the fireflies come out */
+  gsap.to('[data-dusk]', { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.demo', start: 'top 45%', end: 'bottom 75%', scrub: true } });
+  gsap.to('[data-flies]', { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.demo', start: 'center 65%', end: 'bottom 80%', scrub: true } });
   gsap.utils.toArray<Element>('[data-pop]').forEach((el) =>
     gsap.from(el, { scale: .55, rotate: -70, duration: 1.2, ease: 'elastic.out(1, .6)', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }),
   );

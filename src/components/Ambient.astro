@@ -1,5 +1,5 @@
 ---
-// Background sakura petals + the side vine that grows with scroll
+// Background sakura petals (drift left to right, fixed to the page) + the side vine that grows with scroll
 ---
 <canvas class="sakura" aria-hidden="true"></canvas>
 <div class="sidevine" aria-hidden="true"><svg></svg></div>
@@ -25,7 +25,22 @@
   const hero = document.querySelector('.hero')!;
   const ctx = canvas.getContext('2d')!;
   type Petal = { x: number; y: number; s: number; v: number; a: number; c: string };
-  let w = 0, h = 0, petals: Petal[] = [];
+  let w = 0, h = 0, pageH = 0, petals: Petal[] = [];
+
+  // petals live in page coordinates, so they scroll with the page instead of following the viewport
+  const fill = () => {
+    pageH = document.documentElement.scrollHeight;
+    const want = Math.min(260, Math.round((pageH / Math.max(1, h)) * (w < 700 ? 9 : 20)));
+    while (petals.length < want) {
+      petals.push({
+        x: Math.random() * w, y: Math.random() * pageH,
+        s: 7 + Math.random() * 7, v: 22 + Math.random() * 30,
+        a: Math.random() * 6.3, c: petals.length % 4 ? '#F29BAE' : '#FFD3DC',
+      });
+    }
+    if (petals.length > want) petals.length = want;
+    for (const p of petals) if (p.y > pageH) p.y = Math.random() * pageH;
+  };
 
   const drawVine = () => {
     let d = 'M18 0', leaves = '';
@@ -33,7 +48,6 @@
       const side = i % 2 ? -1 : 1;
       d += ` Q${18 + side * 14} ${y + 35} 18 ${y + 70}`;
       leaves += `<g transform="translate(${18 + side * 7} ${y + 35}) rotate(${side > 0 ? -25 : 205})"><use href="#k-leaf" y="-7" width="23" height="14" color="${i % 3 ? '#4C8C3F' : '#8DBA6E'}"/></g>`;
-      if (i % 4 === 2) leaves += `<circle cx="${18 - side * 3}" cy="${y + 58}" r="5" fill="#F4B6C2" stroke="#D9402B" stroke-width="1.5"/>`;
     }
     svg.setAttribute('width', '42');
     svg.setAttribute('height', String(h));
@@ -45,11 +59,7 @@
     const r = Math.min(devicePixelRatio || 1, 2);
     canvas.width = w * r; canvas.height = h * r;
     ctx.setTransform(r, 0, 0, r, 0, 0);
-    petals = Array.from({ length: w < 700 ? 16 : 36 }, (_, i) => ({
-      x: Math.random() * w, y: Math.random() * h,
-      s: 6 + Math.random() * 7, v: 18 + Math.random() * 28,
-      a: Math.random() * 6.3, c: i % 4 ? '#F29BAE' : '#FFD3DC',
-    }));
+    fill();
     drawVine();
     grow();
   };
@@ -67,23 +77,23 @@
     ctx.clearRect(0, 0, w, h);
     const top = hero.getBoundingClientRect().bottom; // the hero has its own petals
     for (const p of petals) {
-      p.y += p.v * dt; p.a += dt * .9; p.x += Math.sin(p.a) * 22 * dt + 7 * dt;
-      if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
-      if (p.x > w + 20) p.x = -20;
-      if (p.y < top) continue;
+      p.a += dt * .9;
+      p.x += (p.v + Math.sin(p.a) * 10) * dt; // flows left to right
+      p.y += Math.cos(p.a * .7) * 12 * dt; // gentle vertical sway only
+      if (p.x > w + 20) { p.x = -20; p.y = Math.random() * pageH; }
+      const sy = p.y - scrollY;
+      if (sy < top || sy > h + 20) continue;
       ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.a);
-      ctx.scale(1, .55 + Math.abs(Math.cos(p.a * 1.4)) * .45); // flutter
+      ctx.translate(p.x, sy);
+      ctx.rotate(Math.PI / 2 + Math.sin(p.a * .8) * .7);
+      ctx.scale(.6 + Math.abs(Math.cos(p.a * 1.4)) * .4, 1); // flutter
       ctx.globalAlpha = .7;
       ctx.fillStyle = p.c;
       const s = p.s;
-      ctx.beginPath(); // notched sakura petal
-      ctx.moveTo(0, s);
-      ctx.bezierCurveTo(-s, s * .3, -s * .8, -s, -s * .2, -s * .8);
-      ctx.lineTo(0, -s * .5);
-      ctx.lineTo(s * .2, -s * .8);
-      ctx.bezierCurveTo(s * .8, -s, s, s * .3, 0, s);
+      ctx.beginPath(); // leaf-shaped petal, pointed at both ends
+      ctx.moveTo(0, -s);
+      ctx.bezierCurveTo(s * .9, -s * .4, s * .7, s * .5, 0, s);
+      ctx.bezierCurveTo(-s * .6, s * .3, -s * .8, -s * .5, 0, -s);
       ctx.fill();
       ctx.restore();
     }
@@ -92,7 +102,8 @@
 
   addEventListener('resize', resize);
   addEventListener('scroll', grow, { passive: true });
-  addEventListener('load', grow);
+  addEventListener('load', () => { fill(); grow(); });
+  new ResizeObserver(fill).observe(document.body);
   resize();
   if (!calm) requestAnimationFrame(fall);
 </script>

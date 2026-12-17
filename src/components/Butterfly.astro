@@ -1,0 +1,121 @@
+---
+// A butterfly that flutters in after a few idle seconds and lands on the Register button.
+---
+<svg class="bfly" viewBox="-20 -16 40 32" aria-hidden="true">
+  <defs>
+    <g id="bf-wing">
+      <path d="M-1 -1C-6 -16-20 -14-18 -4C-17 2-8 3-1 1Z" fill="#F2A51F" />
+      <path d="M-1 2C-9 3-16 8-12 13C-8 17-2 11-1 4Z" fill="#E8792A" />
+      <circle cx="-11" cy="-6" r="2.2" fill="#D9402B" />
+    </g>
+  </defs>
+  <g class="wl"><use href="#bf-wing" /></g>
+  <g class="wr"><g transform="scale(-1 1)"><use href="#bf-wing" /></g></g>
+  <ellipse cx="0" cy="1" rx="1.6" ry="8" fill="#17351F" />
+  <path d="M0 -6C-1 -11-4 -13-6 -13M0 -6C1 -11 4 -13 6 -13" fill="none" stroke="#17351F" stroke-width=".9" stroke-linecap="round" />
+</svg>
+<style>
+  .bfly { display: none; position: fixed; left: 0; top: 0; width: 26px; height: 21px; z-index: 30; pointer-events: none; transform-origin: 50% 100%; will-change: transform; overflow: visible; }
+  .bfly.on { display: block; }
+  .wl, .wr { transform-box: fill-box; animation: beat var(--f, .12s) ease-in-out infinite alternate; }
+  .wl { transform-origin: 100% 50%; }
+  .wr { transform-origin: 0% 50%; }
+  @keyframes beat { to { transform: scaleX(.22); } }
+</style>
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = document.querySelector<SVGElement>('.bfly');
+  const btn = document.querySelector<HTMLElement>('.nav .shelter');
+  if (el && btn && !calm) {
+    const IDLE = 5000, MAX_VISITS = 2, html = document.documentElement;
+    type Pt = { x: number; y: number };
+    let state: 'wait' | 'in' | 'perched' | 'out' = 'wait';
+    let idle = 0, stay = 0, visits = 0, perchY = 0;
+    let pos: Pt = { x: -40, y: 0 };
+
+    const place = (p: Pt, rot = 0) => {
+      pos = p;
+      el.style.transform = `translate(${p.x - 13}px, ${p.y - 21}px) rotate(${rot}deg)`;
+    };
+    const target = (): Pt => {
+      const r = btn.getBoundingClientRect();
+      return { x: r.left + r.width * .66, y: r.top + 6 }; // feet just on the top edge of the button
+    };
+    const easeIO = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
+    const bez = (a: number, b: number, c: number, d: number, t: number) => {
+      const u = 1 - t;
+      return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+    };
+
+    const glide = (from: Pt, end: Pt, ms: number, settle: boolean, done: () => void) => {
+      const c1 = { x: from.x + (end.x - from.x) * .25, y: from.y - Math.random() * 120 };
+      const c2 = { x: end.x + (Math.random() - .5) * 140, y: end.y - 90 - Math.random() * 40 };
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms), t = easeIO(k);
+        const amp = settle ? 1 - k : 1;
+        place(
+          { x: bez(from.x, c1.x, c2.x, end.x, t) + Math.sin(k * 11) * 6 * amp, y: bez(from.y, c1.y, c2.y, end.y, t) + Math.sin(k * 19) * 9 * amp },
+          Math.sin(k * 15) * 16 * amp,
+        );
+        if (k < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    };
+
+    const onScroll = () => { if (Math.abs(scrollY - perchY) > 120) leave(); };
+    const onResize = () => { if (state === 'perched') place(target()); };
+    function leave() {
+      if (state !== 'perched') return;
+      state = 'out';
+      clearTimeout(stay);
+      removeEventListener('scroll', onScroll);
+      btn.removeEventListener('pointerenter', leave);
+      btn.removeEventListener('pointerdown', leave);
+      el.style.setProperty('--f', '.12s');
+      glide(pos, { x: innerWidth + 50, y: -60 }, 2400, false, () => {
+        el.classList.remove('on');
+        state = 'wait';
+        arm();
+      });
+    }
+    const land = () => {
+      state = 'perched';
+      perchY = scrollY;
+      el.style.setProperty('--f', '1.6s'); // slow, resting wing beats
+      place(target());
+      addEventListener('scroll', onScroll, { passive: true });
+      btn.addEventListener('pointerenter', leave);
+      btn.addEventListener('pointerdown', leave);
+      stay = window.setTimeout(leave, 14000);
+    };
+    const arrive = () => {
+      const r = btn.getBoundingClientRect();
+      if (!r.width) return arm();
+      visits++;
+      state = 'in';
+      el.style.setProperty('--f', '.12s');
+      const fromLeft = Math.random() < .5;
+      const from = { x: fromLeft ? -40 : innerWidth + 40, y: innerHeight * (.25 + Math.random() * .35) };
+      place(from);
+      el.classList.add('on');
+      glide(from, target(), 4200, true, land);
+    };
+
+    function arm() {
+      clearTimeout(idle);
+      if (state !== 'wait' || visits >= MAX_VISITS) return;
+      idle = window.setTimeout(() => {
+        const introOn = html.classList.contains('intro-on') && !html.classList.contains('intro-open');
+        if (introOn || document.hidden) return arm();
+        arrive();
+      }, IDLE);
+    }
+
+    ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) =>
+      addEventListener(ev, () => { if (state === 'wait') arm(); }, { passive: true }),
+    );
+    addEventListener('resize', onResize);
+    arm();
+  }
+</script>

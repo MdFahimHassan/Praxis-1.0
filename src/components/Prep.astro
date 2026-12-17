@@ -1,4 +1,5 @@
 ---
+import Bee from './Bee.astro';
 import VineLine from './VineLine.astro';
 import d from '../data/landing.json';
 ---
@@ -8,14 +9,16 @@ import d from '../data/landing.json';
   <ol>{d.join.map(([t, x], i) => <li><b>{i + 1}</b><h3>{t}</h3><p>{x}</p></li>)}</ol>
   <h2>What you’ll build</h2>
   <ul>{d.stacks.map((s) => <li><h3>{s}</h3><p>Example project coming soon.</p></li>)}</ul>
-  <h2>What you need</h2>
-  <ul>{d.needs.map(([t, x]) => <li><h3>{t}</h3><p>{x}</p></li>)}</ul>
+  <div class="needs">
+    <h2>What you need</h2>
+    <ul>{d.needs.map(([t, x]) => <li><h3>{t}</h3><p>{x}</p></li>)}</ul>
+  </div>
 </div></section>
 <section class="who section" id="about-us"><div class="wrap">
   <img src="/bucc-logo.png" alt="BUCC logo" width="120" height="120" loading="lazy" />
   <h2>Who’s behind it</h2>
   <p>Praxis is run by the Research and Development department of BUCC, the BRAC University Computer Club. It exists to take members from following tutorials to shipping something real.</p>
-  <ul>{[1, 2, 3].map(() => <li><h3>Mentor</h3><p>To be announced</p></li>)}</ul>
+  <ul>{[1, 2, 3].map((n) => <li class="mentor"><span class="bz" style={`--d:-${n * 1.7}s`}><Bee class="fly" /></span><h3>Mentor</h3><p>To be announced</p></li>)}</ul>
   <p>Questions? <a href={`mailto:${d.contact}`}>{d.contact}</a></p>
 </div></section>
 <style>
@@ -26,6 +29,10 @@ import d from '../data/landing.json';
   li { background: var(--paper); border: 1px solid rgb(23 53 31 / .12); border-radius: var(--r-card); padding: 22px; }
   li h3 { font-size: 1.3rem; margin-bottom: 6px; }
   b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--forest); color: var(--mist); margin-bottom: 12px; }
+  .needs { padding: clamp(22px, 4vw, 44px); border-radius: 28px; background-image: linear-gradient(90deg, rgb(217 64 43 / .075) 50%, transparent 50%), linear-gradient(rgb(217 64 43 / .075) 50%, transparent 50%); background-size: 44px 44px; } /* picnic-cloth gingham */
+  .needs h2 { margin-bottom: 4px; }
+  .mentor { position: relative; }
+  .bz { position: absolute; top: 20px; right: 22px; }
   .who ul { margin-block: 28px; }
   .who img { width: 96px; height: auto; margin-bottom: 18px; }
   .who h2 { margin-bottom: 14px; }
