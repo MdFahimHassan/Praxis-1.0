@@ -37,6 +37,7 @@ import Plant from './Plant.astro';
 <style is:global>
   .journey { background: var(--mist); padding-block: clamp(80px, 10vw, 130px); }
   .journey .visual { display: none; }
+  .journey .visual .live-plant { overflow: hidden; border-radius: 34px; background: linear-gradient(#DDE9C9, #F3F6EA 85%); } /* the camera zoom in motion.ts crops to this frame */
   .journey h2 { max-width: 15ch; }
   .journey .vine { position: relative; margin-top: 42px; }
   .journey .track { position: absolute; left: 21px; top: 8px; bottom: 30px; width: 4px; border-radius: 4px; background: var(--leaf); }
@@ -68,7 +69,7 @@ import Plant from './Plant.astro';
   /* Pinned desktop mode, switched on by motion.ts */
   .journey.is-pinned { padding: 0; }
   .is-pinned .stage { min-height: 100svh; display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(36px, 6vw, 90px); align-items: center; padding-top: 70px; }
-  .is-pinned .visual { display: block; justify-self: center; width: min(100%, calc((100svh - 130px) * .667), 440px); }
+  .is-pinned .visual { display: block; justify-self: center; width: min(100%, calc((100svh - 130px) * .654), 440px); }
   .is-pinned h2 { font-size: clamp(2rem, 1rem + 3vw, 3.3rem); }
   .is-pinned .vine { margin-top: clamp(20px, 4vh, 40px); }
   .is-pinned .weeks { gap: clamp(10px, 2vh, 20px); }

@@ -11,7 +11,7 @@ import d from '../data/landing.json';
     <div class="branch">
       <ol class="sprints">
         {d.how.sprints.map((s, i) => (
-          <li style={`--i:${i}`}>
+          <li style={`--i:${i};--w:${[84, 108, 136][i]}px;--wm:${[56, 68, 80][i]}px`}>
             <svg class="lf" viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg>
             <p class="hrs">{s.hours}</p>
             <h3>{s.name}</h3>
@@ -42,10 +42,11 @@ import d from '../data/landing.json';
 <style>
   .how { background: linear-gradient(var(--mist), #FAF0D8); }
   .branch { margin-top: clamp(40px, 6vw, 68px); }
-  .sprints { list-style: none; margin: 0; padding: 0 0 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 30px; position: relative; }
-  .sprints::after { content: ''; position: absolute; left: 0; right: 7%; bottom: 0; height: 7px; border-radius: 7px; background: var(--bark); }
-  .sprints li { position: relative; padding-bottom: 26px; display: grid; gap: 7px; align-content: start; }
-  .lf { width: 104px; height: 62px; color: var(--leaf); rotate: -24deg; margin-bottom: 6px; }
+  /* one bark branch runs through all three sprints; each leaf grows from it and gets bigger as the weeks build */
+  .sprints { --zone: 104px; list-style: none; margin: 0; padding: var(--zone) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 30px; position: relative; }
+  .sprints::before { content: ''; position: absolute; left: 0; right: 0; top: var(--zone); height: 8px; border-radius: 8px; background: var(--bark); }
+  .sprints li { position: relative; padding: 30px 0 26px; display: grid; gap: 7px; align-content: start; }
+  .lf { position: absolute; left: 20px; top: calc(var(--w) * -.3 + 4px); width: var(--w); height: calc(var(--w) * .6); color: var(--leaf); rotate: -24deg; transform-origin: 0 50%; }
   .sprints li:nth-child(2) .lf { color: #6FA354; }
   .sprints li:nth-child(3) .lf { color: var(--leaf-light); }
   .hrs { font-weight: 600; color: var(--shimul-deep); }
@@ -62,10 +63,10 @@ import d from '../data/landing.json';
   @keyframes crawl { from { transform: translateX(-6px); } to { transform: translateX(4px); } }
   .safety strong { display: block; font: 400 1.35rem/1.25 var(--display); }
   @media (max-width: 860px) {
-    .sprints { grid-template-columns: 1fr; padding: 0 0 0 34px; gap: 30px; }
-    .sprints::after { left: 4px; right: auto; top: 0; bottom: 0; height: auto; width: 7px; }
-    .sprints li { padding: 0; grid-template-columns: 1fr; }
-    .lf { position: absolute; right: 0; top: -6px; width: 68px; height: 42px; margin: 0; }
+    .sprints { grid-template-columns: 1fr; padding: 0; gap: 18px; }
+    .sprints::before { left: 4px; right: auto; top: 0; bottom: 0; width: 8px; height: auto; }
+    .sprints li { padding: 4px 0 0 80px; }
+    .lf { left: 8px; top: calc(var(--wm) * -.3 + 12px); width: var(--wm); height: calc(var(--wm) * .6); }
     .gate { border-radius: var(--r-card); flex-direction: column; align-items: flex-start; gap: 14px; }
     .gate svg { width: 56px; }
     .safety { grid-template-columns: 1fr; }

@@ -30,13 +30,16 @@ const tint: Record<string, string> = { leaf: '#DDE9C9', root: '#FBFCF5', vine: '
             )}
             {r.id === 'vine' && (
               <g>
+                <path d="M60 118V34" fill="none" stroke="#7A5634" stroke-width="3" stroke-linecap="round" opacity=".75"/>
                 <g class="ic-roots">
-                  <Limb b={[14, 114, 8, 60, 100, 98, 90, 48]} w0={7.5} w1={3} wobble={2} seed={6}/>
-                  <Limb b={[90, 48, 84, 22, 52, 22, 50, 46]} w0={3} w1={1.5} wobble={0} seed={1}/>
-                  <Limb b={[50, 46, 48, 60, 62, 66, 66, 56]} w0={1.7} w1={.5} wobble={0} seed={1}/>
+                  <Limb b={[60, 114, 100, 106, 100, 92, 60, 86]} w0={6.5} w1={5} wobble={0} seed={1} at={0} dur={.5}/>
+                  <Limb b={[60, 86, 20, 80, 20, 64, 60, 58]} w0={5} w1={4} wobble={0} seed={1} at={.35} dur={.5}/>
+                  <Limb b={[60, 58, 96, 52, 96, 40, 60, 34]} w0={4} w1={3} wobble={0} seed={1} at={.7} dur={.5}/>
                 </g>
-                <g transform="translate(34 82) rotate(-112)"><g class="ic-pop"><g class="sway" style="--d:-1.4s;--t:3.8s"><use href="#k-leaf" y="-16" width="54" height="32" color="#6FA354"/></g></g></g>
-                <g transform="translate(88 34) scale(.52)" class="ic-bloom"><g class="breathe"><Bloom /></g></g>
+                <g transform="translate(96 101) rotate(32)"><g class="ic-pop"><g class="sway" style="--d:-1.4s;--t:3.8s"><use href="#k-leaf" y="-12" width="40" height="24" color="#4C8C3F"/></g></g></g>
+                <g transform="translate(24 72) rotate(-158)"><g class="ic-pop"><g class="sway" style="--d:-.6s;--t:4.2s"><use href="#k-leaf" y="-12" width="40" height="24" color="#6FA354"/></g></g></g>
+                <g transform="translate(93 47) rotate(-24)"><g class="ic-pop"><g class="sway" style="--d:-2s;--t:3.4s"><use href="#k-leaf" y="-10" width="34" height="20" color="#4C8C3F"/></g></g></g>
+                <g transform="translate(60 22) scale(.3)"><g class="ic-bloom"><g class="breathe"><Bloom /></g></g></g>
               </g>
             )}
           </svg>

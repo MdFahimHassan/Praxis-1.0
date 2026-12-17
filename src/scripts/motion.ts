@@ -113,7 +113,7 @@ mm.add(OK, () => {
   /* role cards: each icon grows as you scroll it into view */
   gsap.utils.toArray<HTMLElement>('.cards .card').forEach((card) => {
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: card.querySelector('.icon'), start: 'top 94%', end: 'top 48%', scrub: 1 } });
-    card.querySelectorAll<SVGPathElement>('.icon path.limb').forEach((l, k) => growLimb(tl, l, k * .12, 1.1, 'sine.inOut'));
+    card.querySelectorAll<SVGPathElement>('.icon path.limb').forEach((l, k) => growLimb(tl, l, l.dataset.at ? +l.dataset.at : k * .12, l.dataset.dur ? +l.dataset.dur : 1.1, 'sine.inOut'));
     unfurl(tl, card.querySelectorAll('.ic-pop'), .5, 1.1);
     const b = card.querySelector('.ic-bloom');
     if (b) { gsap.set(b, { transformOrigin: '50% 50%' }); openBloom(tl, b, 1.0, 1.2); }
@@ -144,9 +144,17 @@ mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
   };
   select(0);
 
+  /* camera: weeks 1-2 start close on the seed and soil, then pull back as the plant grows */
+  const svg = root.querySelector<SVGSVGElement>('.live-plant')!;
+  const FULL = [-12, -24, 424, 648], CLOSE = [100, 300, 200, 300];
+  const cam = { x: CLOSE[0], y: CLOSE[1], w: CLOSE[2], h: CLOSE[3] };
+  const setCam = () => svg.setAttribute('viewBox', `${cam.x} ${cam.y} ${cam.w} ${cam.h}`);
+  setCam();
+
   const tl = gsap.timeline({ paused: true });
+  tl.to(cam, { x: FULL[0], y: FULL[1], w: FULL[2], h: FULL[3], duration: 2.3, ease: 'power1.inOut', onUpdate: setCam }, .15);
   // every stem and root grows by its own schedule (data-at / data-dur, set in Plant.astro)
-  root.querySelectorAll<SVGPathElement>('.limb').forEach((l) => growLimb(tl, l, +l.dataset.at!, +l.dataset.dur!));
+  root.querySelectorAll<SVGPathElement>('.live-plant .limb').forEach((l) => growLimb(tl, l, +l.dataset.at!, +l.dataset.dur!));
   gsap.set(q('.leaf-2, .leaf-3, .bud, .bloom'), { opacity: 0 });
   tl.to(q('.seed'), { opacity: 0, scale: .8, transformOrigin: '50% 50%', duration: .4, ease: 'power1.out' }, 1.15);
   unfurl(tl, q('.leaf-2'), 1.45, .9, .14);
@@ -169,7 +177,7 @@ mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
       window.scrollTo({ top: st.start + (st.end - st.start) * ((i + .82) / 4), behavior: 'smooth' });
     }, { signal: ac.signal }),
   );
-  return () => { ac.abort(); root.classList.remove('is-pinned'); };
+  return () => { ac.abort(); root.classList.remove('is-pinned'); svg.setAttribute('viewBox', FULL.join(' ')); };
 });
 
 /* ---------- desktop pointer extras ---------- */
