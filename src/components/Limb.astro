@@ -1,0 +1,11 @@
+---
+// One tapered stem or root, drawn as a filled ribbon with a light streak. data-limb lets motion.ts regrow it.
+import { pack, ribbon, sample, streak, type Limb } from '../lib/organic';
+interface Props { b: Limb['b']; w0: number; w1: number; wobble?: number; seed?: number; kind?: 'stem' | 'root'; p?: number; class?: string; at?: number; dur?: number; style?: string }
+const { b, w0, w1, wobble = 0, seed = 1, kind = 'stem', p = 1, class: cls = '', at, dur, style } = Astro.props;
+const l: Limb = { b, w0, w1, wobble, seed };
+const pts = sample(l);
+const col = kind === 'root' ? ['#6E4B2C', '#B08A5E'] : ['#386A31', '#A9D184'];
+---
+<path class={`limb ${kind} ${cls}`} d={ribbon(l, p, 0, 1, pts)} fill={col[0]} data-limb={pack(l)} data-at={at} data-dur={dur} style={style}/>
+<path class="limb-hi" d={streak(l, p, pts)} fill={col[1]} fill-opacity={kind === 'root' ? .45 : .5} style={style}/>

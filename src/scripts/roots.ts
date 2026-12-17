@@ -78,19 +78,50 @@ function start(canvas: HTMLCanvasElement) {
     roots.forEach((r) => { r.t0 /= last; r.dur /= last; });
   };
 
-  const leaf = (angle: number, len: number, color: string) => {
+  // a real leaf outline (same as Kit.astro): pointed tip, fuller on one side, shaded, with a midrib and side veins
+  const leaf = (angle: number, len: number, base: string, lift: number) => {
+    if (len < 1) return;
     ctx.save();
-    ctx.translate(W / 2, 20);
+    ctx.translate(W / 2, 22);
     ctx.rotate(angle);
-    ctx.fillStyle = color;
+    ctx.scale(len / 100, len / 100);
+    const shape = new Path2D('M0 0C5 -17 24 -31 50 -29C72 -27 90 -15 100 -1C89 8 70 23 47 28C23 32 5 17 0 0Z');
+    ctx.fillStyle = base;
+    ctx.fill(shape);
+    const sheen = ctx.createLinearGradient(0, -30, 0, 30);
+    sheen.addColorStop(0, 'rgba(255,255,255,.32)');
+    sheen.addColorStop(.5, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1, 'rgba(6,33,12,.28)');
+    ctx.fillStyle = sheen;
+    ctx.fill(shape);
+    ctx.save();
+    ctx.clip(shape);
+    ctx.strokeStyle = 'rgba(243,246,234,.34)';
+    ctx.lineWidth = 1;
+    for (const x of [10, 24, 38, 52, 66, 80]) {
+      const my = -5 * Math.sin(Math.PI * x / 100), l = 26 - Math.abs(x - 40) * .12;
+      for (const sd of [1, -1]) {
+        ctx.beginPath();
+        ctx.moveTo(x, my);
+        ctx.quadraticCurveTo(x + l * .3, my + sd * l * .42, x + l * .62, my + sd * l * .78);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(243,246,234,.65)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(len * .2, -len * .34, len * .68, -len * .34, len, 0);
-    ctx.bezierCurveTo(len * .68, len * .34, len * .2, len * .34, 0, 0);
-    ctx.fill();
+    ctx.bezierCurveTo(34, -5, 68, -5, 99, -1);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(11,42,18,.2)';
+    ctx.lineWidth = .9;
+    ctx.stroke(shape);
     ctx.restore();
   };
 
+  let t = 0;
   const draw = () => {
     const P = state.p;
     ctx.clearRect(0, 0, W, H);
@@ -114,18 +145,25 @@ function start(canvas: HTMLCanvasElement) {
       }
     }
 
-    // a seedling on top, so the roots belong to something
-    const s = Math.min(1, P / .25);
-    if (s > 0) {
-      ctx.strokeStyle = '#4C8C3F';
-      ctx.lineWidth = 4;
+    // a seedling on top, so the roots belong to something: the stem rises, then two leaves unfurl and rock in the breeze
+    const e = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    const rise = e(P / .2);
+    if (rise > 0) {
+      const h = 14 * rise, g = ctx.createLinearGradient(0, 32, 0, 22);
+      g.addColorStop(0, '#2F5E2A');
+      g.addColorStop(1, '#6FA354');
+      ctx.strokeStyle = g;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 4.2 - rise * .6;
       ctx.beginPath();
-      ctx.moveTo(W / 2, 31);
-      ctx.lineTo(W / 2, 31 - 11 * s);
+      ctx.moveTo(W / 2, 32);
+      ctx.quadraticCurveTo(W / 2 - 1.4, 32 - h * .5, W / 2, 32 - h);
       ctx.stroke();
-      leaf(-Math.PI + .45, 26 * s, '#4C8C3F');
-      leaf(-.45, 26 * s, '#6FA354');
     }
+    const open = e((P - .12) / .26), wind = Math.sin(t * 1.3);
+    // leaves start folded up along the stem and swing out to either side
+    leaf(-Math.PI + .5 - (1 - open) * .95 + wind * .035 * open, 34 * open, '#4C8C3F', 0);
+    leaf(-.5 + (1 - open) * .95 + wind * .045 * open, 34 * open, '#6FA354', 0);
   };
 
   const resize = () => {
@@ -141,10 +179,18 @@ function start(canvas: HTMLCanvasElement) {
   new ResizeObserver(resize).observe(canvas);
   resize();
 
+  // the seedling keeps rocking a little once it has grown; paused while it is off screen
+  let visible = false, raf = 0;
+  const loop = (now: number) => { t = now / 1000; draw(); raf = visible ? requestAnimationFrame(loop) : 0; };
+  new IntersectionObserver(([en]) => {
+    visible = en.isIntersecting;
+    if (visible && !raf && state.p > .3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) raf = requestAnimationFrame(loop);
+  }).observe(canvas);
+
   const mm = gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 981px)', () => {
     // a long scrub lets the growth glide between scroll steps
-    gsap.fromTo(state, { p: 0 }, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: canvas, start: 'top 92%', end: 'top 36%', scrub: 1.4 } });
+    gsap.fromTo(state, { p: 0 }, { p: 1, ease: 'none', onUpdate: () => { draw(); if (visible && !raf && state.p > .3) raf = requestAnimationFrame(loop); }, scrollTrigger: { trigger: canvas, start: 'top 92%', end: 'top 36%', scrub: 1.4 } });
   });
   mm.add('(prefers-reduced-motion: reduce)', () => { state.p = 1; draw(); });
 }

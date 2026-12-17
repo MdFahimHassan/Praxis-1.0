@@ -1,5 +1,7 @@
 ---
 import VineLine from './VineLine.astro';
+import Limb from './Limb.astro';
+import Bloom from './Bloom.astro';
 import d from '../data/landing.json';
 const tint: Record<string, string> = { leaf: '#DDE9C9', root: '#FBFCF5', vine: '#FADCE1' };
 ---
@@ -15,16 +17,27 @@ const tint: Record<string, string> = { leaf: '#DDE9C9', root: '#FBFCF5', vine: '
       {d.roles.items.map((r) => (
         <li class={`card ${r.id}`} data-tilt style={`--tint:${tint[r.id]}`}>
           <svg class="icon" viewBox="0 0 120 120" aria-hidden="true">
-            {r.id === 'leaf' && <g transform="translate(14 100) rotate(-48)"><use href="#k-leaf" y="-39" width="130" height="78" color="#4C8C3F"/></g>}
+            {r.id === 'leaf' && <g transform="translate(14 100) rotate(-48)"><g class="ic-pop"><g class="sway" style="--t:4.6s"><use href="#k-leaf" y="-39" width="130" height="78" color="#4C8C3F"/></g></g></g>}
             {r.id === 'root' && (
-              <g fill="none" stroke="#7A5634" stroke-linecap="round">
-                <path d="M60 8C58 48 66 78 56 114" stroke-width="10"/><path d="M59 34C32 44 26 70 10 84" stroke-width="7"/><path d="M61 46C90 54 92 82 110 94" stroke-width="7"/><path d="M58 76C44 88 40 98 30 110" stroke-width="5"/>
+              <g class="ic-roots">
+                <Limb kind="root" b={[60, 8, 58, 48, 66, 78, 56, 114]} w0={11} w1={1.6} wobble={2} seed={2}/>
+                <Limb kind="root" b={[59, 34, 32, 44, 26, 70, 10, 86]} w0={7} w1={1.2} wobble={2} seed={5}/>
+                <Limb kind="root" b={[61, 46, 90, 54, 92, 82, 110, 96]} w0={7} w1={1.2} wobble={2} seed={8}/>
+                <Limb kind="root" b={[58, 76, 44, 88, 40, 98, 30, 112]} w0={4.6} w1={.9} wobble={1.4} seed={3}/>
+                <Limb kind="root" b={[26, 62, 20, 62, 14, 58, 8, 60]} w0={2.6} w1={.6} wobble={1} seed={9}/>
+                <Limb kind="root" b={[92, 72, 98, 70, 106, 74, 112, 72]} w0={2.6} w1={.6} wobble={1} seed={4}/>
               </g>
             )}
             {r.id === 'vine' && (
-              <g><path d="M14 112C10 60 100 98 92 48C86 14 42 24 50 52" fill="none" stroke="#17351F" stroke-width="6.5" stroke-linecap="round"/>
-              <g transform="translate(34 82) rotate(-112)"><use href="#k-leaf" y="-16" width="54" height="32" color="#6FA354"/></g>
-              <use href="#k-bloom" x="56" y="0" width="62" height="62"/></g>
+              <g>
+                <g class="ic-roots">
+                  <Limb b={[14, 114, 8, 60, 100, 98, 90, 48]} w0={7.5} w1={3} wobble={2} seed={6}/>
+                  <Limb b={[90, 48, 84, 22, 52, 22, 50, 46]} w0={3} w1={1.5} wobble={0} seed={1}/>
+                  <Limb b={[50, 46, 48, 60, 62, 66, 66, 56]} w0={1.7} w1={.5} wobble={0} seed={1}/>
+                </g>
+                <g transform="translate(34 82) rotate(-112)"><g class="ic-pop"><g class="sway" style="--d:-1.4s;--t:3.8s"><use href="#k-leaf" y="-16" width="54" height="32" color="#6FA354"/></g></g></g>
+                <g transform="translate(88 34) scale(.52)" class="ic-bloom"><g class="breathe"><Bloom /></g></g>
+              </g>
             )}
           </svg>
           <h3>{r.name}</h3>

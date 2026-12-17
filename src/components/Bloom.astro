@@ -1,0 +1,40 @@
+---
+// One Shimul (red silk-cotton) flower seen from the front, centred on 0,0 and about 120 units wide.
+// The same markup sits inside Kit's #k-bloom and, where it has to open, directly in the scene,
+// so a bloom looks the same everywhere and its petals can be moved one by one.
+// Colours come from the gradients in Kit.astro (kg-petal, kg-petal-in, kg-heart, kg-gold).
+const petal = 'M0 -3C-13 -8-25 -26-20 -43C-17 -53-8 -58-3 -57C-1.5 -55.5 1.5 -55.5 3 -57C8 -58 17 -53 20 -43C25 -26 13 -8 0 -3Z';
+const outer = [0, 72, 144, 216, 288];
+const inner = [36, 108, 180, 252, 324];
+// 24 stamens: fixed lengths and bends, so every flower has the same natural-looking tuft
+const stamens = Array.from({ length: 24 }, (_, i) => {
+  const a = i * 15 + (i % 3) * 3.5, len = 12 + ((i * 7) % 5) * 2.6, bend = ((i * 5) % 7 - 3) * .9;
+  return { a, len, bend };
+});
+---
+<g class="bl">
+  {inner.map((a) => (
+    <g transform={`rotate(${a})`}><g class="bl-in"><path d={petal} transform="scale(.8)" fill="url(#kg-petal-in)" stroke="#5E0F09" stroke-opacity=".45" stroke-width=".6"/></g></g>
+  ))}
+  {outer.map((a) => (
+    <g transform={`rotate(${a})`}>
+      <g class="bl-pt">
+        <path d={petal} fill="url(#kg-petal)" stroke="#6A120B" stroke-opacity=".5" stroke-width=".6" stroke-linejoin="round"/>
+        <path d="M0 -8Q-3 -28-7 -49M0 -8Q0 -30 0 -53M0 -8Q3 -28 7 -49M-3 -14Q-14 -24-16 -40M3 -14Q14 -24 16 -40" fill="none" stroke="#5E0F09" stroke-opacity=".28" stroke-width=".7" stroke-linecap="round"/>
+        <path d="M-10 -37C-8 -45-4 -50 2 -52" fill="none" stroke="#FFC4A0" stroke-opacity=".38" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </g>
+  ))}
+  <g class="bl-heart">
+    <circle r="9.5" fill="url(#kg-heart)"/>
+  </g>
+  <g class="bl-st">
+    {stamens.map((s) => (
+      <g transform={`rotate(${s.a})`}>
+        <path d={`M0 -4Q${s.bend} ${-s.len * .55} ${s.bend * .5} ${-s.len}`} fill="none" stroke="#F8DC86" stroke-width=".75" stroke-linecap="round"/>
+        <ellipse cx={s.bend * .5} cy={-s.len - .6} rx="1.35" ry="2" fill="url(#kg-gold)" stroke="#7A3B0A" stroke-opacity=".55" stroke-width=".35"/>
+      </g>
+    ))}
+    <circle r="3.2" fill="#F2A51F"/>
+  </g>
+</g>

@@ -1,8 +1,39 @@
 ---
-// One plant, five stages. `data-from` marks the stage in which a part appears.
-// Static use: pass stage (0-4) and parts above it are hidden. Live use: GSAP drives it.
+// One plant, five stages. `from` marks the stage in which a part appears.
+// Static use: pass stage (0-4) and parts above it are hidden. Live use: motion.ts grows it with the scroll.
+import Limb from './Limb.astro';
+import Bloom from './Bloom.astro';
+import { rng, sample, at as along, type Limb as L } from '../lib/organic';
 const { stage = 4, live = false, class: cls = '' } = Astro.props;
 const show = (n: number) => (!live && stage < n ? 'display:none' : undefined);
+
+type Spec = L & { from: number; at: number; dur: number; kind: 'stem' | 'root'; id: string };
+const roots: Spec[] = [
+  { id: 'r1', b: [200, 436, 198, 480, 206, 520, 196, 576], w0: 11, w1: 1.4, wobble: 3, seed: 2, at: 0, dur: .9 },
+  { id: 'r2', b: [200, 452, 160, 468, 138, 500, 94, 510], w0: 7, w1: 1.1, wobble: 3, seed: 5, at: .08, dur: .8 },
+  { id: 'r3', b: [201, 466, 248, 480, 262, 522, 314, 536], w0: 7, w1: 1.1, wobble: 3, seed: 9, at: .12, dur: .8 },
+  { id: 'r4', b: [198, 514, 172, 530, 160, 552, 132, 568], w0: 4.4, w1: .9, wobble: 2.2, seed: 4, at: .5, dur: .6 },
+  { id: 'r5', b: [202, 498, 230, 520, 236, 548, 258, 576], w0: 4.4, w1: .9, wobble: 2.2, seed: 7, at: .45, dur: .6 },
+].map((r) => ({ ...r, from: 1, kind: 'root' as const }));
+// fine side roots start where they leave the parent, once the parent's tip has passed
+const rnd = rng(23);
+const forks: Spec[] = roots.flatMap((p, n) => [.3, .52, .74].map((f, i) => {
+  const pts = sample(p), a = along(pts, f);
+  const side = (i + n) % 2 ? 1 : -1, ang = a.heading + side * (.6 + rnd() * .45), len = 30 - i * 5 + rnd() * 10;
+  const ex = a.x + Math.cos(ang) * len, ey = Math.min(590, a.y + Math.sin(ang) * len * .7 + len * .45);
+  return {
+    id: `f${n}${i}`, from: 1, kind: 'root' as const, w0: Math.max(1.6, (p.w0 + (p.w1 - p.w0) * f) * .5), w1: .5, wobble: 1.6, seed: n * 3 + i + 1,
+    b: [a.x, a.y, a.x + Math.cos(ang) * len * .45, a.y + Math.sin(ang) * len * .4, ex - (ex - a.x) * .12, ey - len * .3, ex, ey] as L['b'],
+    at: p.at + p.dur * f, dur: .32,
+  };
+}));
+const stems: Spec[] = [
+  { id: 's1', from: 2, kind: 'stem', b: [200, 428, 196, 392, 204, 360, 201, 318], w0: 10, w1: 8.4, wobble: 2, seed: 3, at: 1.0, dur: .55 },
+  { id: 's2', from: 3, kind: 'stem', b: [201, 322, 196, 250, 208, 180, 202, 90], w0: 8.4, w1: 2.2, wobble: 2.4, seed: 6, at: 2.0, dur: .6 },
+  { id: 's3', from: 3, kind: 'stem', b: [199, 292, 160, 252, 130, 230, 93, 178], w0: 5.4, w1: 1.2, wobble: 2, seed: 8, at: 2.15, dur: .5 },
+  { id: 's4', from: 3, kind: 'stem', b: [202, 252, 246, 222, 270, 192, 308, 136], w0: 5.4, w1: 1.2, wobble: 2, seed: 10, at: 2.25, dur: .5 },
+  { id: 'pd', from: 4, kind: 'stem', b: [237, 222, 250, 236, 266, 244, 276, 259], w0: 2.2, w1: 1.8, wobble: 0, seed: 1, at: 3.2, dur: .4 },
+];
 const leaves = [
   [2, 200, 372, -152, 1], [2, 202, 342, -28, 1.05],
   [3, 199, 275, -160, .9], [3, 201, 240, -22, .9],
@@ -10,30 +41,28 @@ const leaves = [
 ];
 const box = live ? '0 0 400 600' : ['0 330 400 270', '0 330 400 270', '0 270 400 330', '0 110 400 490', '0 0 400 600'][stage];
 const tips = [[93, 176], [310, 132], [202, 86]];
+const lp = (s: Spec) => ({ b: s.b, w0: s.w0, w1: s.w1, wobble: s.wobble, seed: s.seed, kind: s.kind, at: s.at, dur: s.dur, p: live ? 0 : 1 });
 ---
 <svg class={`plant ${cls}`} viewBox={box} aria-hidden="true">
   <path d="M10 432C90 408 150 420 200 424C270 430 330 408 390 428V580C390 591 381 600 370 600H30C19 600 10 591 10 580Z" fill="#D9C79F"/>
   <path d="M10 470C110 452 290 486 390 462" fill="none" stroke="#7A5634" stroke-opacity=".18" stroke-width="3"/>
   <path d="M10 530C130 512 270 548 390 522" fill="none" stroke="#7A5634" stroke-opacity=".18" stroke-width="3"/>
-  <g class="roots" fill="none" stroke="#7A5634" stroke-linecap="round" style={show(1)}>
-    <path pathLength="1" d="M200 436C198 480 206 520 196 574" stroke-width="6"/>
-    <path pathLength="1" d="M200 455C160 468 138 500 96 508" stroke-width="4.5"/>
-    <path pathLength="1" d="M201 470C248 480 262 522 312 534" stroke-width="4.5"/>
-    <path pathLength="1" d="M198 514C172 530 160 552 132 566" stroke-width="3.5"/>
-    <path pathLength="1" d="M202 498C230 520 236 548 258 574" stroke-width="3.5"/>
+  <g class="roots" style={show(1)}>
+    {[...roots, ...forks].map((s) => <Limb {...lp(s)} class="rt"/>)}
   </g>
   <use class="seed" href="#k-seed" x="178" y="405" width="44" height="58" style={!live && stage >= 2 ? 'display:none' : undefined}/>
-  <g fill="none" stroke="#17351F" stroke-linecap="round">
-    <path class="stem1" pathLength="1" style={show(2)} d="M200 424C196 390 204 360 201 318" stroke-width="9"/>
-    <g class="stem2" style={show(3)}>
-      <path pathLength="1" d="M201 320C196 250 208 180 202 92" stroke-width="7.5"/>
-      <path pathLength="1" d="M199 290C160 250 130 230 95 180" stroke-width="5.5"/>
-      <path pathLength="1" d="M202 250C246 220 270 190 308 138" stroke-width="5.5"/>
-    </g>
+  <g class="stems">
+    {stems.map((s) => (
+      <g style={show(s.from)}><Limb {...lp(s)} class={s.id === 'pd' ? 'pedicel' : s.id === 's1' ? 'stem1' : 'stem2'}/></g>
+    ))}
   </g>
-  {leaves.map(([from, x, y, rot, s]) => (
-    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} style={show(from)}>
-      <g class={`pop leaf-${from}`}><use href="#k-leaf" x="0" y="-27" width="90" height="54" color={rot < -90 || rot > 90 ? '#4C8C3F' : '#6FA354'} /></g>
+  {leaves.map(([from, x, y, rot, s], i) => (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} style={show(from as number)}>
+      <g class={`pop leaf-${from}`}>
+        <g class="sway" style={`--d:${(-(i * 0.9 + x * .004)).toFixed(2)}s;--t:${(3.4 + (i % 3) * .6).toFixed(1)}s`}>
+          <use href="#k-leaf" x="0" y="-27" width="90" height="54" color={(rot as number) < -90 || (rot as number) > 90 ? '#4C8C3F' : '#6FA354'} />
+        </g>
+      </g>
     </g>
   ))}
   {stage < 4 || live ? tips.map(([x, y]) => (
@@ -43,13 +72,23 @@ const tips = [[93, 176], [310, 132], [202, 86]];
   )) : null}
   {tips.map(([x, y], i) => (
     <g transform={`translate(${x} ${y - 12}) rotate(${i * 25})`} style={show(4)}>
-      <g class="pop bloom"><use href="#k-bloom" x="-68" y="-68" width="136" height="136"/></g>
+      <g class="pop bloom">
+        {live
+          ? <g transform="translate(0 0) scale(1.13)"><g class="breathe" style={`--d:${-i * 1.7}s`}><Bloom /></g></g>
+          : <use href="#k-bloom" x="-68" y="-68" width="136" height="136"/>}
+      </g>
     </g>
   ))}
-  <g transform="translate(276 262)" style={show(4)}><g class="pop bloom"><use href="#k-fruit" x="-32" y="-10" width="64" height="70"/></g></g>
+  <g transform="translate(276 262)" style={show(4)}>
+    <g class="pop fruit"><g class="swing"><use href="#k-fruit" x="-32" y="-10" width="64" height="70"/></g></g>
+  </g>
 </svg>
 <style>
   .plant { display: block; width: 100%; height: auto; overflow: visible; }
   .pop { transform-box: fill-box; transform-origin: center; }
   .leaf-2, .leaf-3 { transform-origin: 0% 50%; }
+  .fruit { transform-origin: 50% 0%; }
+  .swing { transform-box: fill-box; transform-origin: 50% 12%; animation: swing 4.8s ease-in-out infinite alternate; }
+  @keyframes swing { from { transform: rotate(-3.5deg); } to { transform: rotate(4deg); } }
+  @media (prefers-reduced-motion: reduce) { .swing { animation: none; } }
 </style>

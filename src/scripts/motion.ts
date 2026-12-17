@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { paint } from '../lib/organic';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,6 +54,28 @@ document.querySelectorAll<HTMLElement>('[data-cta]').forEach((b) =>
   }),
 );
 
+
+/* ---------- shared growing helpers ---------- */
+/** Grow a limb (a path with data-limb) from nothing to full length, as part of a timeline. */
+function growLimb(tl: gsap.core.Timeline, el: SVGPathElement, at: number, dur: number, ease = 'power1.inOut') {
+  const o = { p: 0 };
+  paint(el, 0);
+  tl.to(o, { p: 1, duration: dur, ease, onUpdate: () => paint(el, o.p) }, at);
+}
+/** A leaf unfurls: it starts small and folded toward its stem, then opens and settles without bouncing. */
+function unfurl(tl: gsap.core.Timeline, els: Element | Element[] | NodeListOf<Element>, at: number, dur = .9, stagger = .12) {
+  tl.fromTo(els, { scale: .04, rotation: -34, opacity: 0, transformOrigin: '0% 50%' },
+    { scale: 1, rotation: 0, opacity: 1, transformOrigin: '0% 50%', duration: dur, ease: 'power3.out', stagger }, at);
+}
+/** A Shimul bloom opens: inner petals first, then the outer ring one by one, then the stamens fan out. */
+function openBloom(tl: gsap.core.Timeline, bloom: Element, at: number, k = 1) {
+  const q = gsap.utils.selector(bloom);
+  tl.fromTo(bloom, { scale: .35, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: .7 * k, ease: 'power2.out' }, at)
+    .fromTo(q('.bl-in'), { scale: .08, opacity: 0, transformOrigin: '50% 100%' }, { scale: 1, opacity: 1, duration: .8 * k, stagger: .06 * k, ease: 'power3.out' }, at)
+    .fromTo(q('.bl-pt'), { scale: .06, rotation: -26, opacity: 0, transformOrigin: '50% 100%' }, { scale: 1, rotation: 0, opacity: 1, duration: .95 * k, stagger: .08 * k, ease: 'power3.out' }, at + .12 * k)
+    .fromTo(q('.bl-heart, .bl-st'), { scale: .15, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: .7 * k, ease: 'power2.out' }, at + .5 * k);
+}
+
 const mm = gsap.matchMedia();
 const OK = '(prefers-reduced-motion: no-preference)';
 
@@ -78,11 +101,20 @@ mm.add(OK, () => {
   gsap.to('.hero .h2', { y: 34, ease: 'none', scrollTrigger: hero });
   gsap.to('.hero .sun', { y: -150, ease: 'none', scrollTrigger: hero });
 
-  /* first shoot */
+  /* first shoot: the stem climbs with a fine tip, then the leaves unfurl and settle */
+  const stemEl = document.querySelector<SVGPathElement>('.shoot-stem .limb');
   const shoot = gsap.timeline({ scrollTrigger: { trigger: '[data-shoot]', start: 'top 80%', once: true } });
-  shoot
-    .fromTo('.shoot-stem', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: 'power2.inOut' })
-    .from('.shoot-leaf', { scale: .08, opacity: 0, transformOrigin: '0% 50%', duration: 1, stagger: .14, ease: 'elastic.out(1, .55)' }, '-=.25');
+  if (stemEl) growLimb(shoot, stemEl, 0, 1.7, 'sine.inOut');
+  unfurl(shoot, gsap.utils.toArray('.shoot-leaf'), 1.2, 1.5, .22);
+
+  /* role cards: each icon grows as its card scrolls in */
+  gsap.utils.toArray<HTMLElement>('.cards .card').forEach((card, n) => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 88%', once: true }, delay: n * .08 });
+    card.querySelectorAll<SVGPathElement>('.icon path.limb').forEach((l, k) => growLimb(tl, l, k * .12, 1.1, 'sine.inOut'));
+    unfurl(tl, card.querySelectorAll('.ic-pop'), .5, 1.1);
+    const b = card.querySelector('.ic-bloom');
+    if (b) { gsap.set(b, { transformOrigin: '50% 50%' }); openBloom(tl, b, 1.0, 1.2); }
+  });
 
   /* sunset scroll */
   gsap.fromTo('[data-sunset]', { yPercent: -22 }, { yPercent: 38, ease: 'none', scrollTrigger: { trigger: '.demo', start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -90,7 +122,7 @@ mm.add(OK, () => {
   gsap.to('[data-dusk]', { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.demo', start: 'top 45%', end: 'bottom 75%', scrub: true } });
   gsap.to('[data-flies]', { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.demo', start: 'center 65%', end: 'bottom 80%', scrub: true } });
   gsap.utils.toArray<Element>('[data-pop]').forEach((el) =>
-    gsap.from(el, { scale: .55, rotate: -70, duration: 1.2, ease: 'elastic.out(1, .6)', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }),
+    gsap.from(el, { scale: .5, rotate: -22, opacity: 0, transformOrigin: '50% 60%', duration: 1.5, ease: 'back.out(1.25)', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }),
   );
 });
 
@@ -109,24 +141,24 @@ mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
   };
   select(0);
 
-  const draw = { strokeDashoffset: 0, ease: 'none' };
-  gsap.set(q('.roots path, .stem1, .stem2 path'), { strokeDasharray: '1 2', strokeDashoffset: 1.01 });
-  gsap.set(q('.pop'), { scale: 0, opacity: 0 });
-  const open = { scale: 1, opacity: 1, ease: 'back.out(2)' };
   const tl = gsap.timeline({ paused: true });
-  tl.to(q('.roots path'), { ...draw, duration: .7, stagger: .06 }, 0)
-    .to(q('.stem1'), { ...draw, duration: .55 }, 1)
-    .to(q('.seed'), { opacity: 0, duration: .3 }, 1.2)
-    .to(q('.leaf-2'), { ...open, duration: .4, stagger: .12 }, 1.45)
-    .to(q('.stem2 path'), { ...draw, duration: .55, stagger: .08 }, 2)
-    .to(q('.leaf-3'), { ...open, duration: .3, stagger: .05 }, 2.4)
-    .to(q('.bud'), { ...open, duration: .3, stagger: .08 }, 2.65)
-    .to(q('.bud'), { scale: 0, opacity: 0, duration: .25, stagger: .08, ease: 'none' }, 3.15)
-    .to(q('.bloom'), { ...open, duration: .45, stagger: .09 }, 3.25)
-    .to({}, { duration: .1 }, 3.9);
+  // every stem and root grows by its own schedule (data-at / data-dur, set in Plant.astro)
+  q('.limb').forEach((l) => {
+    const limb = l as unknown as SVGPathElement;
+    growLimb(tl, limb, +(limb.dataset.at!), +(limb.dataset.dur!));
+  });
+  gsap.set(q('.leaf-2, .leaf-3, .bud, .bloom, .fruit'), { opacity: 0 });
+  tl.to(q('.seed'), { opacity: 0, scale: .8, transformOrigin: '50% 50%', duration: .4, ease: 'power1.out' }, 1.15);
+  unfurl(tl, q('.leaf-2'), 1.45, .9, .14);
+  unfurl(tl, q('.leaf-3'), 2.4, .8, .07);
+  tl.fromTo(q('.bud'), { scale: .1, opacity: 0, transformOrigin: '50% 100%' }, { scale: 1, opacity: 1, duration: .55, stagger: .1, ease: 'power2.out' }, 2.65)
+    .to(q('.bud'), { scale: 1.18, opacity: 0, duration: .4, stagger: .1, ease: 'power1.in' }, 3.1);
+  q('.bloom').forEach((b, i) => openBloom(tl, b, 3.15 + i * .14));
+  tl.fromTo(q('.fruit'), { scale: .15, opacity: 0, transformOrigin: '50% 0%' }, { scale: 1, opacity: 1, duration: .8, ease: 'power2.out' }, 3.5)
+    .to({}, { duration: .1 }, 4.3);
 
   const st = ScrollTrigger.create({
-    trigger: root, start: 'top top', end: '+=2600', pin: true, scrub: .5, animation: tl,
+    trigger: root, start: 'top top', end: '+=2600', pin: true, scrub: 1, animation: tl,
     onUpdate: (s) => {
       select(Math.min(3, Math.floor(s.progress * 4)));
       grow.style.setProperty('--p', String(s.progress));

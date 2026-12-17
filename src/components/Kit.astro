@@ -1,38 +1,77 @@
 ---
 // The illustration kit. Every scene on the page is composed from these symbols.
-const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z";
+import Bloom from './Bloom.astro';
+// Leaf: pointed tip, widest a third of the way up, one side a little fuller than the other.
+const leaf = 'M0 0C5 -17 24 -31 50 -29C72 -27 90 -15 100 -1C89 8 70 23 47 28C23 32 5 17 0 0Z';
+const fold = 'M0 0C34 -5 68 -5 100 -1C89 8 70 23 47 28C23 32 5 17 0 0Z'; // the lower half sits a shade deeper
+// side veins: they leave the midrib at a slant and sweep toward the tip, longer in the middle of the leaf
+const mid = (x: number) => -5.2 * Math.sin((Math.PI * x) / 100);
+const vein = (x: number, side: number, len: number) =>
+  `M${x} ${mid(x).toFixed(1)}Q${x + len * .3} ${(mid(x + len * .3) + side * len * .42).toFixed(1)} ${x + len * .62} ${(mid(x + len * .6) + side * len * .78).toFixed(1)}`;
+const xs = [10, 22, 34, 46, 58, 70, 81];
+const veins = xs.flatMap((x, i) => [1, -1].map((s) => vein(x, s, 30 - Math.abs(i - 2) * 3.2 - (i > 4 ? 6 : 0)))).join('');
+const veins2 = [16, 28, 40, 52, 64, 75].flatMap((x) => [1, -1].map((s) => vein(x, s, 14))).join('');
 ---
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <clipPath id="kg-leafclip"><path d={leaf}/></clipPath>
+    <linearGradient id="kg-leaf-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#06210C" stop-opacity=".26"/></linearGradient>
+    <linearGradient id="kg-leaf-base" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#06210C" stop-opacity=".3"/><stop offset=".4" stop-color="#06210C" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+    <linearGradient id="kg-petal" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7A150C"/><stop offset=".3" stop-color="#B3261A"/><stop offset=".68" stop-color="#DC3F28"/><stop offset="1" stop-color="#F26A40"/></linearGradient>
+    <linearGradient id="kg-petal-in" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4E0D07"/><stop offset=".55" stop-color="#8E1A10"/><stop offset="1" stop-color="#C33220"/></linearGradient>
+    <radialGradient id="kg-heart"><stop offset="0" stop-color="#F2A51F"/><stop offset=".55" stop-color="#C46A12"/><stop offset="1" stop-color="#7A150C"/></radialGradient>
+    <radialGradient id="kg-gold" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFE08A"/><stop offset=".6" stop-color="#F2A51F"/><stop offset="1" stop-color="#B8650C"/></radialGradient>
+    <linearGradient id="kg-bud" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7A150C"/><stop offset=".5" stop-color="#C6301F"/><stop offset="1" stop-color="#EE5A38"/></linearGradient>
+    <linearGradient id="kg-sepal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DAE57"/><stop offset=".55" stop-color="#4C8C3F"/><stop offset="1" stop-color="#2F5E2A"/></linearGradient>
+    <radialGradient id="kg-seed" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#B08458"/><stop offset=".6" stop-color="#7A5634"/><stop offset="1" stop-color="#43270F"/></radialGradient>
+    <radialGradient id="kg-fruit" cx=".36" cy=".34" r=".8"><stop offset="0" stop-color="#FFD877"/><stop offset=".55" stop-color="#F2A51F"/><stop offset="1" stop-color="#C46A12"/></radialGradient>
+    <linearGradient id="kg-pal-a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C97410"/><stop offset="1" stop-color="#FFC03A"/></linearGradient>
+    <linearGradient id="kg-pal-b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B8420F"/><stop offset="1" stop-color="#F58A38"/></linearGradient>
+    <linearGradient id="kg-pal-c" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8E1F12"/><stop offset=".55" stop-color="#D9402B"/><stop offset="1" stop-color="#F26A40"/></linearGradient>
+    <linearGradient id="kg-calyx-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3A2C"/><stop offset="1" stop-color="#1F1712"/></linearGradient>
     <symbol id="k-leaf" viewBox="0 -30 100 60" overflow="visible">
-      <path d="M0 0C20 -34 68 -34 100 0C68 34 20 34 0 0Z" fill="currentColor"/>
-      <path d="M8 0C38 -4 64 -4 88 0" fill="none" stroke="#F3F6EA" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+      <path d={leaf} fill="currentColor"/>
+      <path d={leaf} fill="url(#kg-leaf-sheen)"/>
+      <path d={leaf} fill="url(#kg-leaf-base)"/>
+      <path d={fold} fill="#0B2A12" fill-opacity=".09"/>
+      <g clip-path="url(#kg-leafclip)" fill="none" stroke="#F3F6EA" stroke-linecap="round">
+        <path d={veins} stroke-opacity=".34" stroke-width=".9"/>
+        <path d={veins2} stroke-opacity=".2" stroke-width=".55"/>
+      </g>
+      <path d="M0 -1.6C34 -6.6 68 -6.4 99 -1.4C68 -3.4 34 -.4 0 1.6Z" fill="#F3F6EA" fill-opacity=".62"/>
+      <path d={leaf} fill="none" stroke="#0B2A12" stroke-opacity=".2" stroke-width=".9" stroke-linejoin="round"/>
     </symbol>
     <symbol id="k-bloom" viewBox="-60 -60 120 120" overflow="visible">
-      {[0, 72, 144, 216, 288].map((a) => <path d={petal} transform={`rotate(${a})`} fill="#D9402B" />)}
-      {[36, 108, 180, 252, 324].map((a) => <path d={petal} transform={`rotate(${a}) scale(.62)`} fill="#A92D1D" />)}
-      <circle r="12" fill="#F2A51F"/>
-      {[0, 60, 120, 180, 240, 300].map((a) => <circle cx="0" cy="-17" r="3.2" fill="#17351F" transform={`rotate(${a})`} />)}
+      <Bloom />
     </symbol>
     <symbol id="k-palash" viewBox="-50 -60 100 100" overflow="visible">
-      <path d="M-4 20C-46 8-48 -34-22 -46C-18 -20-8 -4 -4 20Z" fill="#F2A51F"/>
-      <path d="M4 20C46 8 48 -34 22 -46C18 -20 8 -4 4 20Z" fill="#E8792A"/>
-      <path d="M0 22C-24 -6-22 -44 6 -58C26 -30 24 -2 0 22Z" fill="#D9402B"/>
-      <path d="M-18 14Q0 40 18 14L0 6Z" fill="#17351F"/>
+      <path d="M-4 20C-46 8-48 -34-22 -46C-18 -20-8 -4 -4 20Z" fill="url(#kg-pal-a)" stroke="#9A4A0C" stroke-opacity=".4" stroke-width=".7"/>
+      <path d="M4 20C46 8 48 -34 22 -46C18 -20 8 -4 4 20Z" fill="url(#kg-pal-b)" stroke="#8E330A" stroke-opacity=".4" stroke-width=".7"/>
+      <path d="M0 22C-24 -6-22 -44 6 -58C26 -30 24 -2 0 22Z" fill="url(#kg-pal-c)" stroke="#7A1B0F" stroke-opacity=".45" stroke-width=".7"/>
+      <path d="M-14 4C-16 -16-8 -34 2 -48M6 6C10 -14 8 -30 4 -46" fill="none" stroke="#7A1B0F" stroke-opacity=".25" stroke-width="1" stroke-linecap="round"/>
+      <path d="M-12 -30C-8 -42-2 -50 4 -54" fill="none" stroke="#FFD2A0" stroke-opacity=".4" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M-18 14Q0 40 18 14L0 6Z" fill="url(#kg-calyx-dark)"/>
+      <path d="M-10 16Q0 28 10 16" fill="none" stroke="#6B5A4A" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/>
     </symbol>
     <symbol id="k-bud" viewBox="-30 -60 60 80" overflow="visible">
-      <path d="M0 8C-26 -4-24 -38 0 -58C24 -38 26 -4 0 8Z" fill="#D9402B"/>
-      <path d="M0 14C-30 12-30 -18-22 -28C-14 -8-6 -2 0 0C6 -2 14 -8 22 -28C30 -18 30 12 0 14Z" fill="#4C8C3F"/>
+      <path d="M0 8C-26 -4-24 -38-1 -58C22 -38 24 -4 0 8Z" fill="url(#kg-bud)" stroke="#6A120B" stroke-opacity=".5" stroke-width=".7"/>
+      <path d="M-2 -55C-17 -36-11 -10 2 6M7 -48C14 -30 11 -12 3 3" fill="none" stroke="#4E0D07" stroke-opacity=".35" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M-11 -28C-10 -40-5 -48 0 -52" fill="none" stroke="#FFC4A0" stroke-opacity=".4" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M0 14C-30 12-30 -18-22 -28C-14 -8-6 -2 0 0C6 -2 14 -8 22 -28C30 -18 30 12 0 14Z" fill="url(#kg-sepal)" stroke="#1F4A22" stroke-opacity=".5" stroke-width=".7"/>
+      <path d="M0 12Q-17 4-20 -18M0 12Q17 4 20 -18M0 12V2" fill="none" stroke="#DDEBC2" stroke-opacity=".45" stroke-width=".9" stroke-linecap="round"/>
     </symbol>
     <symbol id="k-seed" viewBox="-30 -40 60 80" overflow="visible">
-      <path d="M0 -38C30 -18 34 36 0 38C-34 36-30 -18 0 -38Z" fill="#7A5634"/>
-      <path d="M-4 -24C-16 -8-18 12-10 24" fill="none" stroke="#E9DEC3" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
+      <path d="M0 -38C30 -18 34 36 0 38C-34 36-30 -18 0 -38Z" fill="url(#kg-seed)" stroke="#35210F" stroke-opacity=".55" stroke-width=".9"/>
+      <path d="M-4 -24C-16 -8-18 12-10 24" fill="none" stroke="#E9D3AD" stroke-opacity=".55" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M2 -30C12 -12 14 8 8 26" fill="none" stroke="#35210F" stroke-opacity=".25" stroke-width="1.2" stroke-linecap="round"/>
     </symbol>
     <symbol id="k-fruit" viewBox="-50 -60 100 110" overflow="visible">
-      <path d="M0 -34C54 -50 62 46 0 46C-62 46-54 -50 0 -34Z" fill="#F2A51F"/>
-      <path d="M-28 -6C-32 8-26 22-14 30" fill="none" stroke="#FBFCF5" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
-      <path d="M0 -32V-48" stroke="#17351F" stroke-width="6" stroke-linecap="round"/>
-      <path d="M2 -44C14 -66 36 -64 46 -54C32 -34 14 -34 2 -44Z" fill="#4C8C3F"/>
+      <path d="M0 -34C54 -50 62 46 0 46C-62 46-54 -50 0 -34Z" fill="url(#kg-fruit)" stroke="#9A560C" stroke-opacity=".4" stroke-width=".9"/>
+      <path d="M-28 -6C-32 8-26 22-14 30" fill="none" stroke="#FFF6DA" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
+      <path d="M18 -14C24 0 22 16 14 28" fill="none" stroke="#B4600C" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
+      <path d="M0 -32C0 -38 1 -44 2 -48" fill="none" stroke="#3B6B33" stroke-width="5" stroke-linecap="round"/>
+      <path d="M2 -44C14 -66 36 -64 46 -54C32 -34 14 -34 2 -44Z" fill="url(#kg-sepal)" stroke="#1F4A22" stroke-opacity=".5" stroke-width=".7"/>
+      <path d="M6 -44C20 -50 32 -54 42 -55" fill="none" stroke="#DDEBC2" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>
     </symbol>
     <symbol id="k-birdhouse" viewBox="0 0 64 64">
       <rect x="30" y="44" width="4" height="18" rx="1.5" fill="#7A5634"/>

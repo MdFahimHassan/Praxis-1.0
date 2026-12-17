@@ -1,4 +1,5 @@
 ---
+import Limb from './Limb.astro';
 import d from '../data/landing.json';
 ---
 <section class="about" id="what">
@@ -8,9 +9,9 @@ import d from '../data/landing.json';
       <svg class="shoot" data-shoot viewBox="0 0 300 300" aria-hidden="true">
         <path d="M20 252C90 226 220 228 282 252V276H20Z" fill="#D9C79F"/>
         <use href="#k-seed" x="126" y="226" width="34" height="46" transform="rotate(48 143 249)"/>
-        <path class="shoot-stem" pathLength="1" d="M148 238C138 190 162 150 150 92" fill="none" stroke="#17351F" stroke-width="7" stroke-linecap="round"/>
-        <g transform="translate(150 98) rotate(-150)"><g class="shoot-leaf"><use href="#k-leaf" y="-36" width="120" height="72" color="#4C8C3F"/></g></g>
-        <g transform="translate(150 98) rotate(-32)"><g class="shoot-leaf"><use href="#k-leaf" y="-39" width="132" height="78" color="#6FA354"/></g></g>
+        <g class="shoot-stem"><Limb b={[148, 244, 136, 192, 164, 150, 150, 92]} w0={10} w1={3} wobble={2} seed={4}/></g>
+        <g transform="translate(150 98) rotate(-150)"><g class="shoot-leaf"><g class="sway" style="--d:-1s;--t:3.8s"><use href="#k-leaf" y="-36" width="120" height="72" color="#4C8C3F"/></g></g></g>
+        <g transform="translate(150 98) rotate(-32)"><g class="shoot-leaf"><g class="sway" style="--d:-2.2s;--t:4.4s"><use href="#k-leaf" y="-39" width="132" height="78" color="#6FA354"/></g></g></g>
       </svg>
     </div>
     <dl>

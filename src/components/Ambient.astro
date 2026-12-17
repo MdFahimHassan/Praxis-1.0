@@ -14,20 +14,47 @@
 
   .sidevine { display: none; position: fixed; left: 0; top: 0; width: 52px; height: 100vh; z-index: 3; pointer-events: none; }
   .sidevine svg { display: block; overflow: visible; }
-  .sidevine .stem { stroke-dasharray: 1; }
   .sidevine .lv { transform: scale(0); opacity: 0; transition: transform 600ms var(--spring), opacity 200ms ease; }
   .sidevine .lv.on { transform: scale(1); opacity: 1; }
   @media (min-width: 1100px) { .sidevine { display: block; } }
 </style>
 
 <script>
+  import { ribbon, streak, type Pt, type Limb } from '../lib/organic';
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.querySelector<HTMLCanvasElement>('.sakura')!;
   const vine = document.querySelector<HTMLElement>('.sidevine')!;
   const svg = vine.querySelector('svg')!;
   const hero = document.querySelector('.hero')!;
   const ctx = canvas.getContext('2d')!;
-  type Petal = { x: number; y: number; s: number; v: number; a: number; c: string };
+  type Petal = { x: number; y: number; s: number; v: number; a: number; c: number };
+  // two petal sprites painted once: a notched, heart-shaped sakura petal, deeper pink at the base
+  const sprites = ['#FFC9D6', '#F7A8BD'].map((tip) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 72;
+    const g = c.getContext('2d')!;
+    g.translate(36, 36);
+    g.scale(32, 32);
+    const body = new Path2D('M0 -1C.78 -.96 .96 .15 .13 .94L0 .74L-.13 .94C-.96 .15 -.78 -.96 0 -1Z');
+    const fill = g.createLinearGradient(0, -1, 0, 1);
+    fill.addColorStop(0, tip);
+    fill.addColorStop(.7, '#F28BA6');
+    fill.addColorStop(1, '#D9577D');
+    g.fillStyle = fill;
+    g.fill(body);
+    g.strokeStyle = 'rgba(160,40,80,.3)';
+    g.lineWidth = .05;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(0, .66);
+    g.quadraticCurveTo(-.04, 0, 0, -.55);
+    g.moveTo(0, .5);
+    g.quadraticCurveTo(.3, 0, .38, -.45);
+    g.moveTo(0, .5);
+    g.quadraticCurveTo(-.3, 0, -.38, -.45);
+    g.stroke();
+    return c;
+  });
   let w = 0, h = 0, pageH = 0, petals: Petal[] = [];
 
   // petals live in page coordinates, so they scroll with the page instead of following the viewport
@@ -38,30 +65,38 @@
       petals.push({
         x: Math.random() * w, y: Math.random() * pageH,
         s: 7 + Math.random() * 7, v: 22 + Math.random() * 30,
-        a: Math.random() * 6.3, c: petals.length % 4 ? '#F29BAE' : '#FFD3DC',
+        a: Math.random() * 6.3, c: petals.length % 4 ? 1 : 0,
       });
     }
     if (petals.length > want) petals.length = want;
     for (const p of petals) if (p.y > pageH) p.y = Math.random() * pageH;
   };
 
-  let stem: SVGPathElement, leafEls: SVGGElement[] = [], leafAt: number[] = [];
+  let stem: SVGPathElement, hi: SVGPathElement, leafEls: SVGGElement[] = [], leafAt: number[] = [];
+  let spine: Pt[] = [], shape: Limb = { b: [0, 0, 0, 0, 0, 0, 0, 0], w0: 4.6, w1: 2.2 };
 
   // the stem stops inside the screen and every leaf has room, so nothing gets sliced
   const drawVine = () => {
     const n = Math.max(1, Math.floor((h - 16) / 70)), step = (h - 16) / n;
-    let d = 'M26 0', leaves = '';
+    let leaves = '';
     leafAt = [];
+    spine = [{ x: 26, y: 0 }];
     for (let i = 0; i < n; i++) {
-      const y = i * step, side = i % 2 ? -1 : 1;
-      d += ` Q${26 + side * 14} ${y + step / 2} 26 ${y + step}`;
+      const y = i * step, side = i % 2 ? -1 : 1, cx = 26 + side * 14, cy = y + step / 2;
+      // each bend is a quadratic curve, sampled finely so the tapered stem stays smooth
+      for (let k = 1; k <= 10; k++) {
+        const t = k / 10, u = 1 - t;
+        spine.push({ x: u * u * 26 + 2 * u * t * cx + t * t * 26, y: u * u * y + 2 * u * t * cy + t * t * (y + step) });
+      }
       leafAt.push((y + step / 2) / (h - 16));
-      leaves += `<g transform="translate(${26 + side * 7} ${y + step / 2}) rotate(${side > 0 ? -25 : 205})"><g class="lv"><use href="#k-leaf" y="-6" width="20" height="12" color="${i % 3 ? '#4C8C3F' : '#8DBA6E'}"/></g></g>`;
+      const ang = side > 0 ? -25 : 205, col = i % 3 ? '#4C8C3F' : '#8DBA6E';
+      leaves += `<g transform="translate(${26 + side * 7} ${y + step / 2}) rotate(${ang})"><g class="lv"><g class="sway" style="--d:${(-i * 1.1).toFixed(1)}s;--t:${(3.4 + (i % 3) * .7).toFixed(1)}s"><use href="#k-leaf" y="-6" width="20" height="12" color="${col}"/></g></g></g>`;
     }
     svg.setAttribute('width', '52');
     svg.setAttribute('height', String(h));
-    svg.innerHTML = `<path class="stem" pathLength="1" d="${d}" fill="none" stroke="#4C8C3F" stroke-width="3.5" stroke-linecap="round"/>${leaves}`;
+    svg.innerHTML = `<path class="stem" fill="#3F7A36"/><path class="stem-hi" fill="#A9D184" fill-opacity=".45"/>${leaves}`;
     stem = svg.querySelector('.stem')!;
+    hi = svg.querySelector('.stem-hi')!;
     leafEls = Array.from(svg.querySelectorAll<SVGGElement>('.lv'));
   };
 
@@ -78,8 +113,8 @@
   // the vine eases toward the scroll position instead of jumping with each wheel step
   let shown = 0, goal = 0, raf = 0, then = 0;
   const paint = () => {
-    stem.style.strokeDashoffset = String(1 - shown);
-    stem.style.opacity = shown > .002 ? '1' : '0';
+    stem.setAttribute('d', ribbon(shape, shown, 0, 1, spine));
+    hi.setAttribute('d', streak(shape, shown, spine));
     leafEls.forEach((l, i) => l.classList.toggle('on', shown >= leafAt[i]));
   };
   const step = (now: number) => {
@@ -111,18 +146,13 @@
       if (p.x > w + 20) { p.x = -20; p.y = Math.random() * pageH; }
       const sy = p.y - scrollY;
       if (sy < top || sy > h + 20) continue;
+      const tilt = Math.cos(p.a * 1.4), sz = p.s * 1.15;
       ctx.save();
       ctx.translate(p.x, sy);
-      ctx.rotate(Math.PI / 2 + Math.sin(p.a * .8) * .7);
-      ctx.scale(.6 + Math.abs(Math.cos(p.a * 1.4)) * .4, 1); // flutter
-      ctx.globalAlpha = .7;
-      ctx.fillStyle = p.c;
-      const s = p.s;
-      ctx.beginPath(); // leaf-shaped petal, pointed at both ends
-      ctx.moveTo(0, -s);
-      ctx.bezierCurveTo(s * .9, -s * .4, s * .7, s * .5, 0, s);
-      ctx.bezierCurveTo(-s * .6, s * .3, -s * .8, -s * .5, 0, -s);
-      ctx.fill();
+      ctx.rotate(Math.sin(p.a * .8) * .9 + p.a * .15); // tumbles slowly as it drifts
+      ctx.scale(.35 + Math.abs(tilt) * .65, 1); // turning edge-on, like a real petal
+      ctx.globalAlpha = .55 + Math.abs(tilt) * .3; // the back of a petal catches less light
+      ctx.drawImage(sprites[p.c], -sz, -sz, sz * 2, sz * 2);
       ctx.restore();
     }
     requestAnimationFrame(fall);
