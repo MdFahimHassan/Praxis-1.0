@@ -27,7 +27,7 @@ if (root && html.classList.contains('intro-on')) {
 }
 
 function run(root: HTMLElement) {
-  const SLOW = 1.35; // one knob for the whole intro: higher is slower
+  const SLOW = 1.05; // one knob for the whole intro: higher is slower
   const q = gsap.utils.selector(root);
   const mist = root.querySelector<HTMLElement>('.shb-mist')!;
   const rim = root.querySelector<HTMLElement>('.shb-rim')!;
@@ -42,6 +42,13 @@ function run(root: HTMLElement) {
   const inner = Array.from(root.querySelectorAll<SVGGElement>('.shb-in'));
   const ctr = q('.shb-ctr');
   const dots = q('.shb-dots');
+  const sun = q('.shb-sun');
+  const mound = q('.shb-mound');
+  const wet = q('.shb-wet');
+  const sprout = q('.shb-sprout');
+  const canMove = q('.shb-can-move');
+  const can = q('.shb-can');
+  const drops = q('.shb-drop');
 
   /* a petal's angle, wrapped so it unfurls the short way round */
   const ang = (el: Element) => { const a = Number((el as SVGElement).dataset.a); return a > 180 ? a - 360 : a; };
@@ -51,6 +58,9 @@ function run(root: HTMLElement) {
   gsap.set(bud, { svgOrigin: '0 14', scale: .12 });
   gsap.set(leafL, { svgOrigin: '-3 46', scale: 0 });
   gsap.set(leafR, { svgOrigin: '3 40', scale: 0 });
+  gsap.set(mound, { svgOrigin: '0 72', scale: 0 });
+  gsap.set(sprout, { svgOrigin: '0 63', scale: 0 });
+  gsap.set(can, { svgOrigin: '40 42' });
   gsap.set(flower, { svgOrigin: '0 0' });
   gsap.set(pts, { svgOrigin: '0 0', rotation: 0, scale: .2 });
   gsap.set(inner, { svgOrigin: '0 0', rotation: (_i, el) => ang(el) - 40, scale: 0 });
@@ -59,7 +69,7 @@ function run(root: HTMLElement) {
   let ended = false;
   let flyTl: gsap.core.Timeline | undefined;
   const ac = new AbortController();
-  const bail = window.setTimeout(() => finish(), 10000); // never leave the page covered
+  const bail = window.setTimeout(() => finish(), 12000); // never leave the page covered
   const finish = () => {
     if (ended) return;
     ended = true;
@@ -165,7 +175,7 @@ function run(root: HTMLElement) {
 
   /* cotton fluff drifting up and across, toward the hero */
   const fluffTufts = [[.06, .72], [.2, .4], [.3, .86], [.1, .18], [.46, .9], [.04, .52]];
-  const fluffAt = [1.0, 1.25, 1.5, 1.75, 2.0, 2.2];
+  const fluffAt = [.2, 1.0, 1.9, 2.8, 3.6, 4.3]; // the breeze lasts the whole story
   const tufts = fluffTufts.map(([fx, fy], i) => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     const pf = [[-4, -7, 4.5], [4, -7, 4.5], [0, -11, 5], [-2, -3, 4], [3, -3, 4]];
@@ -182,33 +192,49 @@ function run(root: HTMLElement) {
 
   const tl = gsap.timeline({ paused: true, onComplete: () => { if (!flyTl) finish(); } }); // the petals' timeline ends the intro
 
-  /* Order of growth: seeds, stems, bud at the tip, leaves, flower. */
+  /* The story: sow, water, sprout, grow, flower. */
 
-  /* 1. three seeds land, their stems twist together, the bud forms at the tip, then the leaves unfold */
-  tl.fromTo(seed, { y: -110 }, { y: 0, duration: .5, ease: 'power2.in', stagger: .08, immediateRender: false }, 0)
-    .to(seed, { opacity: 1, duration: .15, ease: 'none', stagger: .08 }, 0)
-    .to(stem, { strokeDashoffset: 0, duration: .65, ease: 'sine.inOut', stagger: .06 }, .55)
-    .to(seed, { opacity: 0, duration: .45, ease: 'sine.inOut' }, .95)
-    .to(bud, { opacity: 1, duration: .12, ease: 'none' }, 1.3) // the stems have met
-    .to(bud, { scale: 1, duration: .45, ease: 'back.out(1.4)' }, 1.3)
-    .to(leafL, { opacity: 1, duration: .12, ease: 'none' }, 1.6)
-    .to(leafL, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 1.6)
-    .to(leafR, { opacity: 1, duration: .12, ease: 'none' }, 1.7)
-    .to(leafR, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 1.7)
+  /* 1. the sun comes up, three seeds drop into the hole and the soil closes over them */
+  tl.fromTo(sun, { y: 70 }, { y: 0, duration: 5, ease: 'sine.out' }, 0)
+    .fromTo(seed, { y: -120 }, { y: 4, duration: .55, ease: 'power1.in', stagger: .12, immediateRender: false }, .1)
+    .to(seed, { opacity: 1, duration: .15, ease: 'none', stagger: .12 }, .1)
+    .to(mound, { scale: 1, duration: .35, ease: 'back.out(1.5)' }, .95)
 
-  /* 2. the bud lets go and five petals unfurl */
-    .to(bud, { opacity: 0, scale: 1.18, duration: .25, ease: 'sine.inOut' }, 2.1)
-    .to(pts, { rotation: (_i, el) => ang(el), scale: 1, duration: .5, ease, stagger: .07 }, 2.08)
-    .to(pts, { opacity: 1, duration: .12, ease: 'none', stagger: .07 }, 2.08)
-    .to(inner, { rotation: (_i, el) => ang(el), scale: .62, duration: .45, ease, stagger: .05 }, 2.4)
-    .to(inner, { opacity: 1, duration: .12, ease: 'none', stagger: .05 }, 2.4)
-    .to(ctr, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)' }, 2.55)
-    .to(dots, { scale: 1, opacity: 1, duration: .32, ease: 'back.out(1.7)' }, 2.65)
+  /* 2. the watering can arrives, tips, waters the soil and leaves */
+    .fromTo(canMove, { x: 45, y: -12 }, { x: 0, y: 0, duration: .45, ease: 'sine.out', immediateRender: false }, 1.0)
+    .to(canMove, { opacity: 1, duration: .25, ease: 'none' }, 1.0)
+    .to(can, { rotation: -30, duration: .35, ease: 'sine.inOut' }, 1.4)
+    .to(drops, { opacity: 1, duration: .04, ease: 'none', stagger: .065 }, 1.65)
+    .to(drops, { x: (i) => -9 - (i % 3) * 3, duration: .38, ease: 'none', stagger: .065 }, 1.65)
+    .to(drops, { y: 24, duration: .38, ease: 'power2.in', stagger: .065 }, 1.65)
+    .to(drops, { opacity: 0, duration: .08, ease: 'none', stagger: .065 }, 1.95)
+    .to(wet, { opacity: .8, duration: .8, ease: 'sine.inOut' }, 1.95)
+    .to(can, { rotation: 0, duration: .3, ease: 'sine.inOut' }, 2.65)
+    .to(canMove, { x: 45, y: -12, opacity: 0, duration: .4, ease: 'sine.in' }, 2.8)
 
-  /* 3. the bloom takes a breath */
-    .to(flower, { scale: 1.06, duration: .28, ease: 'sine.inOut' }, 2.9)
-    .to(flower, { scale: 1, duration: .28, ease: 'sine.inOut' }, 3.18)
-    .to(dots, { rotation: 60, duration: .56, ease: 'sine.inOut' }, 2.9);
+  /* 3. a sprout breaks the soil, then three stems rise and twist into one */
+    .to(sprout, { opacity: 1, duration: .1, ease: 'none' }, 2.75)
+    .to(sprout, { scale: 1, duration: .4, ease: 'back.out(2)' }, 2.75)
+    .to(sprout, { opacity: 0, duration: .3, ease: 'sine.inOut' }, 3.3)
+    .to(stem, { strokeDashoffset: 0, duration: .8, ease: 'sine.inOut', stagger: .06 }, 3.1)
+    .to(bud, { opacity: 1, duration: .12, ease: 'none' }, 3.9) // the stems have met
+    .to(bud, { scale: 1, duration: .45, ease: 'back.out(1.4)' }, 3.9)
+    .to(leafL, { opacity: 1, duration: .12, ease: 'none' }, 4.15)
+    .to(leafL, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 4.15)
+    .to(leafR, { opacity: 1, duration: .12, ease: 'none' }, 4.25)
+    .to(leafR, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 4.25)
+
+  /* 4. the bud opens */
+    .to(bud, { opacity: 0, scale: 1.18, duration: .25, ease: 'sine.inOut' }, 4.65)
+    .to(pts, { rotation: (_i, el) => ang(el), scale: 1, duration: .5, ease, stagger: .07 }, 4.63)
+    .to(pts, { opacity: 1, duration: .12, ease: 'none', stagger: .07 }, 4.63)
+    .to(inner, { rotation: (_i, el) => ang(el), scale: .62, duration: .45, ease, stagger: .05 }, 4.95)
+    .to(inner, { opacity: 1, duration: .12, ease: 'none', stagger: .05 }, 4.95)
+    .to(ctr, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)' }, 5.1)
+    .to(dots, { scale: 1, opacity: 1, duration: .32, ease: 'back.out(1.7)' }, 5.2)
+    .to(flower, { scale: 1.06, duration: .28, ease: 'sine.inOut' }, 5.4)
+    .to(flower, { scale: 1, duration: .28, ease: 'sine.inOut' }, 5.68)
+    .to(dots, { rotation: 60, duration: .56, ease: 'sine.inOut' }, 5.4);
 
   tufts.forEach((el, i) => {
     const st = fluffAt[i], dur = 1.05;
@@ -220,7 +246,7 @@ function run(root: HTMLElement) {
   });
 
   /* 4. the orange centre opens like a sunrise and the hero shows through */
-  const t = 3.4;
+  const t = 5.9;
   tl.call(open, undefined, t);
   if (canClip) {
     tl.to(rim, { opacity: .95, duration: .12, ease: 'none' }, t)

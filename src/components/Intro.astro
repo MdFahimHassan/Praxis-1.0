@@ -1,5 +1,5 @@
 ---
-// "Shimul Bloom" intro: three seeds, one braided stem, one flower. No words: the hero says them.
+// "Shimul Bloom" intro, told as a story: three seeds are sown, watered, sprout, braid into one stem and flower. No words.
 // Plays once per browser session; src/scripts/intro.ts runs it.
 // Petal shape and colours are the ones in Kit.astro (#k-bloom); bud, seed and leaf are Kit's own symbols.
 const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z"; // same path as Kit.astro
@@ -22,14 +22,33 @@ const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z
 </script>
 <div class="shb" data-intro aria-hidden="true">
   <div class="shb-mist">
+    <div class="shb-sky"></div>
+    <svg class="shb-sun" viewBox="-100 -100 200 200" focusable="false"><circle r="96" fill="#F2A51F" fill-opacity=".16"/><circle r="70" fill="#F2A51F" fill-opacity=".28"/><circle r="47" fill="#F2A51F"/></svg>
+    <svg class="shb-hill shb-h1" viewBox="0 0 1440 260" preserveAspectRatio="none" focusable="false"><path d="M0 150L230 40L380 120L640 20L900 170L1120 60L1440 160V260H0Z" fill="#C9DDB0"/></svg>
+    <svg class="shb-hill shb-h2" viewBox="0 0 1440 150" preserveAspectRatio="none" focusable="false"><path d="M0 64C300 10 540 20 760 58C1010 100 1230 96 1440 40V150H0Z" fill="#8DBA6E"/></svg>
+    <div class="shb-ground"></div>
     <div class="shb-stage">
       <svg class="shb-bloom" viewBox="-60 -60 120 120" focusable="false">
-        <path class="shb-stem shb-s1" d="M-24 68C-22 52 10 52 8 38C6 26-5 20 0 6" pathLength="1" />
-        <path class="shb-stem shb-s2" d="M0 68C-2 58-13 50-7 39C-1 29 8 18 0 6" pathLength="1" />
-        <path class="shb-stem shb-s3" d="M24 68C22 54-9 54-7 40C-5 28 5 19 0 6" pathLength="1" />
+        <clipPath id="shb-above"><rect x="-100" y="-600" width="200" height="671" /></clipPath>
+        <ellipse class="shb-hole" cx="0" cy="70" rx="19" ry="4.5" />
+        <g clip-path="url(#shb-above)">
+          {[-7, 0, 7].map((x) => <g class="shb-seed"><use href="#k-seed" x={x - 5} y="62" width="10" height="13" /></g>)}
+        </g>
+        <g clip-path="url(#shb-above)">
+          <path class="shb-stem shb-s1" d="M-5 74C-14 60 12 52 7 38C3 26-5 20 0 6" pathLength="1" />
+          <path class="shb-stem shb-s2" d="M0 74C-2 62-13 50-7 39C-1 29 8 18 0 6" pathLength="1" />
+          <path class="shb-stem shb-s3" d="M5 74C14 60-10 54-7 40C-5 28 5 19 0 6" pathLength="1" />
+        </g>
+        <g class="shb-mound">
+          <path class="shb-soil" d="M-22 72C-12 61 12 61 22 72Z" />
+          <path class="shb-wet" d="M-22 72C-12 61 12 61 22 72Z" />
+        </g>
+        <g class="shb-sprout">
+          <use href="#k-leaf" y="-5" width="17" height="10" transform="translate(0 63) rotate(-145)" />
+          <use href="#k-leaf" y="-5" width="17" height="10" transform="translate(0 63) rotate(-35)" />
+        </g>
         <g class="shb-leaf shb-lf1"><use href="#k-leaf" y="-14" width="46" height="28" transform="translate(-3 46) rotate(-165)" /></g>
         <g class="shb-leaf shb-lf2"><use href="#k-leaf" y="-14" width="46" height="28" transform="translate(3 40) rotate(-15)" /></g>
-        {[-24, 0, 24].map((x) => <g class="shb-seed"><use href="#k-seed" x={x - 8} y="58" width="16" height="22" /></g>)}
         <g class="shb-bud-g"><use href="#k-bud" x="-30" y="-60" width="60" height="80" /></g>
         <g class="shb-flower">
           {[0, 72, 144, 216, 288].map((a) => <g class="shb-pt" data-a={a}><path d={petal} class="shb-red" /></g>)}
@@ -37,6 +56,17 @@ const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z
           <circle class="shb-ctr" r="12" />
           <g class="shb-dots">{[0, 60, 120, 180, 240, 300].map((a) => <circle cx="0" cy="-17" r="3.2" transform={`rotate(${a})`} />)}</g>
         </g>
+        <g class="shb-can-move">
+          <g class="shb-can">
+            <path d="M50 34C66 30 66 52 51 50" fill="none" stroke="#17351F" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M31 33C32 21 48 21 49 33" fill="none" stroke="#17351F" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M30 46L15 31" fill="none" stroke="#4C8C3F" stroke-width="5" stroke-linecap="round" />
+            <path d="M9 31L18 24L20 33L14 37Z" fill="#17351F" />
+            <path d="M28 32H52L50 54Q50 57 47 57H33Q30 57 30 54Z" fill="#4C8C3F" />
+            <path d="M29 38H51" stroke="#8DBA6E" stroke-width="3" />
+          </g>
+        </g>
+        <g class="shb-water">{Array.from({ length: 12 }, () => <circle class="shb-drop" cx="11" cy="45" r="1.7" />)}</g>
       </svg>
     </div>
   </div>
@@ -50,15 +80,27 @@ const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z
   @media (max-height: 480px) { .shb { --b: min(56vw, 32vh, 300px); } }
 
   .shb-mist { position: absolute; inset: 0; background: var(--mist); overflow: hidden; touch-action: none; }
+  /* the ground line is where the stems come out: 68 units below the bloom's centre */
+  .shb-sky { position: absolute; inset: 0; background: linear-gradient(#CFE6EC 0%, #F8F0DF 50%, #FBE3D2 75%); }
+  .shb-ground { position: absolute; left: 0; right: 0; bottom: 0; top: calc(50% + var(--b) * .567); background: linear-gradient(var(--soil-deep) 0 7px, var(--soil) 7px); }
+  .shb-hill { position: absolute; left: 0; width: 100%; bottom: calc(50% - var(--b) * .567 - 1px); display: block; }
+  .shb-h1 { height: 30vh; }
+  .shb-h2 { height: 13vh; }
+  .shb-sun { position: absolute; width: clamp(130px, 22vmin, 240px); left: 8%; bottom: calc(50% + var(--b) * .2); }
   .shb-stage { position: absolute; left: 50%; top: 50%; width: var(--b); height: var(--b); translate: -50% -50%; }
   .shb-bloom { display: block; width: 100%; height: 100%; overflow: visible; }
 
   /* start states; the script animates them */
-  .shb-seed, .shb-leaf, .shb-bud-g, .shb-pt, .shb-in, .shb-ctr, .shb-dots { opacity: 0; }
+  .shb-seed, .shb-leaf, .shb-bud-g, .shb-pt, .shb-in, .shb-ctr, .shb-dots, .shb-sprout, .shb-can-move, .shb-drop { opacity: 0; }
   .shb-stem { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
   .shb-s1 { stroke: var(--forest); }
   .shb-s2 { stroke: var(--leaf); }
   .shb-s3 { stroke: var(--leaf-light); }
+  .shb-hole { fill: #4A3320; }
+  .shb-soil { fill: var(--bark); }
+  .shb-wet { fill: #4A3320; opacity: 0; }
+  .shb-sprout { color: var(--leaf); }
+  .shb-drop { fill: #4F8FC0; }
   .shb-lf1 { color: var(--leaf); }
   .shb-lf2 { color: var(--leaf-light); }
   .shb-red { fill: var(--shimul); }
