@@ -23,50 +23,71 @@ const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z
 <div class="shb" data-intro aria-hidden="true">
   <div class="shb-mist">
     <div class="shb-sky"></div>
-    <svg class="shb-sun" viewBox="-100 -100 200 200" focusable="false"><circle r="96" fill="#F2A51F" fill-opacity=".16"/><circle r="70" fill="#F2A51F" fill-opacity=".28"/><circle r="47" fill="#F2A51F"/></svg>
-    <svg class="shb-hill shb-h1" viewBox="0 0 1440 260" preserveAspectRatio="none" focusable="false"><path d="M0 150L230 40L380 120L640 20L900 170L1120 60L1440 160V260H0Z" fill="#C9DDB0"/></svg>
-    <svg class="shb-hill shb-h2" viewBox="0 0 1440 150" preserveAspectRatio="none" focusable="false"><path d="M0 64C300 10 540 20 760 58C1010 100 1230 96 1440 40V150H0Z" fill="#8DBA6E"/></svg>
-    <div class="shb-ground"></div>
+    <div class="shb-sun"></div>
+    <canvas class="shb-land"></canvas>
     <div class="shb-stage">
       <svg class="shb-bloom" viewBox="-60 -60 120 120" focusable="false">
-        <clipPath id="shb-above"><rect x="-100" y="-600" width="200" height="671" /></clipPath>
-        <ellipse class="shb-hole" cx="0" cy="70" rx="19" ry="4.5" />
+        <defs>
+          <radialGradient id="shb-petal-g" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="54"><stop offset=".15" stop-color="#7e1a10"/><stop offset=".55" stop-color="#d0321f"/><stop offset="1" stop-color="#f4683f"/></radialGradient>
+          <linearGradient id="shb-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83ad4e"/><stop offset=".55" stop-color="#528537"/><stop offset="1" stop-color="#325e2a"/></linearGradient>
+          <linearGradient id="shb-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#96704a"/><stop offset="1" stop-color="#4d3120"/></linearGradient>
+          <radialGradient id="shb-pit" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#150b05"/><stop offset=".7" stop-color="#2a180c"/><stop offset="1" stop-color="#4f331f"/></radialGradient>
+          <radialGradient id="shb-damp"><stop offset=".3" stop-color="#1f1008" stop-opacity=".75"/><stop offset="1" stop-color="#1f1008" stop-opacity="0"/></radialGradient>
+          <linearGradient id="shb-zinc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#75858b"/><stop offset=".28" stop-color="#e4ecee"/><stop offset=".55" stop-color="#9dadb2"/><stop offset=".8" stop-color="#c3ced1"/><stop offset="1" stop-color="#5f6e75"/></linearGradient>
+          <linearGradient id="shb-loam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bd956a"/><stop offset=".5" stop-color="#8c6340"/><stop offset="1" stop-color="#553621"/></linearGradient>
+          <radialGradient id="shb-seedcoat" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b08458"/><stop offset=".6" stop-color="#714a2b"/><stop offset="1" stop-color="#43270f"/></radialGradient>
+          <radialGradient id="shb-gold"><stop offset="0" stop-color="#ffd65a"/><stop offset=".6" stop-color="#f2a51f"/><stop offset="1" stop-color="#a85d0c"/></radialGradient>
+        </defs>
+        <clipPath id="shb-above"><rect x="-100" y="-600" width="200" height="674" /></clipPath>
+        <ellipse cx="0" cy="73" rx="38" ry="9" fill="url(#shb-damp)" opacity=".45"/>
+        <g transform="translate(-44 73)"><g class="shb-grass shb-g1"><path d="M1 0Q1.7 -5.5 -0.1 -9.2Q2.9 -4.6 2.6 0Z" fill="#7c9c42"/><path d="M-0.9 0Q-0.2 -6.2 -1.8 -10.3Q1 -5.2 0.7 0Z" fill="#476628"/><path d="M-3.3 0Q-2.6 -8.7 -7.1 -14.5Q-1.4 -7.2 -1.7 0Z" fill="#476628"/><path d="M-1.8 0Q-1.1 -6.6 -3 -10.9Q0.1 -5.5 -0.2 0Z" fill="#7c9c42"/><path d="M-1.8 0Q-1.1 -3.6 -1.5 -6.1Q0.1 -3 -0.2 0Z" fill="#5d7d31"/><path d="M1 0Q1.7 -8.8 4.3 -14.6Q2.9 -7.3 2.6 0Z" fill="#5d7d31"/><path d="M1.3 0Q2 -8.7 7.5 -14.5Q3.2 -7.2 2.9 0Z" fill="#7c9c42"/><path d="M-0.6 0Q0.1 -5 3.3 -8.3Q1.3 -4.1 1 0Z" fill="#7c9c42"/><path d="M-3.8 0Q-3.1 -7.9 -4.3 -13.2Q-1.9 -6.6 -2.2 0Z" fill="#7c9c42"/></g></g>
+        <g transform="translate(38 76)"><g class="shb-grass shb-g2"><path d="M-4.4 0Q-3.7 -4.1 -3.8 -6.8Q-2.5 -3.4 -2.8 0Z" fill="#7c9c42"/><path d="M-0.6 0Q0.1 -4.4 -0.9 -7.3Q1.3 -3.7 1 0Z" fill="#7c9c42"/><path d="M2.7 0Q3.4 -5.3 7.1 -8.8Q4.6 -4.4 4.3 0Z" fill="#7c9c42"/><path d="M-2.3 0Q-1.6 -7 -0.7 -11.6Q-0.4 -5.8 -0.7 0Z" fill="#476628"/><path d="M0.8 0Q1.5 -4.5 7 -7.5Q2.7 -3.7 2.4 0Z" fill="#5d7d31"/><path d="M-4.1 0Q-3.4 -8.6 -5.9 -14.3Q-2.2 -7.2 -2.5 0Z" fill="#5d7d31"/><path d="M-2.8 0Q-2.1 -8.1 -3.5 -13.4Q-0.9 -6.7 -1.2 0Z" fill="#7c9c42"/><path d="M0.5 0Q1.2 -8.9 -0.4 -14.8Q2.4 -7.4 2.1 0Z" fill="#476628"/><path d="M-4.4 0Q-3.7 -8.1 -7.5 -13.5Q-2.5 -6.8 -2.8 0Z" fill="#5d7d31"/></g></g>
+        <g class="shb-pile"><ellipse cx="-29" cy="76" rx="17" ry="3.5" fill="#24140a" opacity=".4"/><path d="M-45 76 L-42.7 73 L-40.3 69.9 L-38 67.4 L-35.7 67.6 L-33.3 66.1 L-31 65.4 L-28.7 66 L-26.3 66.1 L-24 67.9 L-21.7 69.1 L-19.3 72.9 L-17 76Q-31 79 -45 76Z" fill="url(#shb-loam)"/><ellipse cx="-28" cy="74.5" rx="1.5" ry="1" fill="#6f4a30"/><ellipse cx="-26.2" cy="73.5" rx="1.1" ry="0.8" fill="#6f4a30"/><ellipse cx="-33.4" cy="74.7" rx="1.3" ry="0.9" fill="#5c3b25"/><ellipse cx="-27.8" cy="71.7" rx="1.2" ry="0.8" fill="#8a623f"/><ellipse cx="-31.2" cy="71.4" rx="1.6" ry="1.1" fill="#a0764d"/><ellipse cx="-42" cy="73.3" rx="1.3" ry="0.8" fill="#8a623f"/><ellipse cx="-24.5" cy="73.4" rx="1.8" ry="1.2" fill="#a0764d"/><ellipse cx="-22.6" cy="74.5" rx="2.3" ry="1.5" fill="#a0764d"/><ellipse cx="-19.5" cy="75" rx="1" ry="0.7" fill="#8a623f"/><ellipse cx="-31.6" cy="69.1" rx="1.2" ry="0.8" fill="#a0764d"/><ellipse cx="-31.9" cy="68.7" rx="1.7" ry="1.2" fill="#a0764d"/><ellipse cx="-34.8" cy="70.6" rx="1.9" ry="1.2" fill="#6f4a30"/><ellipse cx="-34.8" cy="69" rx="2.1" ry="1.4" fill="#6f4a30"/><ellipse cx="-19" cy="73.7" rx="1.5" ry="1" fill="#5c3b25"/><ellipse cx="-38.6" cy="73.7" rx="2.1" ry="1.4" fill="#a0764d"/><ellipse cx="-26.2" cy="70.3" rx="1.9" ry="1.2" fill="#5c3b25"/><ellipse cx="-28.1" cy="67.9" rx="1.5" ry="1" fill="#6f4a30"/><ellipse cx="-36" cy="71.6" rx="2.1" ry="1.4" fill="#a0764d"/><ellipse cx="-25.4" cy="75.8" rx="1" ry="0.6" fill="#6f4a30"/><ellipse cx="-27.9" cy="74.5" rx="1.9" ry="1.3" fill="#5c3b25"/><ellipse cx="-27.7" cy="75.6" rx="1.5" ry="1" fill="#5c3b25"/><ellipse cx="-39.4" cy="70.9" rx="0.9" ry="0.6" fill="#5c3b25"/></g>
+        <ellipse cx="0" cy="72" rx="21" ry="6.5" fill="#8a623f"/>
+        <ellipse cx="0" cy="71.6" rx="18.5" ry="5.4" fill="url(#shb-pit)"/>
         <g clip-path="url(#shb-above)">
-          {[-7, 0, 7].map((x) => <g class="shb-seed"><use href="#k-seed" x={x - 5} y="62" width="10" height="13" /></g>)}
+          <g class="shb-seed"><g transform="translate(-7 71.5)"><path d="M0-7C4.5-4 6 5 0 6C-6 5-4.5-4 0-7Z" fill="url(#shb-seedcoat)" stroke="#35210f" stroke-width=".6"/><path d="M-1-4.5Q-3.5-1-2 3" fill="none" stroke="#e9d3ad" stroke-opacity=".6" stroke-width=".8" stroke-linecap="round"/></g></g>
+          <g class="shb-seed"><g transform="translate(0 71.5)"><path d="M0-7C4.5-4 6 5 0 6C-6 5-4.5-4 0-7Z" fill="url(#shb-seedcoat)" stroke="#35210f" stroke-width=".6"/><path d="M-1-4.5Q-3.5-1-2 3" fill="none" stroke="#e9d3ad" stroke-opacity=".6" stroke-width=".8" stroke-linecap="round"/></g></g>
+          <g class="shb-seed"><g transform="translate(7 71.5)"><path d="M0-7C4.5-4 6 5 0 6C-6 5-4.5-4 0-7Z" fill="url(#shb-seedcoat)" stroke="#35210f" stroke-width=".6"/><path d="M-1-4.5Q-3.5-1-2 3" fill="none" stroke="#e9d3ad" stroke-opacity=".6" stroke-width=".8" stroke-linecap="round"/></g></g>
         </g>
+        <g><path d="M-21 70C-16 72-12 75-6 74.5C-2 76 5 75.5 9 74C14 74 18 72 21 70C22 74 18 77 13 77.5C7 80-6 80-12 78C-18 77.5-23 74-21 70Z" fill="url(#shb-earth)"/><ellipse cx="-19" cy="73.6" rx="2" ry="1.4" fill="#825a39"/><ellipse cx="-15.8" cy="74.2" rx="1.7" ry="1.5" fill="#9a7149"/><ellipse cx="-12.6" cy="74.6" rx="2.3" ry="0.9" fill="#6b472d"/><ellipse cx="-9.4" cy="75.6" rx="1.5" ry="0.9" fill="#9a7149"/><ellipse cx="-6.2" cy="74" rx="1.3" ry="1" fill="#6b472d"/><ellipse cx="-3" cy="74.8" rx="2.1" ry="0.9" fill="#825a39"/><ellipse cx="0.2" cy="75.8" rx="1.2" ry="1.6" fill="#9a7149"/><ellipse cx="3.4" cy="74.8" rx="1.3" ry="1.6" fill="#9a7149"/><ellipse cx="6.6" cy="74.6" rx="2.3" ry="1.2" fill="#825a39"/><ellipse cx="9.8" cy="74.9" rx="1.3" ry="1.6" fill="#9a7149"/><ellipse cx="13" cy="75.3" rx="2.3" ry="1" fill="#6b472d"/><ellipse cx="16.2" cy="73.5" rx="2.3" ry="1" fill="#6b472d"/><ellipse cx="19.4" cy="72.8" rx="1.8" ry="0.8" fill="#825a39"/></g>
         <g clip-path="url(#shb-above)">
           <path class="shb-stem shb-s1" d="M-5 74C-14 60 12 52 7 38C3 26-5 20 0 6" pathLength="1" />
           <path class="shb-stem shb-s2" d="M0 74C-2 62-13 50-7 39C-1 29 8 18 0 6" pathLength="1" />
           <path class="shb-stem shb-s3" d="M5 74C14 60-10 54-7 40C-5 28 5 19 0 6" pathLength="1" />
+          <path class="shb-hi" d="M-5 74C-14 60 12 52 7 38C3 26-5 20 0 6" pathLength="1" />
+          <path class="shb-hi" d="M0 74C-2 62-13 50-7 39C-1 29 8 18 0 6" pathLength="1" />
+          <path class="shb-hi" d="M5 74C14 60-10 54-7 40C-5 28 5 19 0 6" pathLength="1" />
         </g>
-        <g class="shb-mound">
-          <path class="shb-soil" d="M-22 72C-12 61 12 61 22 72Z" />
-          <path class="shb-wet" d="M-22 72C-12 61 12 61 22 72Z" />
-        </g>
+        <g class="shb-mound"><ellipse cx="2" cy="76" rx="29" ry="5.5" fill="#24140a" opacity=".45"/><path d="M-23 76 L-19.2 70.9 L-15.3 68 L-11.5 65.5 L-7.7 63.9 L-3.8 63.6 L0 62.2 L3.8 62.8 L7.7 64.6 L11.5 65.4 L15.3 67.6 L19.2 71.8 L23 76Q0 79 -23 76Z" fill="url(#shb-loam)"/><ellipse cx="14.7" cy="70" rx="1.8" ry="1.2" fill="#a0764d"/><ellipse cx="19.2" cy="74.1" rx="1.2" ry="0.8" fill="#a0764d"/><ellipse cx="1.9" cy="72.1" rx="1.6" ry="1.1" fill="#a0764d"/><ellipse cx="13.2" cy="72.7" rx="2" ry="1.3" fill="#a0764d"/><ellipse cx="-1.3" cy="74.2" rx="1.3" ry="0.9" fill="#6f4a30"/><ellipse cx="18.9" cy="72.3" rx="1.7" ry="1.1" fill="#a0764d"/><ellipse cx="13.3" cy="70.8" rx="1.3" ry="0.9" fill="#a0764d"/><ellipse cx="2.7" cy="68.9" rx="0.9" ry="0.6" fill="#6f4a30"/><ellipse cx="-2.9" cy="64.8" rx="1.5" ry="1" fill="#6f4a30"/><ellipse cx="19.6" cy="74.8" rx="2.2" ry="1.5" fill="#5c3b25"/><ellipse cx="4" cy="73.1" rx="2.3" ry="1.5" fill="#6f4a30"/><ellipse cx="-10.3" cy="75.8" rx="2.2" ry="1.5" fill="#a0764d"/><ellipse cx="-0.3" cy="72.6" rx="1.5" ry="1" fill="#8a623f"/><ellipse cx="6.6" cy="65.7" rx="1.1" ry="0.7" fill="#8a623f"/><ellipse cx="11.7" cy="68.8" rx="0.7" ry="0.5" fill="#a0764d"/><ellipse cx="-10.6" cy="71.6" rx="0.8" ry="0.5" fill="#6f4a30"/><ellipse cx="-9.6" cy="74.5" rx="2.3" ry="1.5" fill="#a0764d"/><ellipse cx="-0.3" cy="64.4" rx="1.5" ry="1" fill="#8a623f"/><ellipse cx="-20" cy="75.6" rx="1.2" ry="0.8" fill="#a0764d"/><ellipse cx="4.7" cy="67.8" rx="0.8" ry="0.5" fill="#a0764d"/><ellipse cx="-5.8" cy="67.8" rx="1.6" ry="1.1" fill="#8a623f"/><ellipse cx="-20.6" cy="74.7" rx="1.8" ry="1.2" fill="#8a623f"/><ellipse cx="16.1" cy="72.7" rx="0.7" ry="0.5" fill="#6f4a30"/><ellipse cx="3.9" cy="68.2" rx="2.2" ry="1.5" fill="#6f4a30"/><ellipse cx="14.8" cy="70.3" rx="1.5" ry="1" fill="#5c3b25"/><ellipse cx="16.5" cy="73.4" rx="1.9" ry="1.3" fill="#a0764d"/><ellipse cx="13.9" cy="70.9" rx="1.4" ry="0.9" fill="#a0764d"/><ellipse cx="6.1" cy="70.9" rx="1.2" ry="0.8" fill="#5c3b25"/><ellipse cx="-0.9" cy="69.6" rx="1.5" ry="1" fill="#a0764d"/><ellipse cx="1.6" cy="71" rx="1.6" ry="1" fill="#8a623f"/><ellipse cx="-17.9" cy="74.9" rx="2" ry="1.3" fill="#8a623f"/><ellipse cx="6.8" cy="75.7" rx="1.8" ry="1.2" fill="#8a623f"/><ellipse cx="20.6" cy="74.4" rx="0.8" ry="0.5" fill="#8a623f"/><ellipse cx="-11.6" cy="70.4" rx="2.2" ry="1.5" fill="#5c3b25"/></g>
+        <ellipse class="shb-wet" cx="0" cy="72" rx="34" ry="10" fill="url(#shb-damp)" />
         <g class="shb-sprout">
-          <use href="#k-leaf" y="-5" width="17" height="10" transform="translate(0 63) rotate(-145)" />
-          <use href="#k-leaf" y="-5" width="17" height="10" transform="translate(0 63) rotate(-35)" />
+          <path d="M0 68Q-1 63 0 59" fill="none" stroke="#6f9c3f" stroke-width="2.4" stroke-linecap="round"/>
+          <g transform="translate(0 60) rotate(-155)"><g transform="scale(0.30)"><path d="M0 0C6-12 22-19 34-12C40-8 43-3 48 0C43 3 40 9 33 13C21 19 7 12 0 0Z" fill="url(#shb-green)" stroke="#2f5a2b" stroke-width=".7"/><path d="M0 0Q22-2 44 0M8 0q5 -3 9 -8M8 0q5 3 9 8M16 0q5 -3 9 -8M16 0q5 3 9 8M24 0q5 -3 9 -8M24 0q5 3 9 8M32 0q5 -3 9 -8M32 0q5 3 9 8" fill="none" stroke="#cfe3a8" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/></g></g>
+          <g transform="translate(0 60) rotate(-25)"><g transform="scale(0.30)"><path d="M0 0C6-12 22-19 34-12C40-8 43-3 48 0C43 3 40 9 33 13C21 19 7 12 0 0Z" fill="url(#shb-green)" stroke="#2f5a2b" stroke-width=".7"/><path d="M0 0Q22-2 44 0M8 0q5 -3 9 -8M8 0q5 3 9 8M16 0q5 -3 9 -8M16 0q5 3 9 8M24 0q5 -3 9 -8M24 0q5 3 9 8M32 0q5 -3 9 -8M32 0q5 3 9 8" fill="none" stroke="#cfe3a8" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/></g></g>
         </g>
-        <g class="shb-leaf shb-lf1"><use href="#k-leaf" y="-14" width="46" height="28" transform="translate(-3 46) rotate(-165)" /></g>
-        <g class="shb-leaf shb-lf2"><use href="#k-leaf" y="-14" width="46" height="28" transform="translate(3 40) rotate(-15)" /></g>
-        <g class="shb-bud-g"><use href="#k-bud" x="-30" y="-60" width="60" height="80" /></g>
+        <g class="shb-leaf shb-lf1"><g transform="translate(-3 46) rotate(-165)"><g transform="scale(1.00)"><path d="M0 0C6-12 22-19 34-12C40-8 43-3 48 0C43 3 40 9 33 13C21 19 7 12 0 0Z" fill="url(#shb-green)" stroke="#2f5a2b" stroke-width=".7"/><path d="M0 0Q22-2 44 0M8 0q5 -3 9 -8M8 0q5 3 9 8M16 0q5 -3 9 -8M16 0q5 3 9 8M24 0q5 -3 9 -8M24 0q5 3 9 8M32 0q5 -3 9 -8M32 0q5 3 9 8" fill="none" stroke="#cfe3a8" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/></g></g></g>
+        <g class="shb-leaf shb-lf2"><g transform="translate(3 40) rotate(-15)"><g transform="scale(1.00)"><path d="M0 0C6-12 22-19 34-12C40-8 43-3 48 0C43 3 40 9 33 13C21 19 7 12 0 0Z" fill="url(#shb-green)" stroke="#2f5a2b" stroke-width=".7"/><path d="M0 0Q22-2 44 0M8 0q5 -3 9 -8M8 0q5 3 9 8M16 0q5 -3 9 -8M16 0q5 3 9 8M24 0q5 -3 9 -8M24 0q5 3 9 8M32 0q5 -3 9 -8M32 0q5 3 9 8" fill="none" stroke="#cfe3a8" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/></g></g></g>
+        <g class="shb-bud-g"><path d="M0 8C-26-4-24-38 0-58C24-38 26-4 0 8Z" fill="url(#shb-petal-g)" stroke="#8c2114" stroke-width=".7"/><path d="M0 4Q-12-22 0-56M2 4Q14-20 8-40" class="shb-vein"/><path d="M0 14C-30 12-30-18-22-28C-14-8-6-2 0 0C6-2 14-8 22-28C30-18 30 12 0 14Z" fill="url(#shb-green)" stroke="#2f5a2b" stroke-width=".8"/><path d="M0 13Q-18 6-21-20M0 13Q18 6 21-20M0 13V2" fill="none" stroke="#cfe3a8" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/></g>
         <g class="shb-flower">
-          {[0, 72, 144, 216, 288].map((a) => <g class="shb-pt" data-a={a}><path d={petal} class="shb-red" /></g>)}
+          {[0, 72, 144, 216, 288].map((a) => <g class="shb-pt" data-a={a}><path d={petal} class="shb-red" /><path d="M0-6Q-2-28-6-44M0-6Q1-30 0-49M0-6Q3-28 7-43" class="shb-vein" /></g>)}
           {[36, 108, 180, 252, 324].map((a) => <g class="shb-in" data-a={a}><path d={petal} class="shb-dark" /></g>)}
           <circle class="shb-ctr" r="12" />
-          <g class="shb-dots">{[0, 60, 120, 180, 240, 300].map((a) => <circle cx="0" cy="-17" r="3.2" transform={`rotate(${a})`} />)}</g>
+          <g class="shb-dots"><path d="M0 0Q4-8 0-17" transform="rotate(0)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(30)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(60)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(90)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(120)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(150)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(180)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(210)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(240)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(270)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(300)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/><path d="M0 0Q4-8 0-17" transform="rotate(330)" fill="none" stroke="#f6c453" stroke-width="1" stroke-linecap="round"/>{[0, 60, 120, 180, 240, 300].map((a) => <circle cx="0" cy="-17" r="3.2" transform={`rotate(${a})`} />)}</g>
         </g>
         <g class="shb-can-move">
-          <g class="shb-can">
-            <path d="M50 34C66 30 66 52 51 50" fill="none" stroke="#17351F" stroke-width="3.5" stroke-linecap="round" />
-            <path d="M31 33C32 21 48 21 49 33" fill="none" stroke="#17351F" stroke-width="3.5" stroke-linecap="round" />
-            <path d="M30 46L15 31" fill="none" stroke="#4C8C3F" stroke-width="5" stroke-linecap="round" />
-            <path d="M9 31L18 24L20 33L14 37Z" fill="#17351F" />
-            <path d="M28 32H52L50 54Q50 57 47 57H33Q30 57 30 54Z" fill="#4C8C3F" />
-            <path d="M29 38H51" stroke="#8DBA6E" stroke-width="3" />
+          <g class="shb-can" stroke-linejoin="round">
+            <path d="M49 35C68 31 68 56 50 52" fill="none" stroke="#5f6e75" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M30 34C30 17 50 17 50 34" fill="none" stroke="#6d7d84" stroke-width="3" stroke-linecap="round"/>
+            <path d="M31 51L14 33L17 30L31 41Z" fill="url(#shb-zinc)" stroke="#55646b" stroke-width=".7"/>
+            <path d="M8 29L15 23.5L20 34L16 37.5Z" fill="url(#shb-zinc)" stroke="#55646b" stroke-width=".8"/>
+            <g fill="#2c393f"><circle cx="10.5" cy="29" r=".55"/><circle cx="12" cy="31" r=".55"/><circle cx="13.5" cy="33" r=".55"/><circle cx="12.3" cy="28.6" r=".55"/><circle cx="14" cy="30.5" r=".55"/><circle cx="15.5" cy="32.5" r=".55"/></g>
+            <path d="M28 33H52L50.5 55Q40 59 29.5 55Z" fill="url(#shb-zinc)" stroke="#55646b" stroke-width=".8"/>
+            <ellipse cx="40" cy="33" rx="12" ry="3" fill="#46555c" stroke="#d5dee1" stroke-width="1.2"/>
+            <path d="M28.6 39Q40 42.5 51.6 39M29.2 49Q40 53 50.8 49" fill="none" stroke="#e9f0f1" stroke-opacity=".75" stroke-width="1.1"/>
           </g>
         </g>
-        <g class="shb-water">{Array.from({ length: 12 }, () => <circle class="shb-drop" cx="11" cy="45" r="1.7" />)}</g>
+        <g class="shb-water"><ellipse class="shb-drop" cx="13" cy="47.5" rx=".65" ry="1.9"/><ellipse class="shb-drop" cx="9.9" cy="44.9" rx=".65" ry="2.4"/><ellipse class="shb-drop" cx="9.5" cy="45.1" rx=".65" ry="2.1"/><ellipse class="shb-drop" cx="11.7" cy="47.7" rx=".65" ry="1.7"/><ellipse class="shb-drop" cx="11.4" cy="44.6" rx=".65" ry="1.9"/><ellipse class="shb-drop" cx="11.6" cy="44" rx=".65" ry="1.5"/><ellipse class="shb-drop" cx="11.8" cy="46.4" rx=".65" ry="1.8"/><ellipse class="shb-drop" cx="11.7" cy="48.6" rx=".65" ry="1.6"/><ellipse class="shb-drop" cx="10.3" cy="46.8" rx=".65" ry="2.2"/><ellipse class="shb-drop" cx="10.3" cy="48.7" rx=".65" ry="2.1"/><ellipse class="shb-drop" cx="10" cy="44.3" rx=".65" ry="1.7"/><ellipse class="shb-drop" cx="12.4" cy="45.4" rx=".65" ry="2.6"/><ellipse class="shb-drop" cx="12.3" cy="48.3" rx=".65" ry="1.9"/><ellipse class="shb-drop" cx="10.7" cy="44.7" rx=".65" ry="1.4"/><ellipse class="shb-drop" cx="10.5" cy="46.9" rx=".65" ry="1.4"/><ellipse class="shb-drop" cx="12.5" cy="46.5" rx=".65" ry="1.9"/><ellipse class="shb-drop" cx="10.7" cy="46.3" rx=".65" ry="2.6"/><ellipse class="shb-drop" cx="9.6" cy="46.7" rx=".65" ry="2.1"/><ellipse class="shb-drop" cx="10.7" cy="48.2" rx=".65" ry="2.5"/><ellipse class="shb-drop" cx="10.8" cy="48" rx=".65" ry="2.3"/><ellipse class="shb-drop" cx="9.5" cy="48.6" rx=".65" ry="2"/><ellipse class="shb-drop" cx="10" cy="47.5" rx=".65" ry="1.9"/><ellipse class="shb-drop" cx="12.4" cy="45.4" rx=".65" ry="2.5"/><ellipse class="shb-drop" cx="11.9" cy="48" rx=".65" ry="1.9"/><ellipse class="shb-drop" cx="11.9" cy="45.8" rx=".65" ry="1.8"/><ellipse class="shb-drop" cx="11.6" cy="48.8" rx=".65" ry="1.8"/><ellipse class="shb-drop" cx="9.3" cy="49" rx=".65" ry="1.7"/><ellipse class="shb-drop" cx="9.9" cy="44.3" rx=".65" ry="1.4"/><ellipse class="shb-drop" cx="9.9" cy="45" rx=".65" ry="2"/><ellipse class="shb-drop" cx="12.8" cy="47.3" rx=".65" ry="1.8"/><ellipse class="shb-drop" cx="10.8" cy="45.5" rx=".65" ry="2.5"/><ellipse class="shb-drop" cx="12.7" cy="45.6" rx=".65" ry="2"/><ellipse class="shb-drop" cx="9.9" cy="47.3" rx=".65" ry="1.5"/><ellipse class="shb-drop" cx="12.5" cy="48.3" rx=".65" ry="2"/></g>
       </svg>
     </div>
   </div>
@@ -80,32 +101,27 @@ const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z
   @media (max-height: 480px) { .shb { --b: min(56vw, 32vh, 300px); } }
 
   .shb-mist { position: absolute; inset: 0; background: var(--mist); overflow: hidden; touch-action: none; }
-  /* the ground line is where the stems come out: 68 units below the bloom's centre */
-  .shb-sky { position: absolute; inset: 0; background: linear-gradient(#CFE6EC 0%, #F8F0DF 50%, #FBE3D2 75%); }
-  .shb-ground { position: absolute; left: 0; right: 0; bottom: 0; top: calc(50% + var(--b) * .567); background: linear-gradient(var(--soil-deep) 0 7px, var(--soil) 7px); }
-  .shb-hill { position: absolute; left: 0; width: 100%; bottom: calc(50% - var(--b) * .567 - 1px); display: block; }
-  .shb-h1 { height: 30vh; }
-  .shb-h2 { height: 13vh; }
-  .shb-sun { position: absolute; width: clamp(130px, 22vmin, 240px); left: 8%; bottom: calc(50% + var(--b) * .2); }
+  .shb-sky { position: absolute; inset: 0; background: linear-gradient(#8fb6d8 0%, #c9dbe2 32%, #f5dfc4 58%, #f3cfae 100%); }
+  .shb-sun { position: absolute; width: clamp(150px, 30vmin, 300px); aspect-ratio: 1; left: 6%; top: 17%; border-radius: 50%; background: radial-gradient(circle, #fffbe8 0 13%, #ffe3a0 15%, rgb(255 205 120 / .45) 27%, rgb(255 190 120 / 0) 68%); }
+  .shb-land { position: absolute; inset: 0; width: 100%; height: 100%; }
   .shb-stage { position: absolute; left: 50%; top: 50%; width: var(--b); height: var(--b); translate: -50% -50%; }
   .shb-bloom { display: block; width: 100%; height: 100%; overflow: visible; }
 
   /* start states; the script animates them */
-  .shb-seed, .shb-leaf, .shb-bud-g, .shb-pt, .shb-in, .shb-ctr, .shb-dots, .shb-sprout, .shb-can-move, .shb-drop { opacity: 0; }
-  .shb-stem { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
-  .shb-s1 { stroke: var(--forest); }
-  .shb-s2 { stroke: var(--leaf); }
-  .shb-s3 { stroke: var(--leaf-light); }
-  .shb-hole { fill: #4A3320; }
-  .shb-soil { fill: var(--bark); }
-  .shb-wet { fill: #4A3320; opacity: 0; }
-  .shb-sprout { color: var(--leaf); }
-  .shb-drop { fill: #4F8FC0; }
-  .shb-lf1 { color: var(--leaf); }
-  .shb-lf2 { color: var(--leaf-light); }
-  .shb-red { fill: var(--shimul); }
-  .shb-dark { fill: var(--shimul-deep); }
-  .shb-ctr { fill: var(--marigold); }
+  .shb-seed, .shb-leaf, .shb-bud-g, .shb-pt, .shb-in, .shb-ctr, .shb-dots, .shb-sprout, .shb-can-move, .shb-drop, .shb-wet { opacity: 0; }
+  .shb-stem, .shb-hi { fill: none; stroke-width: 3.8; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+  .shb-hi { stroke: #d6eaa9; stroke-width: 1; opacity: .45; translate: -.8px 0; }
+  .shb-s1 { stroke: #2f5427; }
+  .shb-s2 { stroke: #4a7a31; }
+  .shb-s3 { stroke: #658f3a; }
+  .shb-red { fill: url(#shb-petal-g); stroke: #8c2114; stroke-width: .6; }
+  .shb-dark { fill: #9c2416; stroke: #6d130b; stroke-width: .8; }
+  .shb-vein { fill: none; stroke: #7e1a10; stroke-opacity: .4; stroke-width: .7; stroke-linecap: round; }
+  .shb-drop { fill: #a9d4f2; stroke: #3f7fb0; stroke-width: .35; }
+  .shb-grass { animation: shb-sway 2.6s ease-in-out infinite alternate; }
+  .shb-g2 { animation-delay: -1.3s; }
+  @keyframes shb-sway { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+  .shb-ctr { fill: url(#shb-gold); }
   .shb-dots circle { fill: var(--forest); }
 
   /* the sunrise edge of the growing circle */
@@ -113,8 +129,4 @@ const petal = "M0 0C-14 -12-22 -34-10 -48C-3 -56 3 -56 10 -48C22 -34 14 -12 0 0Z
   .shb-fly { position: absolute; inset: 0; pointer-events: none; }
   .shb-loose { position: absolute; overflow: visible; opacity: 0; will-change: transform; }
   .shb-loose path { fill: var(--shimul); }
-  .shb-fluff { position: absolute; overflow: visible; opacity: 0; will-change: transform; }
-  .shb-fluff .o { fill: var(--leaf-pale); }
-  .shb-fluff .f { fill: var(--paper); }
-  .shb-fluff .sd { fill: var(--bark); }
 </style>
