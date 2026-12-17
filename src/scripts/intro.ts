@@ -27,6 +27,7 @@ if (root && html.classList.contains('intro-on')) {
 }
 
 function run(root: HTMLElement) {
+  const SLOW = 1.5; // one knob: 1 = the 3.3s version, 1.5 = about 5s, 2 = about 6.6s
   const q = gsap.utils.selector(root);
   const mist = root.querySelector<HTMLElement>('.shb-mist')!;
   const rim = root.querySelector<HTMLElement>('.shb-rim')!;
@@ -60,7 +61,7 @@ function run(root: HTMLElement) {
   let ended = false;
   let flyTl: gsap.core.Timeline | undefined;
   const ac = new AbortController();
-  const bail = window.setTimeout(() => finish(), 7000); // never leave the page covered
+  const bail = window.setTimeout(() => finish(), 10000); // never leave the page covered
   const finish = () => {
     if (ended) return;
     ended = true;
@@ -124,6 +125,7 @@ function run(root: HTMLElement) {
     const sEnd = clamp(.14, .5, 26 / (56 * k)); // lands about as big as a hero petal
 
     flyTl = gsap.timeline({ onComplete: finish });
+    flyTl.timeScale(1 / SLOW);
     [0, 1, 2].forEach((i) => {
       const a = ang(pts[i]) * Math.PI / 180;
       const ox = Math.sin(a) * 28 * k, oy = -Math.cos(a) * 28 * k; // petal centre from bloom centre
@@ -212,4 +214,5 @@ function run(root: HTMLElement) {
     tl.to(mist, { opacity: 0, duration: .6, ease: 'power1.in' }, t); // no clip-path path(): plain fade
   }
   tl.call(blow, undefined, t);
+  tl.timeScale(1 / SLOW);
 }
