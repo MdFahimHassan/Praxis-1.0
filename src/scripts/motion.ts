@@ -94,10 +94,6 @@ mm.add(OK, () => {
   );
 });
 
-mm.add(`${OK} and (min-width: 981px)`, () => {
-  gsap.fromTo('[data-roots] path', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: .06, ease: 'none', scrollTrigger: { trigger: '[data-roots]', start: 'top 88%', end: 'top 38%', scrub: .6 } });
-});
-
 /* ---------- the growing vine: pinned on desktop, plain vertical vine elsewhere ---------- */
 mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
   const root = document.querySelector<HTMLElement>('[data-journey]')!;
