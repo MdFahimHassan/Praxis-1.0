@@ -1,0 +1,55 @@
+---
+// One plant, five stages. `data-from` marks the stage in which a part appears.
+// Static use: pass stage (0-4) and parts above it are hidden. Live use: GSAP drives it.
+const { stage = 4, live = false, class: cls = '' } = Astro.props;
+const show = (n: number) => (!live && stage < n ? 'display:none' : undefined);
+const leaves = [
+  [2, 200, 372, -152, 1], [2, 202, 342, -28, 1.05],
+  [3, 199, 275, -160, .9], [3, 201, 240, -22, .9],
+  [3, 112, 222, -120, .72], [3, 290, 180, -55, .72], [3, 140, 250, 168, .6], [3, 264, 212, 14, .6],
+];
+const box = live ? '0 0 400 600' : ['0 330 400 270', '0 330 400 270', '0 270 400 330', '0 110 400 490', '0 0 400 600'][stage];
+const tips = [[93, 176], [310, 132], [202, 86]];
+---
+<svg class={`plant ${cls}`} viewBox={box} aria-hidden="true">
+  <path d="M10 432C90 408 150 420 200 424C270 430 330 408 390 428V580C390 591 381 600 370 600H30C19 600 10 591 10 580Z" fill="#D9C79F"/>
+  <path d="M10 470C110 452 290 486 390 462" fill="none" stroke="#7A5634" stroke-opacity=".18" stroke-width="3"/>
+  <path d="M10 530C130 512 270 548 390 522" fill="none" stroke="#7A5634" stroke-opacity=".18" stroke-width="3"/>
+  <g class="roots" fill="none" stroke="#7A5634" stroke-linecap="round" style={show(1)}>
+    <path pathLength="1" d="M200 436C198 480 206 520 196 574" stroke-width="6"/>
+    <path pathLength="1" d="M200 455C160 468 138 500 96 508" stroke-width="4.5"/>
+    <path pathLength="1" d="M201 470C248 480 262 522 312 534" stroke-width="4.5"/>
+    <path pathLength="1" d="M198 514C172 530 160 552 132 566" stroke-width="3.5"/>
+    <path pathLength="1" d="M202 498C230 520 236 548 258 574" stroke-width="3.5"/>
+  </g>
+  <use class="seed" href="#k-seed" x="178" y="405" width="44" height="58" style={!live && stage >= 2 ? 'display:none' : undefined}/>
+  <g fill="none" stroke="#17351F" stroke-linecap="round">
+    <path class="stem1" pathLength="1" style={show(2)} d="M200 424C196 390 204 360 201 318" stroke-width="9"/>
+    <g class="stem2" style={show(3)}>
+      <path pathLength="1" d="M201 320C196 250 208 180 202 92" stroke-width="7.5"/>
+      <path pathLength="1" d="M199 290C160 250 130 230 95 180" stroke-width="5.5"/>
+      <path pathLength="1" d="M202 250C246 220 270 190 308 138" stroke-width="5.5"/>
+    </g>
+  </g>
+  {leaves.map(([from, x, y, rot, s]) => (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} style={show(from)}>
+      <g class={`pop leaf-${from}`}><use href="#k-leaf" x="0" y="-27" width="90" height="54" color={rot < -90 || rot > 90 ? '#4C8C3F' : '#6FA354'} /></g>
+    </g>
+  ))}
+  {stage < 4 || live ? tips.map(([x, y]) => (
+    <g transform={`translate(${x} ${y})`} style={show(3)}>
+      <g class="pop bud"><use href="#k-bud" x="-24" y="-48" width="48" height="64"/></g>
+    </g>
+  )) : null}
+  {tips.map(([x, y], i) => (
+    <g transform={`translate(${x} ${y - 12}) rotate(${i * 25})`} style={show(4)}>
+      <g class="pop bloom"><use href="#k-bloom" x="-68" y="-68" width="136" height="136"/></g>
+    </g>
+  ))}
+  <g transform="translate(276 262)" style={show(4)}><g class="pop bloom"><use href="#k-fruit" x="-32" y="-10" width="64" height="70"/></g></g>
+</svg>
+<style>
+  .plant { display: block; width: 100%; height: auto; overflow: visible; }
+  .pop { transform-box: fill-box; transform-origin: center; }
+  .leaf-2, .leaf-3 { transform-origin: 0% 50%; }
+</style>

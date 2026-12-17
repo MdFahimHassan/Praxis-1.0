@@ -1,0 +1,90 @@
+{
+  "launch": {
+    "date": "2027-02-01T00:00:00+06:00",
+    "label": "1 February 2027",
+    "registerUrl": "/register",
+    "journeyUrl": "/journey"
+  },
+  "nav": [
+    { "label": "Journey", "href": "/journey" },
+    { "label": "Library", "href": "/library" },
+    { "label": "Garden", "href": "/garden" },
+    { "label": "Demo Day", "href": "/demo-day" }
+  ],
+  "hero": {
+    "presents": "BUCC R&D presents",
+    "tagline": ["Learn it.", "Build it.", "Ship it."],
+    "intro": "A four-week online bootcamp where three beginners grow one idea into a live product."
+  },
+  "about": {
+    "title": "Most ideas stay seeds. Yours won't.",
+    "lines": [
+      { "big": "4 weeks", "text": "with a clear task for every week, so you always know what to do next." },
+      { "big": "Online", "text": "so you can build from your room, your hall or the bus home." },
+      { "big": "Live", "text": "at the end: a real product with a link you can send to anyone." }
+    ]
+  },
+  "roles": {
+    "title": "Three of you. One plant.",
+    "intro": "Every team has three roles. Pick the one that sounds like you; teams are balanced after registration.",
+    "items": [
+      { "id": "leaf", "name": "Frontend", "metaphor": "the Leaf", "does": "You build what people see and touch: screens, buttons, the first impression.", "you": "you redesign apps in your head while using them", "ship": "A live page on the internet in week 1" },
+      { "id": "root", "name": "Backend", "metaphor": "the Root", "does": "You build what holds it up: the data, the logic, the API behind every click.", "you": "you always want to know how it works underneath", "ship": "A server that answers back in week 1" },
+      { "id": "vine", "name": "Integration & Pitch", "metaphor": "the Vine", "does": "You tie both halves together, test the whole thing and tell its story on stage.", "you": "you are the one who explains the group project to the faculty", "ship": "The pitch that wins the room in week 4" }
+    ]
+  },
+  "journey": {
+    "title": "Four weeks, one living thing",
+    "weeks": [
+      { "name": "Week 1: Setup", "metaphor": "roots take hold", "goal": "Agree on a small idea, set up Git, write the data contract and deploy something on day one.", "proof": ["Live frontend URL", "Working /health URL", "3 merged PRs", "1-sentence pitch"] },
+      { "name": "Week 2: Core Loop", "metaphor": "the sprout breaks through", "goal": "Make one feature work end to end: a click on the screen reaches the server and comes back.", "proof": ["45-second recording", "3 merged PRs"] },
+      { "name": "Week 3: Polish", "metaphor": "branches and buds", "goal": "Add one plug-in, fix the rough edges, then freeze features and prune the rest.", "proof": ["Live URL", "Draft deck", "3 critical bugs or fewer"] },
+      { "name": "Week 4: Demo", "metaphor": "full bloom", "goal": "Squash the last bugs, rehearse the pitch and record a backup video for when the wifi betrays you.", "proof": ["Working demo", "Final deck", "Backup video", "One full rehearsal"] }
+    ]
+  },
+  "how": {
+    "title": "Six hours a week. That's the whole ask.",
+    "intro": "It is built to fit around classes, labs and quizzes.",
+    "sprints": [
+      { "name": "Sprint one", "hours": "2 hours", "text": "Sync with your team. Split the week's tasks by role and start." },
+      { "name": "Sprint two", "hours": "2 hours", "text": "Build your part. One task card, one resource, no tab hoarding." },
+      { "name": "Sprint three", "hours": "2 hours", "text": "Connect the pieces, test them together and collect your proof." }
+    ],
+    "gate": { "name": "The weekly gate", "text": "Submit your links. A mentor approves them or sends them back with a note. Pass, and your plant grows one stage." },
+    "safety": [
+      { "title": "Falling behind?", "text": "Every week has a Survival Cut Line that tells you what is safe to skip." },
+      { "title": "Code broken?", "text": "The Shelter has fixes for the usual suspects: CORS, 404s, 500s, merge conflicts." },
+      { "title": "Properly stuck?", "text": "Every team has a gardener, an R&D mentor who reviews your work and helps you unstick it." }
+    ]
+  },
+  "demo": {
+    "title": "Then, one evening, it blooms.",
+    "intro": "Demo Day. Your team, your product, running live in front of the room.",
+    "format": [
+      { "mins": 3, "name": "Pitch", "text": "Show the problem, then show it solved." },
+      { "mins": 2, "name": "Q&A", "text": "Defend your choices." },
+      { "mins": 2, "name": "Changeover", "text": "Breathe. Next team plugs in." }
+    ],
+    "judged": [
+      { "name": "Working demo", "text": "Does it run, live, right now?" },
+      { "name": "Execution speed", "text": "How much did you ship in four weeks?" },
+      { "name": "Problem clarity", "text": "Do we get who it helps, and how?" },
+      { "name": "Team coordination", "text": "Did all three of you grow it?" }
+    ]
+  },
+  "faq": {
+    "title": "Before you plant",
+    "items": [
+      { "q": "I've never built anything. Can I join?", "a": "Yes. Praxis is designed for beginners. Each task comes with one resource, a starter file and the mistake beginners usually make." },
+      { "q": "How much time does it take?", "a": "About six hours a week for four weeks, split into three 2-hour sprints." },
+      { "q": "Do I need to bring a team?", "a": "No. Register on your own. After registration closes, admins form teams of three, balanced by role and skill." },
+      { "q": "Who can register?", "a": "BUCC R&D members on the approved list. You sign in with Google, so there is no new password to remember." },
+      { "q": "What if I miss a week?", "a": "Tell your mentor. Each week has a Cut Line to help you catch up, and admins can open the next week for a team that got blocked." },
+      { "q": "What do I walk away with?", "a": "A live product, a public repo with your commits in it, a pitch deck and the experience of shipping with a team before your first real hackathon." }
+    ]
+  },
+  "closing": {
+    "title": "This spring, grow something that runs.",
+    "text": "Four weeks from now it could have a URL."
+  }
+}

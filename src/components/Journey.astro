@@ -1,0 +1,93 @@
+---
+import d from '../data/landing.json';
+import Plant from './Plant.astro';
+---
+<section class="journey" id="journey" data-journey>
+  <div class="stage wrap">
+    <div class="visual" aria-hidden="true">
+      <Plant live class="live-plant" />
+    </div>
+    <div class="side">
+      <h2>{d.journey.title}</h2>
+      <div class="vine">
+        <span class="track" aria-hidden="true"><span class="grow"></span></span>
+        <ol class="weeks">
+          {d.journey.weeks.map((w, i) => (
+            <li class="week" data-week={i}>
+              <button class="node" type="button" aria-label={`Show ${w.name}`}>
+                <svg viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg>
+              </button>
+              <div class="mini" aria-hidden="true"><Plant stage={i + 1} /></div>
+              <div class="body">
+                <h3>{w.name}</h3>
+                <p class="meta hand">{w.metaphor}</p>
+                <div class="detail">
+                  <p>{w.goal}</p>
+                  <p class="proof-h">To pass the gate</p>
+                  <ul>{w.proof.map((p) => <li>{p}</li>)}</ul>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+<style is:global>
+  .journey { background: var(--mist); padding-block: clamp(80px, 10vw, 130px); }
+  .journey .visual { display: none; }
+  .journey h2 { max-width: 15ch; }
+  .journey .vine { position: relative; margin-top: 42px; }
+  .journey .track { position: absolute; left: 21px; top: 8px; bottom: 30px; width: 4px; border-radius: 4px; background: var(--leaf); }
+  .journey .grow { display: none; }
+  .journey .weeks { list-style: none; margin: 0; padding: 0; display: grid; gap: 34px; }
+  .journey .week { position: relative; display: grid; grid-template-columns: 46px 1fr; gap: 16px; align-items: start; }
+  .journey .node { position: relative; z-index: 1; width: 46px; height: 46px; padding: 8px; border-radius: 50%; border: 2px solid var(--leaf); background: var(--paper); color: var(--leaf); display: grid; place-items: center; }
+  .journey .node svg { width: 28px; height: 17px; rotate: -35deg; }
+  .journey .mini { grid-column: 2; grid-row: 1; width: 132px; }
+  .journey .body { grid-column: 2; }
+  .journey .week .meta { color: var(--shimul-deep); font-size: 1.12rem; margin: 2px 0 8px; }
+  .journey .detail { max-width: 52ch; }
+  .journey .proof-h { font-weight: 600; margin-top: 14px; }
+  .journey .detail ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+  .journey .detail li { background: var(--leaf-pale); border-radius: 999px; padding: 6px 13px; font-size: .9rem; font-weight: 500; line-height: 1.25; }
+  @media (min-width: 620px) and (max-width: 999px) {
+    .journey .week { grid-template-columns: 46px 150px 1fr; }
+    .journey .mini { width: 150px; }
+    .journey .body { grid-column: 3; grid-row: 1; }
+  }
+
+  /* Pinned desktop mode, switched on by motion.ts */
+  .journey.is-pinned { padding: 0; }
+  .is-pinned .stage { min-height: 100svh; display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(36px, 6vw, 90px); align-items: center; padding-top: 70px; }
+  .is-pinned .visual { display: block; justify-self: center; width: min(100%, calc((100svh - 130px) * .667), 440px); }
+  .is-pinned h2 { font-size: clamp(2rem, 1rem + 3vw, 3.3rem); }
+  .is-pinned .vine { margin-top: clamp(20px, 4vh, 40px); }
+  .is-pinned .weeks { gap: clamp(10px, 2vh, 20px); }
+  .is-pinned .week { display: grid; grid-template-columns: 46px 1fr; }
+  .is-pinned .mini { display: none; }
+  .is-pinned .body { grid-column: 2; grid-row: 1; padding: 12px 20px; border-radius: var(--r-card); transition: background-color 300ms ease, box-shadow 300ms ease; }
+  .is-pinned .week h3 { font-size: 1.5rem; }
+  .is-pinned .week .meta { margin-bottom: 0; }
+  .is-pinned .detail { display: none; }
+  .is-pinned .week.on .detail { display: block; padding-top: 8px; animation: week-in 280ms var(--ease-out); }
+  @keyframes week-in { from { opacity: .15; transform: translateY(4px); } }
+  .is-pinned .week.on .body { background: var(--paper); box-shadow: 0 20px 40px -30px rgb(23 53 31 / .55); }
+  @media (max-height: 820px) {
+    .is-pinned .stage { padding-top: 76px; }
+    .is-pinned h2 { font-size: 2rem; max-width: none; }
+    .is-pinned .vine { margin-top: 14px; }
+    .is-pinned .weeks { gap: 4px; }
+    .is-pinned .body { padding: 8px 16px; }
+    .is-pinned .week h3 { font-size: 1.25rem; }
+    .is-pinned .week:not(.on) .meta { display: none; }
+    .is-pinned .week .meta { font-size: 1rem; }
+    .is-pinned .detail { font-size: .97rem; line-height: 1.45; }
+    .is-pinned .proof-h { margin-top: 8px; }
+  }
+  .is-pinned .track { background: var(--leaf-pale); }
+  .is-pinned .grow { display: block; position: absolute; inset: 0; border-radius: 4px; background: var(--leaf); transform-origin: top; transform: scaleY(var(--p, 0)); }
+  .is-pinned .node { cursor: pointer; transition: background-color 250ms ease, color 250ms ease, transform 500ms var(--spring); }
+  .is-pinned .week.on .node { background: var(--leaf); color: var(--mist); transform: scale(1.12); }
+</style>

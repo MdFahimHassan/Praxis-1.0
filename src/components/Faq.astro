@@ -1,0 +1,31 @@
+---
+import d from '../data/landing.json';
+---
+<section class="faq section" id="faq">
+  <div class="wrap grid">
+    <h2>{d.faq.title}</h2>
+    <div class="list">
+      {d.faq.items.map((f) => (
+        <details name="faq">
+          <summary>{f.q}<svg viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .faq { background: #F8CDA9; padding-top: clamp(30px, 5vw, 70px); }
+  .grid { display: grid; grid-template-columns: .75fr 1.25fr; gap: 30px clamp(30px, 6vw, 90px); align-items: start; }
+  h2 { position: sticky; top: 110px; }
+  .list { display: grid; gap: 10px; }
+  details { background: var(--paper); border-radius: var(--r-card); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 19px 22px; font-weight: 600; min-height: 58px; border-radius: var(--r-card); }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { width: 34px; height: 21px; flex: none; color: var(--leaf); rotate: -40deg; transition: rotate 600ms var(--spring), color 250ms ease; }
+  details[open] summary svg { rotate: 50deg; color: var(--shimul); }
+  details p { padding: 0 22px 22px; max-width: 62ch; }
+  details[open] p { animation: ans 260ms var(--ease-out); }
+  @keyframes ans { from { opacity: .2; transform: translateY(-4px); } }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } h2 { position: static; } }
+</style>

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Kit from '../components/Kit.astro';
+import Plant from '../components/Plant.astro';
+---
+<Base title="Still growing | Praxis 1.0" description="This page is not ready yet.">
+  <Kit />
+  <main class="wrap">
+    <div class="p"><Plant stage={2} /></div>
+    <h1>This part is still growing.</h1>
+    <p>We haven't built this page yet, or the link is wrong.</p>
+    <a class="btn" href="/">Back to the start</a>
+  </main>
+</Base>
+<style>
+  main { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding-block: 40px; }
+  .p { width: 210px; }
+  h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.4rem); }
+</style>

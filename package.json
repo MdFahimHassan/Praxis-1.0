@@ -1,0 +1,18 @@
+{
+  "name": "praxis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/shantell-sans": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
+    "astro": "^5.18.2",
+    "gsap": "^3.15.1"
+  }
+}

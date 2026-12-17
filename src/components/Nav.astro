@@ -1,0 +1,50 @@
+---
+import d from '../data/landing.json';
+---
+<header class="nav">
+  <div class="bar wrap">
+    <a class="logo" href="/" aria-label="Praxis 1.0 home">
+      <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M32 58V30" stroke="#17351F" stroke-width="5" stroke-linecap="round"/><path d="M32 36C10 38 6 20 7 10c18 0 27 8 25 26Z" fill="#4C8C3F"/><path d="M32 30C52 32 58 16 57 6 40 5 30 13 32 30Z" fill="#17351F"/></svg>
+      <span>Praxis <small>1.0</small></span>
+    </a>
+    <nav class="links" aria-label="Main">
+      {d.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <a class="shelter" href="/shelter"><svg width="20" height="20" aria-hidden="true"><use href="#k-umbrella"/></svg>Shelter</a>
+    <button class="menu" aria-expanded="false" aria-controls="drawer">Menu</button>
+  </div>
+  <nav id="drawer" class="drawer" aria-label="Mobile" hidden>
+    {d.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+  </nav>
+</header>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('.menu')!, m = document.getElementById('drawer')!;
+  const set = (open: boolean) => { m.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Close' : 'Menu'; };
+  b.addEventListener('click', () => set(m.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
+  m.addEventListener('click', () => set(false));
+</script>
+<style>
+  .nav { position: fixed; inset: 12px 0 auto; z-index: var(--z-nav); }
+  .bar { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 8px 0 16px; border-radius: 999px;
+    background: rgb(251 252 245 / .93); border: 1px solid rgb(23 53 31 / .1); box-shadow: 0 10px 30px -20px rgb(23 53 31 / .5);
+    width: min(var(--wrap), 100% - 24px); }
+  .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; font: 400 1.3rem/1 var(--display); min-height: 44px; }
+  .logo small { font: 600 .78rem/1 var(--body); background: var(--leaf-pale); padding: 4px 7px; border-radius: 999px; vertical-align: 3px; }
+  .links { display: flex; gap: 4px; margin-left: auto; }
+  .links a { text-decoration: none; font-weight: 500; font-size: .97rem; padding: 11px 15px; border-radius: 999px; transition: background-color 180ms ease; }
+  .links a:hover { background: var(--leaf-pale); }
+  .shelter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 17px; border-radius: 999px; background: var(--blossom); text-decoration: none; font-weight: 600; font-size: .97rem; transition: transform 160ms var(--ease-out); }
+  .shelter:active { transform: scale(.97); }
+  .menu { display: none; }
+  .drawer { display: none; }
+  @media (max-width: 900px) {
+    .links { display: none; }
+    .shelter { margin-left: auto; padding: 0 13px; }
+    .menu { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 66px; border: 1px solid rgb(23 53 31 / .2); background: transparent; border-radius: 999px; font: 600 .95rem var(--body); color: inherit; }
+    .drawer:not([hidden]) { display: grid; margin: 8px 12px 0; padding: 8px; border-radius: var(--r-card); background: var(--paper); border: 1px solid rgb(23 53 31 / .1); box-shadow: 0 20px 40px -24px rgb(23 53 31 / .5); }
+    .drawer a { padding: 14px; text-decoration: none; font-weight: 500; border-radius: 14px; }
+    .drawer a:active { background: var(--leaf-pale); }
+  }
+  @media (max-width: 400px) { .logo small { display: none; } .bar { gap: 8px; padding-left: 12px; } }
+</style>

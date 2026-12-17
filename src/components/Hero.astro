@@ -1,0 +1,104 @@
+---
+import d from '../data/landing.json';
+import Cta from './Cta.astro';
+const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
+---
+<section class="hero">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="petals" aria-hidden="true">
+    {Array.from({ length: 11 }, (_, i) => <i style={`--x:${55 + (i * 17) % 42}%;--y:${(i * 23 + 14) % 62 + 10}%;--r:${i * 47}deg;--s:${.6 + (i % 4) * .18}`}><b /></i>)}
+  </div>
+  <div class="grid wrap">
+    <div class="copy">
+      <p class="presents">{d.hero.presents}</p>
+      <h1>Praxis <span class="v">1.0</span></h1>
+      <p class="tagline">{d.hero.tagline.join(' ')}</p>
+      <p class="intro">{d.hero.intro}</p>
+      <div class="actions">
+        <Cta />
+        <a class="skip" href={d.launch.journeyUrl}>Skip the story</a>
+      </div>
+    </div>
+    <div class="packet-slot">
+      <div class="packet" data-countdown={d.launch.date}>
+        <div class="crimp"></div>
+        <svg class="art" viewBox="-110 -105 220 200" aria-hidden="true">
+          <circle r="92" fill="#F4B6C2" fill-opacity=".45"/>
+          <path d="M0 88C-4 50 6 24 0 -20" fill="none" stroke="#17351F" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(0 52) rotate(-150)"><use href="#k-leaf" y="-25" width="84" height="50" color="#4C8C3F"/></g>
+          <g transform="translate(1 28) rotate(-28)"><use href="#k-leaf" y="-25" width="88" height="50" color="#6FA354"/></g>
+          <use href="#k-bloom" x="-72" y="-105" width="144" height="144"/>
+        </svg>
+        <p class="name">Shimul, variety 1.0</p>
+        <p class="sow hand" data-sow>Sow by {d.launch.label}</p>
+        <div class="clock" role="timer" aria-label={`Launches ${d.launch.label}`}>
+          {units.map(([k, label]) => (
+            <div class="unit">
+              <span class="odo" data-unit={k} aria-hidden="true">
+                {[0, 1].map(() => <span class="digit"><span class="reel">{[0,1,2,3,4,5,6,7,8,9].map((n) => <i>{n}</i>)}</span></span>)}
+              </span>
+              <span class="lab">{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="land" aria-hidden="true">
+    <svg class="sun" viewBox="-100 -100 200 200"><circle r="96" fill="#F2A51F" fill-opacity=".16"/><circle r="70" fill="#F2A51F" fill-opacity=".28"/><circle r="47" fill="#F2A51F"/></svg>
+    <svg class="hill h1" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 150C220 40 420 50 640 130C880 220 1140 30 1440 96V260H0Z" fill="#DDE9C9"/></svg>
+    <svg class="hill h2" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 92C260 170 480 160 720 98C980 32 1220 40 1440 140V220H0Z" fill="#B9D29A"/></svg>
+    <svg class="hill h3" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 64C300 10 540 20 760 58C1010 100 1230 96 1440 40V150H0Z" fill="#8DBA6E"/></svg>
+  </div>
+</section>
+<style>
+  .hero { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 104px 0 clamp(130px, 19vh, 210px); overflow: hidden; }
+  .sky { position: absolute; inset: 0; z-index: -3; background: linear-gradient(#F3F6EA 0%, #F8F0DF 45%, #FBE3D2 78%, #F8D4BF 100%); }
+  .sky::after { content: ''; position: absolute; inset: 0; opacity: .22; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .48 0 0 0 0 .34 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 40px; align-items: center; }
+  .copy { display: grid; justify-items: start; }
+  .presents { font: 500 clamp(1.1rem, 1rem + .7vw, 1.5rem)/1.2 var(--hand); color: var(--shimul-deep); rotate: -2deg; }
+  h1 { font-size: clamp(4.2rem, 1.2rem + 11.4vw, 10rem); line-height: .93; letter-spacing: -.035em; margin: 10px 0 0 -.04em; display: flex; align-items: flex-start; flex-wrap: wrap; column-gap: .12em; }
+  .v { font-size: .3em; letter-spacing: 0; line-height: 1; margin-top: .42em; color: var(--mist); background: var(--shimul-deep); padding: .2em .4em .24em; border-radius: 999px 999px 999px 8px; rotate: 6deg; }
+  .tagline { font: 400 clamp(1.55rem, 1rem + 2.3vw, 2.75rem)/1.15 var(--display); margin-top: 22px; text-wrap: balance; }
+  .intro { margin-top: 16px; max-width: 46ch; font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); }
+  .actions { display: flex; align-items: center; gap: 10px 26px; margin-top: 30px; flex-wrap: wrap; }
+  .skip { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 6px; text-decoration-thickness: 1.5px; text-decoration-color: var(--leaf); }
+
+  .packet-slot { justify-self: end; width: min(326px, 100%); }
+  .packet { position: relative; background: var(--paper); border-radius: 10px 10px var(--r-card) var(--r-card); padding: 34px 20px 22px; text-align: center; rotate: 4deg; box-shadow: 0 30px 50px -30px rgb(23 53 31 / .55), 0 0 0 1px rgb(23 53 31 / .08); transition: rotate 700ms var(--spring); }
+  @media (hover: hover) and (pointer: fine) { .packet:hover { rotate: 1deg; } }
+  .crimp { position: absolute; inset: 0 0 auto; height: 16px; border-radius: 10px 10px 0 0; background: repeating-linear-gradient(90deg, #DDE9C9 0 7px, #CBDCB0 7px 14px); }
+  .art { width: 58%; margin: 2px auto 8px; display: block; }
+  .name { font: 400 1.35rem/1.2 var(--display); }
+  .sow { color: var(--shimul-deep); font-size: 1.02rem; margin-top: 3px; }
+  .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
+  .unit { display: grid; gap: 3px; background: var(--forest); color: var(--mist); border-radius: 14px; padding: 9px 2px 7px; }
+  .odo { display: flex; justify-content: center; font: 400 1.6rem/1 var(--display); font-variant-numeric: lining-nums tabular-nums; height: 1.3em; overflow: hidden; }
+  .digit { display: block; width: .64em; height: 1.3em; overflow: hidden; }
+  .reel { display: flex; flex-direction: column; transition: transform 650ms var(--ease-out); }
+  .reel i { display: block; height: 1.3em; line-height: 1.3; text-align: center; font-style: normal; }
+  .lab { font-size: .72rem; font-weight: 500; }
+
+  .land { position: absolute; inset: auto 0 0; height: 34vh; z-index: -2; pointer-events: none; }
+  .hill { position: absolute; left: 0; width: 100%; bottom: -2px; display: block; }
+  .h1 { height: 25vh; min-height: 170px; } .h2 { height: 17vh; min-height: 120px; } .h3 { height: 10vh; min-height: 76px; }
+  .sun { position: absolute; width: clamp(210px, 26vw, 390px); left: 52%; bottom: 8vh; }
+
+  .petals { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .petals i { position: absolute; left: var(--x); top: var(--y); transition: translate 600ms var(--ease-out); }
+  .petals b { display: block; width: 17px; height: 25px; border-radius: 80% 10% 80% 10%; background: var(--blossom); rotate: var(--r); scale: var(--s); animation: drift 9s ease-in-out infinite alternate; }
+  .petals i:nth-child(3n) b { background: var(--shimul); opacity: .75; animation-duration: 12s; }
+  @keyframes drift { to { transform: translate(14px, 30px) rotate(50deg); } }
+
+  @media (max-width: 900px) {
+    .hero { padding-top: 98px; padding-bottom: 110px; }
+    .grid { grid-template-columns: 1fr; gap: 46px; }
+    .packet-slot { justify-self: center; width: min(320px, 94%); }
+    .packet { rotate: 2.5deg; }
+    .art { width: 42%; }
+    .sun { left: 42%; bottom: 4vh; }
+    .petals { display: none; }
+  }
+</style>
