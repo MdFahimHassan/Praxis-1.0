@@ -87,7 +87,7 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
   .land { position: absolute; inset: auto 0 0; height: 34vh; z-index: -2; pointer-events: none; }
   .hill { position: absolute; left: 0; width: 100%; bottom: -2px; display: block; }
   .h1 { height: 25vh; min-height: 170px; } .h2 { height: 17vh; min-height: 120px; } .h3 { height: 10vh; min-height: 76px; }
-  .sun { position: absolute; width: clamp(210px, 26vw, 390px); left: 52%; bottom: 8vh; }
+  .sun { --sw: clamp(210px, 26vw, 390px); position: absolute; width: var(--sw); left: 54%; bottom: calc(10vh - var(--sw) / 2); } /* centre sits just above the far hill, so the sun is setting behind the ridge */
 
   .petals { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   .petals i { position: absolute; left: var(--x); top: var(--y); transition: translate 600ms var(--ease-out); }
@@ -114,7 +114,7 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
     .art, .name { display: none; }
     .packet { padding: 22px 14px 12px; }
     .clock { margin-top: 8px; }
-    .sun { left: 42%; bottom: 4vh; }
+    .sun { left: 40%; bottom: calc(9vh - var(--sw) / 2); }
     .petals { display: none; }
   }
 </style>

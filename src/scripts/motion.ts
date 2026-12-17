@@ -99,7 +99,7 @@ mm.add(OK, () => {
   const hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
   gsap.to('.hero .h1', { y: 70, ease: 'none', scrollTrigger: hero });
   gsap.to('.hero .h2', { y: 34, ease: 'none', scrollTrigger: hero });
-  gsap.to('.hero .sun', { y: -150, ease: 'none', scrollTrigger: hero });
+  gsap.to('.hero .sun', { y: -40, ease: 'none', scrollTrigger: hero });
 
   /* first shoot: tied to the scroll, so it grows at the pace you scroll and never finishes before you reach it */
   const stemEl = document.querySelector<SVGPathElement>('.shoot-stem .limb');
@@ -146,7 +146,7 @@ mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
 
   const tl = gsap.timeline({ paused: true });
   // every stem and root grows by its own schedule (data-at / data-dur, set in Plant.astro)
-  q('.limb').forEach((l) => growLimb(tl, l as SVGPathElement, +(l as SVGElement).dataset.at!, +(l as SVGElement).dataset.dur!));
+  root.querySelectorAll<SVGPathElement>('.limb').forEach((l) => growLimb(tl, l, +l.dataset.at!, +l.dataset.dur!));
   gsap.set(q('.leaf-2, .leaf-3, .bud, .bloom'), { opacity: 0 });
   tl.to(q('.seed'), { opacity: 0, scale: .8, transformOrigin: '50% 50%', duration: .4, ease: 'power1.out' }, 1.15);
   unfurl(tl, q('.leaf-2'), 1.45, .9, .14);

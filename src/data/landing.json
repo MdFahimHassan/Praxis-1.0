@@ -252,27 +252,32 @@
     [
       "19 Jan",
       "Registration opens",
-      "12:00 AM"
+      "12:00 AM",
+      "2027-01-19T00:00:00+06:00"
     ],
     [
       "23 Jan",
       "Registration closes",
-      "11:59 PM"
+      "11:59 PM",
+      "2027-01-23T23:59:59+06:00"
     ],
     [
       "24 Jan",
       "Teams announced",
-      "10:00 PM"
+      "10:00 PM",
+      "2027-01-24T22:00:00+06:00"
     ],
     [
       "26 Jan",
       "Week 1 begins",
-      "12:00 AM"
+      "12:00 AM",
+      "2027-01-26T00:00:00+06:00"
     ],
     [
       "TBA",
       "Demo Day",
-      "To be announced"
+      "To be announced",
+      ""
     ]
   ],
   "join": [

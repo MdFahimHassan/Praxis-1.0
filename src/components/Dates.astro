@@ -4,13 +4,55 @@ import d from '../data/landing.json';
 <section class="dates section" id="dates"><div class="wrap">
   <h2>Mark your calendar</h2>
   <p class="tz">All times are Bangladesh time.</p>
-  <ol>{d.dates.map(([day, what, time]) => <li><strong>{day}</strong><span>{what}</span><small>{time}</small></li>)}</ol>
+  <ol class="track">
+    {d.dates.map(([day, what, time, ts]) => (
+      <li data-ts={ts || undefined} class={ts ? '' : 'tba'}>
+        <span class="mark" aria-hidden="true"></span>
+        <strong>{day}</strong>
+        <span class="what">{what}</span>
+        <small>{time}</small>
+        <em class="flag" hidden></em>
+      </li>
+    ))}
+  </ol>
 </div></section>
+<script>
+  /* Marks each date as done, next or still to come, so the timeline always shows where we are. */
+  const items = Array.from(document.querySelectorAll<HTMLLIElement>('.track li[data-ts]'));
+  const now = Date.now();
+  const next = items.find((li) => new Date(li.dataset.ts!).getTime() > now);
+  items.forEach((li) => {
+    const t = new Date(li.dataset.ts!).getTime();
+    if (t <= now) li.classList.add('past');
+    else if (li === next) {
+      li.classList.add('next');
+      const days = Math.ceil((t - now) / 86400000);
+      const flag = li.querySelector<HTMLElement>('.flag')!;
+      flag.textContent = days <= 1 ? 'Next · tomorrow' : `Next · in ${days} days`;
+      flag.hidden = false;
+    }
+  });
+</script>
 <style>
   .dates { background: var(--paper); }
   .tz { margin-top: 8px; }
-  ol { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-  li { display: grid; gap: 4px; padding: 20px; border-radius: var(--r-card); background: var(--leaf-pale); }
-  strong { font: 400 2rem/1.1 var(--display); }
-  span { font-weight: 600; }
+  .track { --line: rgb(23 53 31 / .22); list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+  .track::before { content: ''; position: absolute; top: 11px; left: 11px; right: 0; height: 3px; border-radius: 3px; background: var(--line); }
+  .track li { position: relative; display: grid; align-content: start; gap: 4px; padding: 40px 16px 0 0; }
+  .mark { position: absolute; top: 0; left: 0; width: 25px; height: 25px; border-radius: 50%; background: var(--paper); border: 3px solid var(--leaf); box-sizing: border-box; }
+  .track li.tba .mark { border-style: dashed; border-color: var(--line); }
+  .track li.past .mark { background: var(--leaf); }
+  .track li.past { color: rgb(23 53 31 / .62); }
+  .track li.next .mark { background: var(--marigold); border-color: var(--forest); box-shadow: 0 0 0 6px rgb(242 165 31 / .28); }
+  strong { font: 400 clamp(1.9rem, 1.3rem + 1.6vw, 2.6rem)/1.05 var(--display); }
+  .what { font-weight: 600; }
+  small { font-size: .9rem; opacity: .75; }
+  .flag { justify-self: start; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: var(--forest); color: var(--mist); font: 600 .85rem/1.2 var(--body); font-style: normal; }
+  .track li.next strong { color: var(--forest); }
+  @media (max-width: 760px) {
+    .track { grid-template-columns: 1fr; margin-top: 36px; gap: 0; }
+    .track::before { top: 12px; bottom: 12px; left: 11px; right: auto; width: 3px; height: auto; }
+    .track li { padding: 0 0 30px 52px; min-height: 64px; }
+    .track li:last-child { padding-bottom: 0; }
+  }
 </style>
