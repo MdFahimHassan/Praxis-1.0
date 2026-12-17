@@ -4,7 +4,7 @@
 
 Website for Praxis 1.0, a four-week online bootcamp by BUCC R&D where teams of three beginners take one idea to a live product.
 
-**Live preview:** https://bucc-praxis-1.vercel.app/
+**Live preview:** https://bucc-praxis-1.vercel.app
 
 ## Status
 
