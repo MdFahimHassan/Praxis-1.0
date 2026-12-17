@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Praxis 1.0 website
 
 ```bash
@@ -18,6 +17,3 @@ Needs Node 20+. Deploys to Vercel as a standard Astro project with no config.
 | Illustrations | `src/components/Kit.astro`, `src/components/Plant.astro` |
 
 Progress is tracked in `PROGRESS.md`.
-=======
-# Praxis-1.0
->>>>>>> 0ea2a2507fa292b36c83e551c53399b870b47ee0
