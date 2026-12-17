@@ -1,4 +1,4 @@
-# Praxis 1.0 website
+# Praxis 1.0
 
 ```bash
 npm install
