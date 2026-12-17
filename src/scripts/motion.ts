@@ -56,10 +56,21 @@ document.querySelectorAll<HTMLElement>('[data-cta]').forEach((b) =>
 const mm = gsap.matchMedia();
 const OK = '(prefers-reduced-motion: no-preference)';
 
+/* the Shimul Bloom intro (intro.ts) fires `intro:open` as it starts to open; the hero entrance waits for it */
+const html = document.documentElement;
+const heroGo = html.classList.contains('intro-on') && !html.classList.contains('intro-open')
+  ? new Promise<void>((go) => {
+      window.addEventListener('intro:open', () => go(), { once: true });
+      window.setTimeout(go, 4500); // never leave the hero waiting
+    })
+  : null;
+
 mm.add(OK, () => {
   /* hero entrance: only the illustration moves, text is never hidden */
-  gsap.from('.hero .packet-slot', { y: 36, rotate: -5, duration: 1.1, ease: 'elastic.out(1, .7)' });
-  gsap.from('.hero .sun', { yPercent: 45, duration: 1.8, ease: 'power3.out' });
+  const hold = !!heroGo;
+  const packet = gsap.from('.hero .packet-slot', { y: 36, rotate: -5, duration: 1.1, ease: 'elastic.out(1, .7)', paused: hold });
+  const sun = gsap.from('.hero .sun', { yPercent: 45, duration: 1.8, ease: 'power3.out', paused: hold });
+  heroGo?.then(() => { packet.play(); sun.play(); });
 
   /* parallax + the sun moving as you leave dawn */
   const hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
