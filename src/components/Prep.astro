@@ -1,7 +1,9 @@
 ---
+import VineLine from './VineLine.astro';
 import d from '../data/landing.json';
 ---
-<section class="prep section" id="join"><div class="wrap">
+<section class="prep section" id="join">
+  <VineLine /><div class="wrap">
   <h2>How to join</h2>
   <ol>{d.join.map(([t, x], i) => <li><b>{i + 1}</b><h3>{t}</h3><p>{x}</p></li>)}</ol>
   <h2>What you’ll build</h2>

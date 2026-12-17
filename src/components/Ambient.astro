@@ -1,0 +1,98 @@
+---
+// Background sakura petals + the side vine that grows with scroll
+---
+<canvas class="sakura" aria-hidden="true"></canvas>
+<div class="sidevine" aria-hidden="true"><svg></svg></div>
+
+<style is:global>
+  /* layer order: section background < petals (1) < text and boxes (2) */
+  .sakura { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  main > section:not(.hero) > :not([aria-hidden]) { position: relative; z-index: 2; }
+  .journey.journey { position: relative; z-index: 2; background: transparent; }
+  main > .demo.section { isolation: auto; }
+  main > .demo > .bigsun { z-index: 0; }
+
+  .sidevine { display: none; position: fixed; left: 2px; top: 0; width: 42px; height: 100vh; z-index: 3; pointer-events: none; clip-path: inset(0 0 100% 0); }
+  .sidevine svg { display: block; overflow: visible; }
+  @media (min-width: 1100px) { .sidevine { display: block; } }
+</style>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.querySelector<HTMLCanvasElement>('.sakura')!;
+  const vine = document.querySelector<HTMLElement>('.sidevine')!;
+  const svg = vine.querySelector('svg')!;
+  const hero = document.querySelector('.hero')!;
+  const ctx = canvas.getContext('2d')!;
+  type Petal = { x: number; y: number; s: number; v: number; a: number; c: string };
+  let w = 0, h = 0, petals: Petal[] = [];
+
+  const drawVine = () => {
+    let d = 'M18 0', leaves = '';
+    for (let y = 0, i = 0; y < h; y += 70, i++) {
+      const side = i % 2 ? -1 : 1;
+      d += ` Q${18 + side * 14} ${y + 35} 18 ${y + 70}`;
+      leaves += `<g transform="translate(${18 + side * 7} ${y + 35}) rotate(${side > 0 ? -25 : 205})"><use href="#k-leaf" y="-7" width="23" height="14" color="${i % 3 ? '#4C8C3F' : '#8DBA6E'}"/></g>`;
+      if (i % 4 === 2) leaves += `<circle cx="${18 - side * 3}" cy="${y + 58}" r="5" fill="#F4B6C2" stroke="#D9402B" stroke-width="1.5"/>`;
+    }
+    svg.setAttribute('width', '42');
+    svg.setAttribute('height', String(h));
+    svg.innerHTML = `<path d="${d}" fill="none" stroke="#4C8C3F" stroke-width="3.5" stroke-linecap="round"/>${leaves}`;
+  };
+
+  const resize = () => {
+    w = innerWidth; h = innerHeight;
+    const r = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = w * r; canvas.height = h * r;
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    petals = Array.from({ length: w < 700 ? 16 : 36 }, (_, i) => ({
+      x: Math.random() * w, y: Math.random() * h,
+      s: 6 + Math.random() * 7, v: 18 + Math.random() * 28,
+      a: Math.random() * 6.3, c: i % 4 ? '#F29BAE' : '#FFD3DC',
+    }));
+    drawVine();
+    grow();
+  };
+
+  const grow = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = calm ? 1 : Math.min(1, scrollY / Math.max(1, max));
+    vine.style.clipPath = `inset(0 0 ${(1 - p) * 100}% 0)`;
+  };
+
+  let last = performance.now();
+  const fall = (now: number) => {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    const top = hero.getBoundingClientRect().bottom; // the hero has its own petals
+    for (const p of petals) {
+      p.y += p.v * dt; p.a += dt * .9; p.x += Math.sin(p.a) * 22 * dt + 7 * dt;
+      if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+      if (p.x > w + 20) p.x = -20;
+      if (p.y < top) continue;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.a);
+      ctx.scale(1, .55 + Math.abs(Math.cos(p.a * 1.4)) * .45); // flutter
+      ctx.globalAlpha = .7;
+      ctx.fillStyle = p.c;
+      const s = p.s;
+      ctx.beginPath(); // notched sakura petal
+      ctx.moveTo(0, s);
+      ctx.bezierCurveTo(-s, s * .3, -s * .8, -s, -s * .2, -s * .8);
+      ctx.lineTo(0, -s * .5);
+      ctx.lineTo(s * .2, -s * .8);
+      ctx.bezierCurveTo(s * .8, -s, s, s * .3, 0, s);
+      ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(fall);
+  };
+
+  addEventListener('resize', resize);
+  addEventListener('scroll', grow, { passive: true });
+  addEventListener('load', grow);
+  resize();
+  if (!calm) requestAnimationFrame(fall);
+</script>

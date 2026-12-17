@@ -1,8 +1,10 @@
 ---
+import VineLine from './VineLine.astro';
 import d from '../data/landing.json';
 const tint: Record<string, string> = { leaf: '#DDE9C9', root: '#FBFCF5', vine: '#FADCE1' };
 ---
 <section class="roles section" id="roles">
+  <VineLine />
   <div class="wrap">
     <div class="section-head">
       <h2>{d.roles.title}</h2>
