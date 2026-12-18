@@ -1,75 +1,173 @@
 ---
-// "Shimul Bloom" intro: a seed drops, a stem grows, the flower opens, and the orange centre widens into the page. No words, about 3 seconds.
-// Plays once per browser session; src/scripts/intro.ts runs it.
-// Everything drawn here is the page's own artwork (Kit.astro seed, leaf and bud, and Bloom.astro), so it matches the hero.
-import Bloom from './Bloom.astro';
+// Cinematic intro: "BUCC R&D presents" on a dark forest screen, then dawn breaks, the Praxis logo grows itself
+// (drop, seed, stem, leaves, the P, the shimul bloom), and the golden seed opens like a sunrise into the landing page.
+// About 7.5 seconds, plays once per browser session (open the site with ?intro to replay it). src/scripts/intro.ts runs it.
+// Logo paths live in src/data/logo.json; the words come from landing.json so copy stays in one place.
+import d from '../data/landing.json';
+import logo from '../data/logo.json';
+const org = d.hero.presents.replace(/\s+presents$/i, '');
+const chars = Array.from(org);
+const tagline = d.hero.tagline.join(' ');
+const motes = Array.from({ length: 16 }, (_, i) => ({
+  x: (i * 37 + 11) % 96 + 2,
+  s: 3 + (i * 5) % 5,
+  t: 7 + (i * 3) % 6,
+  d: -((i * 1.7) % 9),
+  c: ['--marigold', '--leaf-light', '--blossom', '--marigold'][i % 4],
+}));
 ---
 <script is:inline>
   /* Runs before anything below is painted, so there is no flash of the hero or of a repeat intro.
      No JS, reduced motion, an earlier play this session, or blocked storage: the class is never set
-     and the intro stays display:none. */
+     and the intro stays display:none. Add ?intro to the address to play it again. */
   (function () {
     try {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (window.sessionStorage.getItem('praxis-intro')) return;
+      var again = /[?&]intro(=|&|$)/.test(window.location.search);
+      if (!again && window.sessionStorage.getItem('praxis-intro')) return;
       window.sessionStorage.setItem('praxis-intro', '1');
     } catch (e) { return; }
     var h = document.documentElement;
     h.classList.add('intro-on');
     /* safety net: if the script never takes over, the page is shown anyway */
-    window.__shbFs = window.setTimeout(function () { h.classList.remove('intro-on'); }, 4000);
+    window.__cxFs = window.setTimeout(function () { h.classList.remove('intro-on'); }, 5000);
   })();
 </script>
-<div class="shb" data-intro>
-  <div class="shb-mist" aria-hidden="true">
-    <div class="shb-stage">
-      <svg class="shb-bloom" viewBox="-60 -60 120 120" focusable="false">
-        <g class="shb-halo"><circle r="96" /><circle r="72" /></g>
-        <path class="shb-mound" d="M-58 80C-42 60-20 54 0 54C20 54 42 60 58 80Z" />
-        <path class="shb-mound-hi" d="M-36 74C-26 64-12 60 0 60C12 60 26 64 36 74Z" />
-        <ellipse class="shb-ring" cx="0" cy="57" rx="8" ry="2.6" />
-        <g class="shb-seedg"><use class="shb-seed" href="#k-seed" x="-7.5" y="-10" width="15" height="20" /></g>
-        <path class="shb-stem" d="M0 60C-10 46 10 32 0 18C-4 10 0 6 0 3" pathLength="1" />
-        <g class="shb-leafg shb-lf1" transform="translate(-1 46) rotate(-158)"><g class="shb-leaf"><use href="#k-leaf" x="0" y="-12" width="40" height="24" color="#4C8C3F" /></g></g>
-        <g class="shb-leafg shb-lf2" transform="translate(1 31) rotate(-22)"><g class="shb-leaf"><use href="#k-leaf" x="0" y="-11" width="36" height="22" color="#6FA354" /></g></g>
-        <g class="shb-budg"><use href="#k-bud" x="-16.5" y="-33" width="33" height="44" /></g>
-        <g class="shb-flower"><Bloom /></g>
-      </svg>
+<div class="cx" data-intro aria-label="Praxis 1.0 intro">
+  <div class="cx-cover">
+    <div class="cx-light" aria-hidden="true"><i></i><i></i></div>
+    <div class="cx-vig" aria-hidden="true"></div>
+    <div class="cx-motes" aria-hidden="true">
+      {motes.map((m) => <i style={`--x:${m.x}%;--s:${m.s}px;--t:${m.t}s;--d:${m.d}s;--c:var(${m.c})`}></i>)}
     </div>
+    <div class="cx-dawn" aria-hidden="true"></div>
+
+    <div class="cx-title">
+      <p class="cx-org" aria-label={org}>
+        {chars.map((c) => <span class="cx-ch" aria-hidden="true" class:list={[c === ' ' && 'sp', c === 'R' || c === '&' || c === 'D' ? 'hot' : '']}>{c === ' ' ? '\u00a0' : c}</span>)}
+      </p>
+      <span class="cx-rule" aria-hidden="true"></span>
+      <p class="cx-pres">presents</p>
+    </div>
+
+    <div class="cx-stack">
+      <svg class="cx-logo" viewBox={`0 0 ${logo.w} ${logo.h}`} role="img" aria-label="Praxis logo: a seed sprouting into the letter P, topped with a shimul bloom" focusable="false">
+        <defs>
+          <path id="cx-dark" d={logo.dark} fill-rule="evenodd" />
+          <path id="cx-green" d={logo.green} fill-rule="evenodd" />
+          <path id="cx-red" d={logo.red} fill-rule="evenodd" />
+          <path id="cx-od" d={logo.oD} fill-rule="evenodd" />
+          <path id="cx-ol" d={logo.oL} fill-rule="evenodd" />
+          <clipPath id="cx-c-drop"><path d="M140 842H420V884H600V1402H140Z" /></clipPath>
+          <clipPath id="cx-c-stg"><rect x="266" y="540" width="146" height="730" /></clipPath>
+          <clipPath id="cx-c-std"><rect x="292" y="514" width="74" height="336" /></clipPath>
+          <clipPath id="cx-c-lfg"><rect x="0" y="0" width="412" height="548" /></clipPath>
+          <clipPath id="cx-c-lfd"><rect x="150" y="0" width="216" height="524" /></clipPath>
+          <clipPath id="cx-c-sm"><rect x="100" y="554" width="200" height="296" /></clipPath>
+          <clipPath id="cx-c-arm"><rect x="404" y="394" width="342" height="346" /></clipPath>
+          <clipPath id="cx-c-bg"><path d="M563 90H1100V660H820V328H563Z" /></clipPath>
+          <clipPath id="cx-c-bd"><rect x="496" y="294" width="548" height="584" /></clipPath>
+          <clipPath id="cx-c-t1"><path d="M345 30H500V166H650V330H345Z" /></clipPath>
+          <clipPath id="cx-c-t2"><rect x="500" y="60" width="112" height="106" /></clipPath>
+          <clipPath id="cx-grow"><rect class="cx-grow" x="250" y="1275" width="180" height="0" /></clipPath>
+          <mask id="cx-m-bowl" maskUnits="userSpaceOnUse" x="0" y="0" width="1120" height="1400">
+            <path class="cx-sweep" d="M590 250C690 205 780 210 870 270C950 325 1000 430 1012 600" fill="none" stroke="#fff" stroke-width="270" stroke-linecap="round" pathLength="1" />
+          </mask>
+        </defs>
+        <g class="cx-p cx-p-drop"><g clip-path="url(#cx-c-drop)"><use href="#cx-dark" class="k-dark" /></g></g>
+        <g clip-path="url(#cx-grow)"><g class="cx-p cx-p-stem">
+          <g clip-path="url(#cx-c-std)"><use href="#cx-dark" class="k-dark" /></g>
+          <g clip-path="url(#cx-c-stg)"><use href="#cx-green" class="k-green" /></g>
+        </g></g>
+        <g class="cx-p cx-p-small"><g clip-path="url(#cx-c-sm)"><use href="#cx-dark" class="k-dark" /></g></g>
+        <g class="cx-p cx-p-leaf">
+          <g clip-path="url(#cx-c-lfd)"><use href="#cx-dark" class="k-dark" /></g>
+          <g clip-path="url(#cx-c-lfg)"><use href="#cx-green" class="k-green" /></g>
+        </g>
+        <g class="cx-p cx-p-arm"><g clip-path="url(#cx-c-arm)"><use href="#cx-green" class="k-green" /></g></g>
+        <g class="cx-p cx-p-bowld"><g clip-path="url(#cx-c-bd)"><use href="#cx-dark" class="k-dark" /></g></g>
+        <g mask="url(#cx-m-bowl)"><g class="cx-p cx-p-bowlg"><g clip-path="url(#cx-c-bg)"><use href="#cx-green" class="k-green" /></g></g></g>
+        <g class="cx-p cx-p-t1"><g clip-path="url(#cx-c-t1)"><use href="#cx-red" class="k-red" /></g></g>
+        <g class="cx-p cx-p-t2"><g clip-path="url(#cx-c-t2)"><use href="#cx-red" class="k-red" /></g></g>
+        <g class="cx-full">
+          <use href="#cx-dark" class="k-dark" /><use href="#cx-green" class="k-green" /><use href="#cx-red" class="k-red" />
+        </g>
+        <g class="cx-sparks">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <circle class={`sp sp${i % 3}`} cx="470" cy="170" r={7 + (i % 3) * 3} />)}
+        </g>
+        <g class="cx-p cx-p-seed"><use href="#cx-od" class="k-od" /><use href="#cx-ol" class="k-ol" /></g>
+      </svg>
+      <div class="cx-brand">
+        <p class="cx-word" aria-label="Praxis 1.0">
+          <span class="cx-wl" aria-hidden="true"><span class="cx-wi">Praxis</span></span>
+          <span class="cx-wl" aria-hidden="true"><span class="cx-wi cx-v">1.0</span></span>
+        </p>
+        <p class="cx-tag hand">{tagline}</p>
+      </div>
+    </div>
+    <div class="cx-grain" aria-hidden="true"></div>
   </div>
-  <div class="shb-rim" aria-hidden="true"></div>
-  <div class="shb-fly" aria-hidden="true"></div>
-  <button class="shb-skip" type="button">Skip</button>
+  <div class="cx-rim" aria-hidden="true"></div>
+  <button class="cx-skip" type="button">Skip</button>
 </div>
 <script>import '../scripts/intro.ts';</script>
 <style is:global>
-  .shb { display: none; position: fixed; inset: 0; z-index: 100; --b: min(56vw, 38vh, 300px); }
-  html.intro-on .shb { display: block; }
-  @media (max-height: 480px) { .shb { --b: min(56vw, 32vh, 300px); } }
+  .cx { display: none; position: fixed; inset: 0; z-index: 100; --lh: min(47svh, 420px, 92vw); }
+  html.intro-on .cx { display: block; }
+  @media (max-height: 520px) { .cx { --lh: min(34svh, 400px, 92vw); } }
 
-  .shb-mist { position: absolute; inset: 0; background: var(--forest); overflow: hidden; touch-action: none; }
-  .shb-stage { position: absolute; left: 50%; top: 50%; width: var(--b); height: var(--b); translate: -50% -50%; }
-  .shb-bloom { display: block; width: 100%; height: 100%; overflow: visible; }
+  .cx-cover { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: var(--forest); }
+  .cx-cover > * { position: absolute; }
 
-  /* flat shapes in the page's own palette */
-  .shb-halo circle { fill: var(--leaf-light); }
-  .shb-halo circle:first-child { fill-opacity: .13; }
-  .shb-halo circle:last-child { fill-opacity: .2; }
-  .shb-mound { fill: var(--leaf-light); }
-  .shb-mound-hi { fill: var(--leaf-pale); }
-  .shb-ring { fill: none; stroke: var(--leaf-pale); stroke-width: 1.4; }
-  .shb-stem { fill: none; stroke: var(--leaf); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+  /* the dark forest the title sits in: two slow shafts of low sun, a vignette, drifting pollen */
+  .cx-light { inset: -20% -10%; opacity: 0; pointer-events: none; }
+  .cx-light i { position: absolute; top: 0; bottom: 0; width: 26%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgb(242 165 32 / .13), transparent); animation: cx-shaft 9s ease-in-out infinite alternate; }
+  .cx-light i:first-child { left: 18%; }
+  .cx-light i:last-child { left: 52%; width: 16%; opacity: .7; animation-duration: 12s; animation-direction: alternate-reverse; }
+  @keyframes cx-shaft { from { translate: -4vw 0; } to { translate: 5vw 0; } }
+  .cx-vig { inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgb(33 73 44 / .55) 0%, rgb(23 53 31 / 0) 55%), radial-gradient(ellipse at 50% 50%, transparent 52%, rgb(6 20 10 / .6) 100%); }
+  .cx-motes { inset: 0; pointer-events: none; }
+  .cx-motes i { position: absolute; left: var(--x); bottom: -6%; width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); opacity: 0; will-change: transform, opacity; animation: cx-mote var(--t) linear var(--d) infinite; }
+  @keyframes cx-mote { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: .75; } 60% { opacity: .5; } 100% { transform: translate3d(5vw, -108svh, 0); opacity: 0; } }
+  @media (max-width: 700px) { .cx-motes i:nth-child(n + 10) { display: none; } }
 
-  /* start states; the script animates them */
-  .shb-halo, .shb-mound, .shb-mound-hi, .shb-ring, .shb-seedg, .shb-leafg, .shb-budg, .shb-flower { opacity: 0; }
+  /* dawn: a disc of morning light grows from the middle of the screen; the script sizes it */
+  .cx-dawn { left: 50%; top: 50%; border-radius: 50%; translate: -50% -50%; scale: 0; opacity: 0; will-change: transform;
+    background: radial-gradient(circle, var(--mist) 0 86%, #FBE3B0 93%, rgb(242 165 32 / 0) 100%); }
+
+  .cx-title { inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(10px, 2.4vh, 20px); text-align: center; pointer-events: none; will-change: transform, opacity; }
+  .cx-org { margin: 0; display: flex; font: 400 clamp(2rem, .4rem + 8.6vw, 6.6rem)/1 var(--display); letter-spacing: .1em; color: var(--mist); padding-left: .1em; white-space: nowrap; }
+  .cx-ch { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
+  .cx-ch.sp { width: .32em; }
+  .cx-ch.hot { color: var(--marigold); }
+  .cx-rule { display: block; width: clamp(140px, 34vw, 340px); height: 1.5px; background: linear-gradient(90deg, transparent, var(--marigold) 25%, var(--marigold) 75%, transparent); transform: scaleX(0); }
+  .cx-pres { margin: 0; font: 500 clamp(1.25rem, 1rem + 1.6vw, 2rem)/1.2 var(--hand); letter-spacing: .14em; color: var(--leaf-pale); opacity: 0; }
+
+  /* the logo and the name under it */
+  .cx-stack { inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(10px, 2.2vh, 22px); pointer-events: none; }
+  .cx-logo { display: block; width: calc(var(--lh) * .8); height: var(--lh); overflow: visible; }
+  .cx-p, .cx-full, .cx-sparks { opacity: 0; }
+  .cx-sparks { opacity: 1; }
+  .cx-sparks .sp { opacity: 0; }
+  .cx-sparks .sp0 { fill: var(--shimul); } .cx-sparks .sp1 { fill: var(--marigold); } .cx-sparks .sp2 { fill: var(--blossom); }
+  .k-dark { fill: var(--forest); } .k-green { fill: var(--leaf); } .k-red { fill: var(--shimul); } .k-od { fill: #DC8C1A; } .k-ol { fill: var(--marigold); }
+  .cx-brand { display: grid; justify-items: center; gap: 6px; }
+  .cx-word { margin: 0; display: flex; align-items: center; gap: .32em; font: 400 clamp(2.1rem, 1.3rem + 3.6vw, 3.6rem)/1.05 var(--display); letter-spacing: -.01em; color: var(--forest); }
+  .cx-wl { display: block; overflow: hidden; padding: .06em .08em .12em; margin: -.06em -.08em -.12em; }
+  .cx-wi { display: block; opacity: 0; } /* the script slides them up from below their mask */
+  .cx-v { font-size: .34em; line-height: 1; letter-spacing: 0; color: var(--mist); background: var(--shimul-deep); padding: .22em .46em .26em; border-radius: 999px 999px 999px 8px; rotate: 6deg; margin-top: .1em; }
+  .cx-tag { margin: 0; font-size: clamp(1rem, .9rem + .7vw, 1.3rem); color: var(--shimul-deep); opacity: 0; }
+
+  /* a whisper of film grain over everything (the script paints the tile) */
+  .cx-grain { inset: -50%; pointer-events: none; opacity: .07; background-size: 96px 96px; mix-blend-mode: soft-light; animation: cx-grain .6s steps(1) infinite; }
+  @keyframes cx-grain { 0% { translate: 0 0; } 20% { translate: -7% 5%; } 40% { translate: 6% -9%; } 60% { translate: -4% -5%; } 80% { translate: 9% 7%; } }
 
   /* the sunrise edge of the growing circle */
-  .shb-rim { position: absolute; inset: 0; background: var(--marigold); opacity: 0; }
-  .shb-fly { position: absolute; inset: 0; pointer-events: none; }
-  .shb-loose { position: absolute; overflow: visible; opacity: 0; will-change: transform; }
-  .shb-loose path { fill: var(--shimul); }
+  .cx-rim { position: absolute; inset: 0; background: var(--marigold); opacity: 0; pointer-events: none; }
 
-  .shb-skip { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 10px 22px; border-radius: 999px; border: 1.5px solid rgb(243 246 234 / .45); background: transparent; color: var(--mist); font: 600 .95rem/1 var(--body); cursor: pointer; opacity: .85; }
-  .shb-skip:hover { background: rgb(243 246 234 / .12); }
-  .shb-skip:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
+  .cx-skip { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 10px 22px; border-radius: 999px; border: 1.5px solid rgb(243 246 234 / .45); background: transparent; color: var(--mist); font: 600 .95rem/1 var(--body); cursor: pointer; opacity: .85; mix-blend-mode: normal; transition: color .4s, border-color .4s; }
+  .cx-skip.on-light { color: var(--forest); border-color: rgb(23 53 31 / .35); }
+  .cx-skip:hover { background: rgb(243 246 234 / .12); }
+  .cx-skip.on-light:hover { background: rgb(23 53 31 / .08); }
+  .cx-skip:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
 </style>

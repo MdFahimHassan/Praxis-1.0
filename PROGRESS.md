@@ -36,6 +36,7 @@ Plan: `praxis-1.0-website-plan.md`. Tick items as they are finished and tested.
 - [x] Pond ripple on main button (Could)
 - [x] 3D tilt on role cards, desktop only (Could)
 - [x] Cursor-repel petals, desktop only (Could)
+- [x] Cinematic intro (~7.5 s, once per session, `?intro` replays): "BUCC R&D presents" in the forest, dawn breaks, the traced Praxis logo grows itself, the golden seed opens into the landing page. Skip button, tap/key skip, reduced motion skips it. Logo paths in `src/data/logo.json`.
 
 ### Quality
 - [x] Works at 360px, 768px and desktop, no sideways scroll
@@ -107,4 +108,4 @@ Plan: `praxis-1.0-website-plan.md`. Tick items as they are finished and tested.
 - [ ] Choose domain, deploy to Vercel
 - [ ] Test access rules as student, mentor and admin
 - [ ] Check free-tier limits of every service recommended to students
-- [ ] Favicon / social share image final pass
+- [x] Favicon, touch icon and 1200x630 share image rebuilt from the new logo (set `site` in astro.config.mjs once the domain is chosen so the share image URL is absolute)
