@@ -2,6 +2,11 @@
 // Static left-to-right vine that sits on the edge between two sections.
 // Built from tiles that each hold one whole leaf. Tiles that don't fit wrap out of sight,
 // so a leaf is never sliced by the screen edge or by scaling.
+// Tiny golden fairy lights hang from each bend: two bulbs per tile, sitting on the curve and dangling a few px below it.
+const bulbs = (i: number) => [.25, .75].map((t, k) => {
+  const x = 120 * t, y = 32 + (i % 2 ? 1 : -1) * 44 * t * (1 - t);
+  return { x, y, k, d: (-((i * 2 + k) * 0.83) % 3.4).toFixed(2), t: (2.4 + ((i + k) % 3) * .6).toFixed(1) };
+});
 ---
 <div class="vineline" aria-hidden="true">
   {Array.from({ length: 30 }, (_, i) => (
@@ -10,6 +15,14 @@
       <g transform={`translate(60 ${i % 2 ? 41 : 23}) rotate(${i % 2 ? 35 : -35})`}>
         <g class="vl" style={`--d:${(-(i * 1.37) % 6).toFixed(2)}s;--t:${(3.6 + (i % 4) * .5).toFixed(1)}s`}><use href="#k-leaf" y="-8.5" width="28" height="17" color={i % 3 ? '#4C8C3F' : '#6FA354'} /></g>
       </g>
+      {bulbs(i).map((b) => (
+        <g class="lamp" style={`--d:${b.d}s;--t:${b.t}s`}>
+          <path d={`M${b.x} ${b.y} v4.5`} stroke="#3F7A36" stroke-width="1" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" />
+          <g class="glow"><circle cx={b.x} cy={b.y + 7.5} r="7" fill="#FFC93C" fill-opacity=".16" /><circle cx={b.x} cy={b.y + 7.5} r="4.4" fill="#FFC93C" fill-opacity=".3" /></g>
+          <circle class="bulb" cx={b.x} cy={b.y + 7.5} r="2.3" fill="#FFE08A" stroke="#C98A0F" stroke-opacity=".55" stroke-width=".6" />
+          <circle cx={b.x - .7} cy={b.y + 6.7} r=".7" fill="#FFFBE6" />
+        </g>
+      ))}
     </svg>
   ))}
 </div>
@@ -18,5 +31,9 @@
   .vineline svg { flex: 1 0 120px; height: 64px; overflow: visible; }
   .vl { transform-box: fill-box; transform-origin: 0% 50%; animation: vsway var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate; }
   @keyframes vsway { from { transform: rotate(-4deg); } to { transform: rotate(9deg); } }
-  @media (prefers-reduced-motion: reduce) { .vl { animation: none; } }
+  .glow { transform-box: fill-box; transform-origin: 50% 50%; animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite alternate; }
+  .bulb { animation: shine var(--t, 3s) ease-in-out var(--d, 0s) infinite alternate; }
+  @keyframes twinkle { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.12); } }
+  @keyframes shine { from { fill: #FFD25E; } to { fill: #FFF0B8; } }
+  @media (prefers-reduced-motion: reduce) { .vl, .glow, .bulb { animation: none; } }
 </style>
