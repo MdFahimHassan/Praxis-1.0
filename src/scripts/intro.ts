@@ -1,8 +1,7 @@
 import { gsap } from 'gsap';
-import { paintScene } from './intro-scene';
 
-/* Shimul Bloom intro. Markup and the "show once" check live in components/Intro.astro.
-   The page loads underneath; nothing here waits for assets. */
+/* Shimul Bloom intro: a seed drops, a stem grows, the flower opens, and the orange centre widens into the page.
+   Markup and the "show once" check live in components/Intro.astro. The page loads underneath; nothing here waits for assets. */
 
 const html = document.documentElement;
 const root = document.querySelector<HTMLElement>('[data-intro]');
@@ -28,61 +27,35 @@ if (root && html.classList.contains('intro-on')) {
 }
 
 function run(root: HTMLElement) {
-  const SLOW = 1.05; // one knob for the whole intro: higher is slower
+  const SLOW = 1; // one knob for the whole intro: higher is slower
   const q = gsap.utils.selector(root);
   const mist = root.querySelector<HTMLElement>('.shb-mist')!;
   const rim = root.querySelector<HTMLElement>('.shb-rim')!;
   const fly = root.querySelector<HTMLElement>('.shb-fly')!;
-  const bloom = root.querySelector<SVGSVGElement>('.shb-bloom')!;
-  const bud = q('.shb-bud-g');
-  const seed = q('.shb-seed');
-  const stem = q('.shb-stem');
-  const [leafL, leafR] = [q('.shb-lf1'), q('.shb-lf2')];
-  const flower = q('.shb-flower');
-  const pts = Array.from(root.querySelectorAll<SVGGElement>('.shb-pt'));
-  const inner = Array.from(root.querySelectorAll<SVGGElement>('.shb-in'));
-  const ctr = q('.shb-ctr');
-  const dots = q('.shb-dots');
-  const sun = q('.shb-sun');
-  const mound = q('.shb-mound');
-  const wet = q('.shb-wet');
-  const sprout = q('.shb-sprout');
-  const canMove = q('.shb-can-move');
-  const can = q('.shb-can');
-  const drops = q('.shb-drop');
-  const pile = q('.shb-pile');
-  const shine = q('.shb-hi');
-
-  /* the landscape: painted now, so it is there before anything moves */
-  const land = root.querySelector<HTMLCanvasElement>('.shb-land')!;
   const stage = root.querySelector<HTMLElement>('.shb-stage')!;
-  const paint = () => {
-    const u = stage.clientWidth / 120;
-    paintScene(land, root.clientWidth, root.clientHeight, root.clientHeight / 2 + 68 * u, u);
-  };
-  paint();
+  const bloom = root.querySelector<SVGSVGElement>('.shb-bloom')!;
+  const skipBtn = root.querySelector<HTMLButtonElement>('.shb-skip')!;
 
-  /* a petal's angle, wrapped so it unfurls the short way round */
-  const ang = (el: Element) => { const a = Number((el as SVGElement).dataset.a); return a > 180 ? a - 360 : a; };
-  const ease = 'back.out(1.8)'; // soft spring
+  const halo = q('.shb-halo'), mound = q('.shb-mound, .shb-mound-hi'), ring = q('.shb-ring');
+  const seed = q('.shb-seedg'), stem = q('.shb-stem'), leaves = q('.shb-leafg'), bud = q('.shb-budg');
+  const flower = root.querySelector<SVGGElement>('.shb-flower')!;
+  const bl = gsap.utils.selector(flower);
+  const pts = Array.from(flower.querySelectorAll<SVGGElement>('.bl-pt'));
+  const ANGLES = [0, 72, 144, 216, 288]; // the outer petals, in the order Bloom.astro draws them
 
   /* start states */
-  gsap.set(bud, { svgOrigin: '0 14', scale: .12 });
-  gsap.set(leafL, { svgOrigin: '-3 46', scale: 0 });
-  gsap.set(leafR, { svgOrigin: '3 40', scale: 0 });
-  gsap.set(mound, { svgOrigin: '0 76', scale: 0 });
-  gsap.set(pile, { svgOrigin: '-31 76' });
-  gsap.set(sprout, { svgOrigin: '0 68', scale: 0 });
-  gsap.set(can, { svgOrigin: '40 42' });
-  gsap.set(flower, { svgOrigin: '0 0' });
-  gsap.set(pts, { svgOrigin: '0 0', rotation: 0, scale: .2 });
-  gsap.set(inner, { svgOrigin: '0 0', rotation: (_i, el) => ang(el) - 40, scale: 0 });
-  gsap.set([ctr, dots], { svgOrigin: '0 0', scale: 0 });
+  gsap.set(mound, { svgOrigin: '0 78', scale: .2 });
+  gsap.set(halo, { svgOrigin: '0 0', scale: .3 });
+  gsap.set(leaves, { opacity: 1 });
+  gsap.set(q('.shb-leaf'), { scale: 0, rotation: -30, transformOrigin: '0% 50%' });
+  gsap.set(bud, { svgOrigin: '0 8', scale: .1 });
+  gsap.set(flower, { opacity: 1 });
+  gsap.set([...bl('.bl-in'), ...bl('.bl-pt'), ...bl('.bl-heart'), ...bl('.bl-st')], { opacity: 0 });
 
   let ended = false;
   let flyTl: gsap.core.Timeline | undefined;
   const ac = new AbortController();
-  const bail = window.setTimeout(() => finish(), 12000); // never leave the page covered
+  const bail = window.setTimeout(() => finish(), 9000); // never leave the page covered
   const finish = () => {
     if (ended) return;
     ended = true;
@@ -94,7 +67,7 @@ function run(root: HTMLElement) {
     html.classList.remove('intro-on');
     root.remove();
   };
-  /* tap, click or key press: show the page now */
+  /* tap, click, key press or the Skip button: show the page now */
   const skip = () => {
     if (ended) return;
     open();
@@ -103,8 +76,8 @@ function run(root: HTMLElement) {
     gsap.to(root, { opacity: 0, duration: .2, ease: 'none', onComplete: finish });
   };
   const hold = { signal: ac.signal };
-  window.addEventListener('resize', paint, hold);
   root.addEventListener('click', skip, hold);
+  skipBtn.addEventListener('click', (e) => { e.stopPropagation(); skip(); }, hold);
   root.addEventListener('wheel', (e) => e.preventDefault(), { passive: false, signal: ac.signal });
   root.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false, signal: ac.signal });
   window.addEventListener('keydown', (e) => {
@@ -113,33 +86,33 @@ function run(root: HTMLElement) {
     skip();
   }, hold);
 
-  /* the growing circle: a hole in the mist layer, with an orange sunrise ring on its edge */
+  /* the growing circle: a hole in the cover, with an orange sunrise ring on its edge */
   const canClip = typeof CSS !== 'undefined' && CSS.supports('clip-path', 'path("M0 0H1V1Z")');
   const iris = { r: 0 };
-  const k = root.querySelector<HTMLElement>('.shb-stage')!.clientWidth / 120; // px per bloom unit (layout size, ignores the pop-in scale)
+  const k = stage.clientWidth / 120; // px per bloom unit
   const circle = (cx: number, cy: number, r: number) =>
     `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   const draw = () => {
     const W = root.clientWidth, H = root.clientHeight, cx = W / 2, cy = H / 2, r = iris.r;
-    const ro = r + 12 * k + r * .08; // at r = 0 the ring is exactly the bloom's orange centre
+    const ro = r + 9.5 * k + r * .08; // at r = 0 the ring is exactly the bloom's orange centre
     mist.style.clipPath = `path(evenodd,"M0 0H${W}V${H}H0Z${circle(cx, cy, r)}")`;
     rim.style.clipPath = `path(evenodd,"${circle(cx, cy, ro)}${circle(cx, cy, r)}")`;
   };
   const rMax = Math.hypot(root.clientWidth, root.clientHeight) / 2 + 4;
-  if (canClip) draw(); // start with the ring hidden at the centre
+  if (canClip) draw();
 
   /* 3 loose petals blow off the bloom and settle onto the hero's own petals.
      Built and measured before the timeline starts, so the reveal frame has no layout work to do. */
   const prepareBlow = () => {
     const NS = 'http://www.w3.org/2000/svg';
-    const d = root.querySelector('.shb-pt path')!.getAttribute('d')!;
+    const d = pts[0].querySelector('path')!.getAttribute('d')!;
     const br = bloom.getBoundingClientRect();
     const W = root.clientWidth, H = root.clientHeight;
     const heroPetals = Array.from(document.querySelectorAll<HTMLElement>('.hero .petals i'));
     const onScreen = heroPetals.length > 8 && heroPetals[0].offsetParent !== null; // hidden on phones
     const clamp = gsap.utils.clamp;
     const targets = onScreen
-      ? [2, 5, 8].map((n) => { // the red ones, so the hand-off is seamless
+      ? [2, 5, 8].map((n) => {
           const r = heroPetals[n].getBoundingClientRect();
           return [clamp(24, W - 24, r.left + r.width / 2), clamp(24, H - 24, r.top + r.height / 2)];
         })
@@ -148,18 +121,17 @@ function run(root: HTMLElement) {
     const sEnd = clamp(.14, .5, 26 / (56 * k)); // lands about as big as a hero petal
 
     const loose = [0, 1, 2].map((i) => {
-      const a = ang(pts[i]) * Math.PI / 180;
-      const ox = Math.sin(a) * 28 * k, oy = -Math.cos(a) * 28 * k; // petal centre from bloom centre
+      const a = ANGLES[i] * Math.PI / 180;
+      const ox = Math.sin(a) * 30 * k, oy = -Math.cos(a) * 30 * k; // petal centre from bloom centre
       const s = document.createElementNS(NS, 'svg');
       s.setAttribute('viewBox', '-60 -60 120 120');
       s.setAttribute('class', 'shb-loose');
       s.style.cssText = `left:${br.left}px;top:${br.top}px;width:${br.width}px;height:${br.height}px;transform-origin:${br.width / 2 + ox}px ${br.height / 2 + oy}px`;
       const p = document.createElementNS(NS, 'path');
       p.setAttribute('d', d);
-      p.setAttribute('transform', `rotate(${a * 180 / Math.PI})`);
+      p.setAttribute('transform', `rotate(${ANGLES[i]})`);
       s.appendChild(p);
       fly.appendChild(s);
-
       const dx = targets[i][0] - (br.left + br.width / 2 + ox);
       const dy = targets[i][1] - (br.top + br.height / 2 + oy);
       return { s, dx, dy, spin: spin[i] };
@@ -189,58 +161,34 @@ function run(root: HTMLElement) {
 
   const tl = gsap.timeline({ paused: true, onComplete: () => { if (!flyTl) finish(); } }); // the petals' timeline ends the intro
 
-  /* The story: sow, water, sprout, grow, flower. */
+  /* 1. a little mound appears and a seed drops onto it, squashes, and is planted */
+  tl.to(mound, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.6)', stagger: .05 }, 0)
+    .fromTo(seed, { y: -150, opacity: 1 }, { y: 49, duration: .55, ease: 'power2.in', immediateRender: false }, .2)
+    .to(seed, { scaleY: .78, scaleX: 1.18, svgOrigin: '0 59', duration: .1, ease: 'sine.out' }, .75)
+    .to(seed, { scaleY: 1, scaleX: 1, duration: .22, ease: 'back.out(3)' }, .85)
+    .fromTo(ring, { opacity: .8, scale: .3, svgOrigin: '0 57' }, { opacity: 0, scale: 3, duration: .55, ease: 'sine.out', immediateRender: false }, .78)
+    .to(seed, { y: 58, opacity: 0, scale: .6, duration: .3, ease: 'sine.in' }, 1.1)
 
-  /* 1. the sun comes up, three seeds drop into the hole and the soil closes over them */
-  tl.fromTo(sun, { y: 90 }, { y: 0, duration: 5, ease: 'sine.out' }, 0)
-    .fromTo(seed, { y: -120 }, { y: 4, duration: .55, ease: 'power1.in', stagger: .12, immediateRender: false }, .1)
-    .to(seed, { opacity: 1, duration: .15, ease: 'none', stagger: .12 }, .1)
-    .to(mound, { scale: 1, duration: .45, ease: 'sine.out' }, .95)
-    .to(pile, { scale: 0, duration: .45, ease: 'sine.inOut' }, .9) // the dug soil goes back in
+  /* 2. a stem grows with two leaves, then a bud */
+    .to(stem, { strokeDashoffset: 0, duration: .8, ease: 'sine.inOut' }, 1.15)
+    .to(q('.shb-leaf'), { scale: 1, rotation: 0, duration: .5, ease: 'back.out(1.6)', stagger: .14 }, 1.55)
+    .to(bud, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(1.5)' }, 1.9)
 
-  /* 2. the watering can arrives, tips, waters the soil and leaves */
-    .fromTo(canMove, { x: 45, y: -12 }, { x: 0, y: 0, duration: .45, ease: 'sine.out', immediateRender: false }, 1.0)
-    .to(canMove, { opacity: 1, duration: .25, ease: 'none' }, 1.0)
-    .to(can, { rotation: -30, duration: .35, ease: 'sine.inOut' }, 1.4)
-    .to(drops, { opacity: 1, duration: .04, ease: 'none', stagger: .026 }, 1.65)
-    .to(drops, { x: (i) => -5 - (i % 5) * 3, duration: .38, ease: 'none', stagger: .026 }, 1.65)
-    .to(drops, { y: (i) => 21 + (i % 4) * 1.5, duration: .38, ease: 'power2.in', stagger: .026 }, 1.65)
-    .to(drops, { opacity: 0, duration: .08, ease: 'none', stagger: .026 }, 1.95)
-    .to(wet, { opacity: 1, duration: .8, ease: 'sine.inOut' }, 1.95)
-    .to(can, { rotation: 0, duration: .3, ease: 'sine.inOut' }, 2.65)
-    .to(canMove, { x: 45, y: -12, opacity: 0, duration: .4, ease: 'sine.in' }, 2.8)
-
-  /* 3. a sprout breaks the soil, then three stems rise and twist into one */
-    .to(sprout, { opacity: 1, duration: .1, ease: 'none' }, 2.75)
-    .to(sprout, { scale: 1, duration: .4, ease: 'back.out(2)' }, 2.75)
-    .to(sprout, { opacity: 0, duration: .3, ease: 'sine.inOut' }, 3.3)
-    .to(stem, { strokeDashoffset: 0, duration: .8, ease: 'sine.inOut', stagger: .06 }, 3.1)
-    .to(shine, { strokeDashoffset: 0, duration: .8, ease: 'sine.inOut', stagger: .06 }, 3.1)
-    .to(bud, { opacity: 1, duration: .12, ease: 'none' }, 3.9) // the stems have met
-    .to(bud, { scale: 1, duration: .45, ease: 'back.out(1.4)' }, 3.9)
-    .to(leafL, { opacity: 1, duration: .12, ease: 'none' }, 4.15)
-    .to(leafL, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 4.15)
-    .to(leafR, { opacity: 1, duration: .12, ease: 'none' }, 4.25)
-    .to(leafR, { scale: 1, duration: .45, ease: 'back.out(1.5)' }, 4.25)
-
-  /* 4. the bud opens */
-    .to(bud, { opacity: 0, scale: 1.18, duration: .25, ease: 'sine.inOut' }, 4.65)
-    .to(pts, { rotation: (_i, el) => ang(el), scale: 1, duration: .5, ease, stagger: .07 }, 4.63)
-    .to(pts, { opacity: 1, duration: .12, ease: 'none', stagger: .07 }, 4.63)
-    .to(inner, { rotation: (_i, el) => ang(el), scale: .62, duration: .45, ease, stagger: .05 }, 4.95)
-    .to(inner, { opacity: 1, duration: .12, ease: 'none', stagger: .05 }, 4.95)
-    .to(ctr, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)' }, 5.1)
-    .to(dots, { scale: 1, opacity: 1, duration: .32, ease: 'back.out(1.7)' }, 5.2)
-    .to(flower, { scale: 1.06, duration: .28, ease: 'sine.inOut' }, 5.4)
-    .to(flower, { scale: 1, duration: .28, ease: 'sine.inOut' }, 5.68)
-    .to(dots, { rotation: 60, duration: .56, ease: 'sine.inOut' }, 5.4);
+  /* 3. the bud opens: inner petals, outer petals, then the golden centre; a warm halo glows behind */
+    .to(bud, { opacity: 0, scale: 1.2, duration: .25, ease: 'sine.inOut' }, 2.25)
+    .to(halo, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out' }, 2.25)
+    .fromTo(flower, { scale: .35, transformOrigin: '50% 50%' }, { scale: 1, duration: .7, ease: 'power2.out', svgOrigin: '0 0' }, 2.25)
+    .fromTo(bl('.bl-in'), { scale: .08, opacity: 0, svgOrigin: '0 0' }, { scale: 1, opacity: 1, duration: .55, stagger: .04, ease: 'power3.out' }, 2.25)
+    .fromTo(bl('.bl-pt'), { scale: .06, rotation: -26, opacity: 0, svgOrigin: '0 0' }, { scale: 1, rotation: 0, opacity: 1, duration: .6, stagger: .05, ease: 'power3.out' }, 2.33)
+    .fromTo(bl('.bl-heart, .bl-st'), { scale: .15, opacity: 0, svgOrigin: '0 0' }, { scale: 1, opacity: 1, duration: .45, ease: 'power2.out' }, 2.6);
 
   /* 4. the orange centre opens like a sunrise and the hero shows through */
-  const t = 5.9;
-  tl.call(open, undefined, t);
+  const t = 3.25;
+  tl.call(open, undefined, t)
+    .to(skipBtn, { opacity: 0, duration: .15, ease: 'none', onComplete: () => { skipBtn.style.pointerEvents = 'none'; } }, t - .05);
   if (canClip) {
     tl.to(rim, { opacity: .95, duration: .12, ease: 'none' }, t)
-      .to(iris, { r: rMax, duration: .95, ease: 'power2.inOut', onUpdate: draw }, t);
+      .to(iris, { r: rMax, duration: .9, ease: 'power2.inOut', onUpdate: draw }, t);
   } else {
     tl.to(mist, { opacity: 0, duration: .6, ease: 'power1.in' }, t); // no clip-path path(): plain fade
   }
