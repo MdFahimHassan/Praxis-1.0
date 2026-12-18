@@ -108,4 +108,4 @@ Plan: `praxis-1.0-website-plan.md`. Tick items as they are finished and tested.
 - [ ] Choose domain, deploy to Vercel
 - [ ] Test access rules as student, mentor and admin
 - [ ] Check free-tier limits of every service recommended to students
-- [x] Favicon, touch icon and 1200x630 share image rebuilt from the new logo (set `site` in astro.config.mjs once the domain is chosen so the share image URL is absolute)
+- [x] Favicon, touch icon and 1200x630 share image rebuilt from the new logo (`site` is set in astro.config.mjs so the share image URL is absolute)

@@ -4,7 +4,7 @@
 
 Website for Praxis 1.0, a four-week online bootcamp by BUCC R&D where teams of three beginners take one idea to a live product.
 
-**Live preview:** https://bucc-praxis-1.vercel.app
+**Live site:** https://bucc-praxis-1.vercel.app
 
 ## Status
 
@@ -54,4 +54,4 @@ When the site opens, a ~7.5 second intro plays: "BUCC R&D presents" in a dark fo
 
 ## Share image
 
-`public/og-image.png` (1200x630) is the link preview. Once the final domain is chosen, add `site: 'https://your-domain'` to `astro.config.mjs` so the share-image address becomes absolute, which social platforms need.
+`public/og-image.png` (1200x630) is the link preview. Its address is built from `site` in `astro.config.mjs` (currently `https://bucc-praxis-1.vercel.app`). If the domain ever changes, update `site` there.
