@@ -1,0 +1,43 @@
+---
+import VineLine from './VineLine.astro';
+import Cta from './Cta.astro';
+import d from '../data/landing.json';
+---
+<section class="join section" id="join">
+  <VineLine />
+  <div class="wrap layout">
+    <div class="intro">
+      <h2>How to join</h2>
+      <p>Four steps from here to your team.</p>
+      <div class="go"><Cta /></div>
+    </div>
+    <ol class="path">
+      {d.join.map(([title, text], i) => (
+        <li class={i === d.join.length - 1 ? 'last' : ''}>
+          <span class="node" aria-hidden="true">{i + 1}</span>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .join { background: var(--mist); padding-bottom: clamp(40px, 6vw, 80px); }
+  .layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(30px, 7vw, 100px); align-items: start; }
+  .intro { position: sticky; top: 110px; display: grid; gap: 14px; justify-items: start; }
+  .intro p { font-size: 1.15rem; }
+  .go { margin-top: 12px; }
+  /* a vine runs down the steps; the last stop is a flower */
+  .path { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 14px; }
+  .path li:not(:last-child)::before { content: ''; position: absolute; left: 25px; top: 54px; bottom: -14px; width: 4px; border-radius: 4px; background: var(--leaf); }
+  .path li { position: relative; padding: 4px 0 26px 78px; display: grid; gap: 4px; }
+  .node { position: absolute; left: 0; top: 0; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--forest); color: var(--mist); font: 400 1.5rem/1 var(--display); box-shadow: 0 0 0 6px var(--mist); }
+  .path li.last .node { background: var(--marigold); color: var(--forest); }
+  .path h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); padding-top: 8px; }
+  .path p { max-width: 44ch; font-size: 1.08rem; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .intro { position: static; }
+  }
+</style>

@@ -25,14 +25,21 @@ import d from '../data/landing.json';
       </div>
     </div>
     <div class="safety">
-      <svg class="umb" width="120" height="120" aria-hidden="true"><use href="#k-umbrella"/></svg>
-      <ul>
-        {d.how.safety.map((s) => (
-          <li>
-            {s.icon === 'snail' && <svg class="ic crawl" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-snail"/></svg>}
-            {s.icon === 'birdhouse' && <svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-birdhouse"/></svg>}
-            {s.icon === 'bee' && <Bee class="ic fly" />}
-            <div><strong>{s.title}</strong> {s.text}</div>
+      <div class="safety-head">
+        <svg class="umb" width="120" height="120" aria-hidden="true"><use href="#k-umbrella"/></svg>
+        <h3>{d.how.safetyTitle}</h3>
+      </div>
+      <ul class="nets">
+        {d.how.safety.map((s, i) => (
+          <li style={`--tint:${['#DDE9C9', '#F3E4BE', '#FADCE1'][i]}`}>
+            <span class="plate">
+              {s.icon === 'snail' && <svg class="ic crawl" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-snail"/></svg>}
+              {s.icon === 'birdhouse' && <svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-birdhouse"/></svg>}
+              {s.icon === 'bee' && <Bee class="ic fly" />}
+            </span>
+            <h4>{s.title}</h4>
+            <p>{s.text}</p>
+            <p class="tool">{s.name}</p>
           </li>
         ))}
       </ul>
@@ -53,15 +60,20 @@ import d from '../data/landing.json';
   .gate { display: flex; gap: 22px; align-items: center; background: var(--forest); color: var(--mist); border-radius: 999px; padding: 24px clamp(26px, 4vw, 48px); margin-top: 28px; }
   .gate svg { width: 70px; flex: none; }
   .gate p { margin-top: 6px; max-width: 68ch; }
-  .safety { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; margin-top: clamp(56px, 7vw, 90px); }
-  .umb { color: var(--blossom); rotate: -12deg; width: clamp(100px, 13vw, 160px); height: auto; aspect-ratio: 1; }
-  .safety ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; font-size: 1.1rem; }
-  .safety li { display: grid; grid-template-columns: 52px 1fr; gap: 0 16px; align-items: start; }
-  .safety li > div { grid-column: 2; }
-  .safety li > :global(.ic) { grid-column: 1; grid-row: 1; width: 52px; height: auto; margin-top: 2px; }
+  .safety { margin-top: clamp(64px, 8vw, 110px); }
+  .safety-head { display: flex; align-items: center; gap: clamp(18px, 3vw, 36px); }
+  .safety-head h3 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3rem); max-width: 20ch; }
+  .umb { color: var(--blossom); rotate: -12deg; flex: none; width: clamp(84px, 10vw, 132px); height: auto; aspect-ratio: 1; }
+  .nets { list-style: none; margin: clamp(24px, 3vw, 40px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .nets li { background: var(--tint); border-radius: 30px; padding: 26px 26px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .plate { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: var(--paper); margin-bottom: 10px; box-shadow: 0 14px 22px -16px rgb(23 53 31 / .5); }
+  .plate :global(.ic) { width: 62px; height: auto; }
+  .nets h4 { margin: 0; font: 400 1.55rem/1.2 var(--display); }
+  .nets p { font-size: 1.05rem; }
+  .nets .tool { margin-top: auto; padding: 6px 14px; border-radius: 999px; background: var(--forest); color: var(--mist); font-size: .88rem; font-weight: 600; }
+  .nets li > p:nth-of-type(1) { margin-bottom: 14px; }
   .crawl { animation: crawl 7s ease-in-out infinite alternate; }
   @keyframes crawl { from { transform: translateX(-6px); } to { transform: translateX(4px); } }
-  .safety strong { display: block; font: 400 1.35rem/1.25 var(--display); }
   @media (max-width: 860px) {
     .sprints { grid-template-columns: 1fr; padding: 0; gap: 18px; }
     .sprints::before { left: 4px; right: auto; top: 0; bottom: 0; width: 8px; height: auto; }
@@ -69,6 +81,12 @@ import d from '../data/landing.json';
     .lf { left: 8px; top: calc(var(--wm) * -.3 + 12px); width: var(--wm); height: calc(var(--wm) * .6); }
     .gate { border-radius: var(--r-card); flex-direction: column; align-items: flex-start; gap: 14px; }
     .gate svg { width: 56px; }
-    .safety { grid-template-columns: 1fr; }
+    .nets { grid-template-columns: 1fr; }
+    .nets li { flex-direction: row; flex-wrap: wrap; column-gap: 18px; align-items: center; }
+    .plate { width: 76px; height: 76px; margin: 0; }
+    .plate :global(.ic) { width: 50px; }
+    .nets h4 { flex: 1; min-width: 0; }
+    .nets li > p { flex-basis: 100%; }
+    .nets li > p.tool { flex: 0 0 auto; margin-top: 4px; }
   }
 </style>

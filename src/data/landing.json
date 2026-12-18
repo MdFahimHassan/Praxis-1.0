@@ -155,19 +155,23 @@
       {
         "title": "Falling behind?",
         "icon": "snail",
-        "text": "Every week has a Survival Cut Line that tells you what is safe to skip."
+        "text": "Every week has a Survival Cut Line that tells you what is safe to skip.",
+        "name": "Survival Cut Line"
       },
       {
         "title": "Code broken?",
         "icon": "birdhouse",
-        "text": "The Shelter has fixes for the usual suspects: CORS, 404s, 500s, merge conflicts."
+        "text": "The Shelter has fixes for the usual suspects: CORS, 404s, 500s, merge conflicts.",
+        "name": "The Shelter"
       },
       {
         "title": "Properly stuck?",
         "icon": "bee",
-        "text": "Every team has a gardener, an R&D mentor who reviews your work and helps you unstick it."
+        "text": "Every team has a gardener, an R&D mentor who reviews your work and helps you unstick it.",
+        "name": "Your gardener"
       }
-    ]
+    ],
+    "safetyTitle": "Behind, broken or stuck? You're covered."
   },
   "demo": {
     "title": "Then, one evening, it blooms.",

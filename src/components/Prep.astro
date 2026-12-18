@@ -1,12 +1,9 @@
 ---
 import Bee from './Bee.astro';
-import VineLine from './VineLine.astro';
 import d from '../data/landing.json';
 ---
-<section class="prep section" id="join">
-  <VineLine /><div class="wrap">
-  <h2>How to join</h2>
-  <ol>{d.join.map(([t, x], i) => <li><b>{i + 1}</b><h3>{t}</h3><p>{x}</p></li>)}</ol>
+<section class="prep section" id="prep">
+  <div class="wrap">
   <h2>What you’ll build</h2>
   <ul>{d.stacks.map((s) => <li><h3>{s}</h3><p>Example project coming soon.</p></li>)}</ul>
   <div class="needs">
@@ -22,7 +19,7 @@ import d from '../data/landing.json';
   <p>Questions? <a href={`mailto:${d.contact}`}>{d.contact}</a></p>
 </div></section>
 <style>
-  .prep { background: var(--mist); }
+  .prep { background: var(--mist); padding-top: 0; }
   .who { background: var(--paper); }
   ol, ul { list-style: none; padding: 0; margin: 24px 0 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
   ul:last-child { margin-bottom: 0; }
