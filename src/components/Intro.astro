@@ -1,7 +1,7 @@
 ---
 // Cinematic intro: "BUCC R&D presents" on a dark forest screen, then dawn breaks, the Praxis logo grows itself
 // (drop, seed, stem, leaves, the P, the shimul bloom), and the golden seed opens like a sunrise into the landing page.
-// About 7.5 seconds, plays once per browser session (open the site with ?intro to replay it). src/scripts/intro.ts runs it.
+// About 8 seconds, plays once per browser session (open the site with ?intro to replay it). src/scripts/intro.ts runs it.
 // Logo paths live in src/data/logo.json; the words come from landing.json so copy stays in one place.
 import d from '../data/landing.json';
 import logo from '../data/logo.json';
@@ -10,8 +10,9 @@ const chars = Array.from(org);
 const tagline = d.hero.tagline.join(' ');
 const motes = Array.from({ length: 16 }, (_, i) => ({
   x: (i * 37 + 11) % 96 + 2,
-  s: 3 + (i * 5) % 5,
-  t: 7 + (i * 3) % 6,
+  big: i % 5 === 0,
+  s: i % 5 === 0 ? 14 + (i * 3) % 7 : 3 + (i * 5) % 5,
+  t: (i % 5 === 0 ? 13 : 7) + (i * 3) % 6,
   d: -((i * 1.7) % 9),
   c: ['--marigold', '--leaf-light', '--blossom', '--marigold'][i % 4],
 }));
@@ -36,9 +37,21 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
 <div class="cx" data-intro aria-label="Praxis 1.0 intro">
   <div class="cx-cover">
     <div class="cx-light" aria-hidden="true"><i></i><i></i></div>
+    <svg class="cx-hills" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="cx-hg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A5A38" /><stop offset="1" stop-color="#1B4228" /></linearGradient>
+        <linearGradient id="cx-hg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D4529" /><stop offset="1" stop-color="#133420" /></linearGradient>
+        <linearGradient id="cx-hg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12301C" /><stop offset="1" stop-color="#0A2012" /></linearGradient>
+        <linearGradient id="cx-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F6EA" stop-opacity="0" /><stop offset="1" stop-color="#F3F6EA" stop-opacity=".09" /></linearGradient>
+      </defs>
+      <path fill="url(#cx-hg1)" d="M0 230C120 190 220 150 340 170C470 192 540 120 680 110C820 100 900 170 1040 160C1180 150 1300 100 1440 140V400H0Z" />
+      <path fill="url(#cx-mist)" d="M0 230C120 190 220 150 340 170C470 192 540 120 680 110C820 100 900 170 1040 160C1180 150 1300 100 1440 140V300H0Z" />
+      <path fill="url(#cx-hg2)" d="M0 290C140 250 260 230 400 255C540 280 640 215 800 220C960 226 1060 280 1200 262C1300 250 1380 235 1440 245V400H0Z" />
+      <path fill="url(#cx-hg3)" d="M0 345C160 320 300 330 460 340C620 350 760 310 920 318C1080 326 1220 355 1440 330V400H0Z" />
+    </svg>
     <div class="cx-vig" aria-hidden="true"></div>
     <div class="cx-motes" aria-hidden="true">
-      {motes.map((m) => <i style={`--x:${m.x}%;--s:${m.s}px;--t:${m.t}s;--d:${m.d}s;--c:var(${m.c})`}></i>)}
+      {motes.map((m) => <i class={m.big ? 'big' : undefined} style={`--x:${m.x}%;--s:${m.s}px;--t:${m.t}s;--d:${m.d}s;--c:var(${m.c})`}></i>)}
     </div>
     <div class="cx-dawn" aria-hidden="true"></div>
 
@@ -116,18 +129,23 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
   html.intro-on .cx { display: block; }
   @media (max-height: 520px) { .cx { --lh: min(34svh, 400px, 92vw); } }
 
-  .cx-cover { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: var(--forest); }
+  .cx-cover { position: absolute; inset: 0; overflow: hidden; touch-action: none;
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 108%, rgb(242 165 32 / .16), transparent 65%),
+      linear-gradient(#0F2616, var(--forest) 55%, #1D4429); }
   .cx-cover > * { position: absolute; }
 
   /* the dark forest the title sits in: two slow shafts of low sun, a vignette, drifting pollen */
   .cx-light { inset: -20% -10%; opacity: 0; pointer-events: none; }
-  .cx-light i { position: absolute; top: 0; bottom: 0; width: 26%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgb(242 165 32 / .13), transparent); animation: cx-shaft 9s ease-in-out infinite alternate; }
+  .cx-light i { position: absolute; top: 0; bottom: 0; width: 26%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgb(242 165 32 / .2), transparent); animation: cx-shaft 9s ease-in-out infinite alternate; }
   .cx-light i:first-child { left: 18%; }
   .cx-light i:last-child { left: 52%; width: 16%; opacity: .7; animation-duration: 12s; animation-direction: alternate-reverse; }
   @keyframes cx-shaft { from { translate: -4vw 0; } to { translate: 5vw 0; } }
   .cx-vig { inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgb(33 73 44 / .55) 0%, rgb(23 53 31 / 0) 55%), radial-gradient(ellipse at 50% 50%, transparent 52%, rgb(6 20 10 / .6) 100%); }
   .cx-motes { inset: 0; pointer-events: none; }
   .cx-motes i { position: absolute; left: var(--x); bottom: -6%; width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); opacity: 0; will-change: transform, opacity; animation: cx-mote var(--t) linear var(--d) infinite; }
+  .cx-motes i.big { background: color-mix(in srgb, var(--c) 40%, transparent); filter: blur(3px); }
+  .cx-hills { left: 0; bottom: 0; width: 100%; height: min(36svh, 360px); pointer-events: none; }
   @keyframes cx-mote { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: .75; } 60% { opacity: .5; } 100% { transform: translate3d(5vw, -108svh, 0); opacity: 0; } }
   @media (max-width: 700px) { .cx-motes i:nth-child(n + 10) { display: none; } }
 
@@ -139,9 +157,9 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
   .cx-org { margin: 0; display: flex; font: 400 clamp(2rem, .4rem + 8.6vw, 6.6rem)/1 var(--display); letter-spacing: .1em; color: var(--mist); padding-left: .1em; white-space: nowrap; }
   .cx-ch { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
   .cx-ch.sp { width: .32em; }
-  .cx-ch.hot { color: var(--marigold); }
+  .cx-ch.hot { color: var(--marigold); text-shadow: 0 0 28px rgb(242 165 32 / .35); }
   .cx-rule { display: block; width: clamp(140px, 34vw, 340px); height: 1.5px; background: linear-gradient(90deg, transparent, var(--marigold) 25%, var(--marigold) 75%, transparent); transform: scaleX(0); }
-  .cx-pres { margin: 0; font: 500 clamp(1.25rem, 1rem + 1.6vw, 2rem)/1.2 var(--hand); letter-spacing: .14em; color: var(--leaf-pale); opacity: 0; }
+  .cx-pres { margin: 0; font: 500 clamp(.8rem, .7rem + .6vw, 1.1rem)/1.2 var(--body); letter-spacing: .5em; padding-left: .5em; text-transform: uppercase; color: var(--leaf-pale); opacity: 0; }
 
   /* the logo and the name under it */
   .cx-stack { inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(10px, 2.2vh, 22px); pointer-events: none; }

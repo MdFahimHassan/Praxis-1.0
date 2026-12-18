@@ -9,6 +9,8 @@ import d from '../data/landing.json';
       <p>{d.how.intro}</p>
     </div>
     <div class="branch">
+      <div class="rail">
+      <span class="vb" aria-hidden="true"></span><span class="wd" aria-hidden="true"></span>
       <ol class="sprints">
         {d.how.sprints.map((s, i) => (
           <li style={`--i:${i};--w:${[84, 108, 136][i]}px;--wm:${[56, 68, 80][i]}px`}>
@@ -19,6 +21,8 @@ import d from '../data/landing.json';
           </li>
         ))}
       </ol>
+      <span class="vf" aria-hidden="true"></span>
+      </div>
       <div class="gate">
         <svg viewBox="-30 -60 60 80" aria-hidden="true"><use href="#k-bud" x="-30" y="-60" width="60" height="80"/></svg>
         <div><h3>{d.how.gate.name}</h3><p>{d.how.gate.text}</p></div>
@@ -49,10 +53,17 @@ import d from '../data/landing.json';
 <style>
   .how { background: linear-gradient(var(--mist), #FAF0D8); }
   .branch { margin-top: clamp(40px, 6vw, 68px); }
-  /* one bark branch runs through all three sprints; each leaf grows from it and gets bigger as the weeks build */
-  .sprints { --zone: 104px; list-style: none; margin: 0; padding: var(--zone) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 30px; position: relative; }
-  .sprints::before { content: ''; position: absolute; left: 0; right: 0; top: var(--zone); height: 8px; border-radius: 8px; background: var(--bark); }
-  .sprints li { position: relative; padding: 30px 0 26px; display: grid; gap: 7px; align-content: start; }
+  /* one wooden branch runs through all three sprints with a vine wound round it end to end; each leaf grows from it and gets bigger as the weeks build.
+     Three layers: the back of the vine (.vb), the wood (.wd), the front of the vine (.vf), so it really passes behind and in front.
+     The images are tiles in /public (wood-*.svg, vine-back-*.svg, vine-front-*.svg; -h horizontal, -v vertical for phones). */
+  .rail { --zone: 104px; position: relative; }
+  .sprints { list-style: none; margin: 0; padding: var(--zone) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 30px; position: relative; }
+  .wd { position: absolute; left: 0; right: 0; top: calc(var(--zone) - 4px); height: 16px; border-radius: 16px; pointer-events: none;
+    background: url(/wood-h.svg) 0 0 / auto 16px repeat-x; box-shadow: 0 5px 7px -4px rgb(40 22 10 / .45); }
+  .vb, .vf { position: absolute; left: 0; right: 0; top: calc(var(--zone) - 24px); height: 56px; pointer-events: none; background-size: auto 56px; background-position: 0 0; background-repeat: round no-repeat; }
+  .vb { background-image: url(/vine-back-h.svg); }
+  .vf { background-image: url(/vine-front-h.svg); }
+  .sprints li { position: relative; z-index: 1; padding: 30px 0 26px; display: grid; gap: 7px; align-content: start; }
   .lf { position: absolute; left: 20px; top: calc(var(--w) * -.3 + 4px); width: var(--w); height: calc(var(--w) * .6); color: var(--leaf); rotate: -24deg; transform-origin: 0 50%; }
   .sprints li:nth-child(2) .lf { color: #6FA354; }
   .sprints li:nth-child(3) .lf { color: var(--leaf-light); }
@@ -76,7 +87,10 @@ import d from '../data/landing.json';
   @keyframes crawl { from { transform: translateX(-6px); } to { transform: translateX(4px); } }
   @media (max-width: 860px) {
     .sprints { grid-template-columns: 1fr; padding: 0; gap: 18px; }
-    .sprints::before { left: 4px; right: auto; top: 0; bottom: 0; width: 8px; height: auto; }
+    .wd { left: 0; right: auto; top: 0; bottom: 0; width: 16px; height: auto; background: url(/wood-v.svg) 0 0 / 16px auto repeat-y; box-shadow: 4px 0 7px -4px rgb(40 22 10 / .45); }
+    .vb, .vf { left: -20px; right: auto; top: 0; bottom: 0; width: 56px; height: auto; background-size: 56px auto; background-repeat: no-repeat round; }
+    .vb { background-image: url(/vine-back-v.svg); }
+    .vf { background-image: url(/vine-front-v.svg); }
     .sprints li { padding: 4px 0 0 80px; }
     .lf { left: 8px; top: calc(var(--wm) * -.3 + 12px); width: var(--wm); height: calc(var(--wm) * .6); }
     .gate { border-radius: var(--r-card); flex-direction: column; align-items: flex-start; gap: 14px; }

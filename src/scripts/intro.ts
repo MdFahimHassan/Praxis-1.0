@@ -135,20 +135,20 @@ function run(root: HTMLElement) {
 
   /* 1. forest, low sun, pollen drifting: "BUCC R&D", a gold rule, "presents" */
   tl.to(q('.cx-light'), { opacity: 1, duration: 1.4, ease: 'sine.out' }, 0)
-    .to(title, { scale: 1.07, duration: 3.1, ease: 'none' }, .3)
+    .to(title, { scale: 1.07, duration: 3.6, ease: 'none' }, .3)
     .to(q('.cx-ch'), { opacity: 1, y: 0, filter: 'blur(0px)', duration: .9, stagger: .075, ease: 'power3.out' }, .35)
     .to(q('.cx-rule'), { scaleX: 1, duration: .9, ease: 'power2.inOut' }, 1)
     .to(q('.cx-pres'), { opacity: 1, duration: .8, ease: 'sine.out' }, 1.3)
-    .to(title, { opacity: 0, filter: 'blur(5px)', duration: .6, ease: 'power1.in' }, 2.55);
+    .to(title, { opacity: 0, filter: 'blur(5px)', duration: .6, ease: 'power1.in' }, 3.05);
 
   /* 2. dawn breaks: a disc of morning light spreads from the middle and the forest falls away */
-  tl.set(dawn, { opacity: 1 }, 2.6)
-    .to(dawn, { scale: 1, duration: 1.15, ease: 'power2.inOut' }, 2.6)
-    .to(q('.cx-motes, .cx-light, .cx-vig'), { opacity: 0, duration: .8, ease: 'none' }, 3.1)
-    .call(() => skipBtn.classList.add('on-light'), undefined, 3.2);
+  tl.set(dawn, { opacity: 1 }, 3.1)
+    .to(dawn, { scale: 1, duration: 1.15, ease: 'power2.inOut' }, 3.1)
+    .to(q('.cx-motes, .cx-light, .cx-vig, .cx-hills'), { opacity: 0, duration: .8, ease: 'none' }, 3.6)
+    .call(() => skipBtn.classList.add('on-light'), undefined, 3.7);
 
   /* 3. the logo grows itself, the way the sample shows it */
-  const T = 3.15;
+  const T = 3.65;
   tl.fromTo(drop, { opacity: 1, scale: 0, y: -60, svgOrigin: '350 1110' }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(1.7)', immediateRender: false }, T)
     .fromTo(seed, { opacity: 1, scale: 0, svgOrigin: '373 1110' }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2.6)', immediateRender: false }, T + .4)
     .set(stem, { opacity: 1 }, T + .7)
