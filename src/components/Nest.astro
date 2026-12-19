@@ -1,10 +1,10 @@
 ---
-// Register scene: a nest in the fork of a blossoming Shimul branch, in front of the sunrise. Three eggs, one for each teammate.
+// Register scene: a nest in the fork of a leafy branch, in front of the sunrise. Three eggs, one for each teammate.
 // One thick branch comes down from the top right and splits in two; the nest sits in the fork, resting on the lower branch.
 // Stages (set from script with data-stage on the svg): 0 empty nest, 1-3 that many eggs, 4 the middle egg hatches.
 import Branch from './Branch.astro';
 import BarkDefs from './BarkDefs.astro';
-import { twigAt, type Pts } from '../lib/branch';
+import { twigAt, bez, tangent, type Pts } from '../lib/branch';
 const { stage = 0 } = Astro.props;
 // ---- the nest is woven from many separate strands of straw and twig, drawn from a fixed seed so the build never changes ----
 const rng = (seed: number) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -79,15 +79,67 @@ const primary: Pts = [490, 150, 410, 205, 345, 290, 298, 350], PW: [number, numb
 // the fork sits right at the nest's edge: the lower prong runs under the bowl, the upper prong passes behind it, and they spread apart to the left
 const lower: Pts = [298, 350, 262, 395, 150, 408, 30, 425], LW: [number, number] = [22, 3.5];
 const upper: Pts = [298, 350, 262, 340, 150, 318, 30, 285], UW: [number, number] = [19, 3];
-// every leaf and bloom sits on the end of a twig that grows out of a branch
+// every leaf sits on the end of a twig that grows out of a branch
 const twigs = [
-  { ...twigAt(upper, UW, .80, -92, 40, .85), bloom: 32 },
-  { ...twigAt(upper, UW, .93, -96, 26, .85), bloom: 0 },
-  { ...twigAt(lower, LW, .82, -94, 42, .85), bloom: 30 },
-  { ...twigAt(lower, LW, .94, -98, 24, .85), bloom: 0 },
-  { ...twigAt(primary, PW, .55, -84, 36, 1), bloom: 28 },
-  { ...twigAt(primary, PW, .78, -112, 30, 1), bloom: 26 },
+  twigAt(upper, UW, .80, -92, 40, .85),
+  twigAt(upper, UW, .93, -96, 26, .85),
+  twigAt(lower, LW, .82, -94, 42, .85),
+  twigAt(lower, LW, .94, -98, 24, .85),
+  twigAt(primary, PW, .55, -84, 36, 1),
+  twigAt(primary, PW, .78, -112, 30, 1),
 ];
+
+// ---- foliage: leaves along every branch and bushy clumps on top, from their own fixed seed so the nest strands above never change ----
+const G = rng(23);
+const g = (a: number, b: number) => a + (b - a) * G();
+const GREENS = ['#2B6335', '#337039', '#3E7D3F', '#4C8C3F', '#5E9A48', '#6FA354', '#86B561'];
+const leaf = (x: number, y: number, deg: number, len: number, col: string) =>
+  `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})"><use href="#k-leaf" y="${f1(-len * .3)}" width="${f1(len)}" height="${f1(len * .6)}" color="${col}"/></g>`;
+// a bush: leaves fanned out from a centre, dark ones at the bottom of the pile and light ones on top
+const bush = (cx: number, cy: number, r: number, n: number, lo = 0, hi = 360) => {
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const k = i / n, d = r * Math.sqrt(G()) * .62;
+    const a = g(lo, hi) * Math.PI / 180;
+    const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .85;
+    const col = GREENS[Math.min(GREENS.length - 1, Math.floor(k * GREENS.length * .75 + g(0, 2)))];
+    out += leaf(x, y, a * 180 / Math.PI + g(-28, 28), g(.55, .95) * r + 8, col);
+  }
+  return out;
+};
+// leaves in pairs along a stretch of branch, pointing toward the tip
+const along = (p: Pts, t0: number, t1: number, step: number, len: [number, number]) => {
+  let out = '';
+  for (let t = t0; t <= t1; t += step) {
+    const [x, y] = bez(p, t), [tx, ty] = tangent(p, t), base = Math.atan2(ty, tx) * 180 / Math.PI;
+    for (const side of [-1, 1]) out += leaf(x + g(-3, 3), y + g(-3, 3), base + side * g(28, 78), g(len[0], len[1]), GREENS[Math.floor(g(1, GREENS.length))]);
+  }
+  return out;
+};
+const at = (p: Pts, t: number, dy = -6): [number, number] => { const [x, y] = bez(p, t); return [x, y + dy]; };
+
+// behind the nest: leafy branches, and bushes that cap the tips so no bare stick pokes out
+let leavesBack = '';
+leavesBack += along(upper, .72, .97, .045, [20, 30]);
+leavesBack += along(lower, .18, .97, .04, [20, 32]);
+leavesBack += along(primary, .02, .92, .035, [22, 34]);
+for (const [p, t, r, n] of [[upper, .78, 20, 16], [upper, .92, 22, 18], [lower, .30, 20, 16], [lower, .52, 22, 18], [lower, .72, 22, 18], [lower, .9, 24, 20], [primary, .12, 24, 20], [primary, .34, 24, 20], [primary, .56, 24, 20], [primary, .78, 22, 18]] as [Pts, number, number, number][]) {
+  const [x, y] = at(p, t, -5);
+  leavesBack += bush(x, y, r, n);
+}
+leavesBack += bush(14, 284, 30, 30, 90, 270) + bush(16, 426, 30, 30, 90, 270); // the two tips
+leavesBack += bush(304, 336, 26, 22, 180, 360); // behind the nest, where the two prongs split
+leavesBack += bush(112, 304, 22, 16, 180, 360);
+
+// in front of the nest: bushes snug round the bowl, kept clear of the eggs
+let leavesFront = '';
+leavesFront += bush(110, 356, 24, 20, 90, 270);
+leavesFront += bush(308, 356, 24, 20, -90, 90);
+leavesFront += bush(136, 410, 20, 16, 0, 360);
+leavesFront += bush(268, 404, 20, 16, 0, 360);
+leavesFront += bush(202, 418, 16, 10, 0, 180);
+leavesFront += bush(86, 330, 18, 14, 180, 360);
+leavesFront += bush(328, 344, 20, 16, -90, 90);
 ---
 <svg class="nest" data-stage={stage} viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <g class="shift"><g transform="translate(0 -50)">
@@ -98,18 +150,15 @@ const twigs = [
       <Branch p={primary} w={PW} capEnd />
       {twigs.map((t) => <Branch p={t.p} w={t.w} n={8} />)}
     </g>
-    {twigs.map((t) => {
-      const [ex, ey] = t.end;
-      return (
-        <g>
-          {[[.5, -48], [.72, 52]].map(([f, a]) => {
-            const [lx, ly] = t.at(f);
-            return <g transform={`translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${t.deg + a})`}><use href="#k-leaf" y="-10.5" width="34" height="20.4" /></g>;
-          })}
-          {t.bloom > 0 && <use href="#k-bloom" x={ex - t.bloom / 2} y={ey - t.bloom / 2 - 2} width={t.bloom} height={t.bloom} />}
-        </g>
-      );
-    })}
+    {twigs.map((t) => (
+      <g>
+        {[[.5, -48], [.72, 52]].map(([f, a]) => {
+          const [lx, ly] = t.at(f);
+          return <g transform={`translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${t.deg + a})`}><use href="#k-leaf" y="-10.5" width="34" height="20.4" color="#4C8C3F" /></g>;
+        })}
+      </g>
+    ))}
+    <g class="foliage" set:html={leavesBack} />
 
     <!-- the nest: back of the bowl, eggs, then the woven front -->
     <path d="M126 320C126 368 166 390 205 390C244 390 284 368 284 320Z" fill="#4D3720"/>
@@ -150,12 +199,14 @@ const twigs = [
     <g set:html={frame} />
     <g set:html={frontRim} />
     <g set:html={stray} />
+    <g class="foliage" set:html={leavesFront} />
   </g></g>
 </svg>
 <style>
   /* phones: the strip is short and the caption sits top left, so the scene moves right and down a little */
   @media (max-width: 900px) { .shift { transform-origin: 300px 290px; transform: translate(46px, 22px) scale(.8); } }
   .wood { filter: drop-shadow(0 4px 3px rgb(40 22 10 / .35)); }
+  .foliage { filter: drop-shadow(0 2px 2px rgb(14 40 18 / .28)); }
   .nest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .egg, .chick, .cap { transform-box: fill-box; }
   .egg { transform-origin: 50% 100%; opacity: 0; transform: translateY(-20px) scale(.7); transition: opacity 260ms ease, transform 700ms var(--spring); }

@@ -5,14 +5,18 @@
     "button": "Continue with Google",
     "newHere": "New here?",
     "newLink": "Register for Praxis 1.0",
-    "caption": "Good to see you again.",
+    "notListed": "Not on the list?",
+    "notListedLink": "Email us",
+    "mailSubject": "Praxis 1.0 sign-in help",
+    "caption": "Welcome to the garden.",
     "opening": "Come on in."
   },
   "register": {
     "signinTitle": "Plant your seed",
     "signinIntro": "Sign in with Google to start. The form takes about three minutes.",
     "title": "Register for Praxis 1.0",
-    "intro": "Teams of three are balanced by role and skill, so honest answers help us build a good team. Praxis takes about 6 hours a week.",
+    "required": "All fields are required.",
+  "intro": "Teams of three are balanced by role and skill, so honest answers help us build a good team. Praxis takes about 6 hours a week.",
     "soon": {
       "title": "Registration opens on {open}",
       "text": "Come back then and plant your seed. Until then, the dates and the four-week plan are on the home page.",

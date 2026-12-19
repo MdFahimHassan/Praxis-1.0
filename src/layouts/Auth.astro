@@ -1,7 +1,7 @@
 ---
 // Shell for every account page: nav, a calm garden scene on the left (with a plant that the page can grow), the page's card on the right.
 // The art is controlled from script: set data-stage on the `.scene [data-stage]` element and the caption in `[data-caption]`.
-// `art` picks the picture: the growing plant (default), the nest with three eggs (register), the garden gate (login) or the chrysalis / closed gate (waiting).
+// `center` vertically centres the card against the scene (for short cards). `art` picks the picture: the growing plant (default), the nest with three eggs (register), the garden gate (login) or the chrysalis / closed gate (waiting).
 import Base from './Base.astro';
 import Kit from '../components/Kit.astro';
 import Nav from '../components/Nav.astro';
@@ -11,15 +11,15 @@ import Gate from '../components/Gate.astro';
 import Chrysalis from '../components/Chrysalis.astro';
 import HillArt from '../components/HillArt.astro';
 import '../styles/auth.css';
-const { title, description, current, stage = 0, caption = '', art = 'plant' } = Astro.props as {
-  title: string; description: string; current: 'login' | 'register' | 'waiting'; stage?: number; caption?: string; art?: 'plant' | 'nest' | 'gate' | 'waiting';
+const { title, description, current, stage = 0, caption = '', art = 'plant', center = false } = Astro.props as {
+  title: string; center?: boolean; description: string; current: 'login' | 'register' | 'waiting'; stage?: number; caption?: string; art?: 'plant' | 'nest' | 'gate' | 'waiting';
 };
 ---
 <Base title={title} description={description} noindex>
   <a class="skip-link" href="#panel">Skip to the form</a>
   <Kit />
   <Nav current={current} />
-  <main class="auth wrap">
+  <main class:list={['auth', 'wrap', center && 'is-centered']}>
     <aside class="scene" aria-hidden="true">
       <div class="sky"></div>
       <svg class="sun" viewBox="-100 -100 200 200"><circle r="98" fill="url(#kg-sun-glow)"/><circle r="47" fill="url(#kg-sun)"/><circle r="47" fill="url(#kg-leaf-sheen)"/><path d="M-30 -22C-24 -34-12 -41-1 -42" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/></svg>
@@ -56,6 +56,8 @@ const { title, description, current, stage = 0, caption = '', art = 'plant' } = 
   .caption { position: absolute; z-index: 3; left: 0; right: 0; top: 7%; text-align: center; font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem); color: var(--shimul-deep); rotate: -2deg; padding-inline: 24px; transition: opacity 200ms ease; }
 
   .panel { min-width: 0; outline: none; }
+  /* a short card (sign in) sits in the middle of the scene's height instead of leaving the column empty below it */
+  .is-centered .panel { align-self: center; }
 
   @media (max-width: 900px) {
     .auth { grid-template-columns: 1fr; gap: 14px; padding-top: 86px; min-height: 0; align-content: start; }

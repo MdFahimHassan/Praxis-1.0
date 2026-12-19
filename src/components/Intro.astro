@@ -1,5 +1,5 @@
 ---
-// Cinematic intro: "BUCC R&D presents" on a dark forest screen, then dawn breaks, the Praxis logo grows itself
+// Cinematic intro: "BUCC R&D presents" on a dark forest screen, then the forest warms through marigold into morning cream, the Praxis logo grows itself
 // (drop, seed, stem, leaves, the P, the shimul bloom), and the golden seed opens like a sunrise into the landing page.
 // About 8 seconds, plays once per browser session (open the site with ?intro to replay it). src/scripts/intro.ts runs it.
 // Logo paths live in src/data/logo.json; the words come from landing.json so copy stays in one place.
@@ -53,6 +53,7 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
     <div class="cx-motes" aria-hidden="true">
       {motes.map((m) => <i class={m.big ? 'big' : undefined} style={`--x:${m.x}%;--s:${m.s}px;--t:${m.t}s;--d:${m.d}s;--c:var(${m.c})`}></i>)}
     </div>
+    <div class="cx-wash" aria-hidden="true"></div>
     <div class="cx-dawn" aria-hidden="true"></div>
 
     <div class="cx-title">
@@ -127,6 +128,9 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
 <style is:global>
   .cx { display: none; position: fixed; inset: 0; z-index: 100; --lh: min(47svh, 420px, 92vw); }
   html.intro-on .cx { display: block; }
+  /* phones: about 15% smaller than before (it used to nearly fill the width) */
+  /* the logo is top-heavy (big mark, light wordmark), so the stack sits a touch low to centre the visual weight, not the box */
+  @media (max-width: 700px) { .cx { --lh: min(40svh, 357px, 78vw); } .cx-stack { translate: 0 2.5svh; } }
   @media (max-height: 520px) { .cx { --lh: min(34svh, 400px, 92vw); } }
 
   .cx-cover { position: absolute; inset: 0; overflow: hidden; touch-action: none;
@@ -149,8 +153,11 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
   @keyframes cx-mote { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: .75; } 60% { opacity: .5; } 100% { transform: translate3d(5vw, -108svh, 0); opacity: 0; } }
   @media (max-width: 700px) { .cx-motes i:nth-child(n + 10) { display: none; } }
 
-  /* dawn: a disc of morning light grows from the middle of the screen; the script sizes it */
-  .cx-dawn { left: 50%; top: 50%; border-radius: 50%; translate: -50% -50%; scale: 0; opacity: 0; will-change: transform;
+  /* the forest warms to marigold, then the marigold lifts to cream: two soft cross-fades rather than a hard cut */
+  .cx-wash { inset: 0; opacity: 0; pointer-events: none;
+    background: radial-gradient(ellipse 90% 70% at 50% 54%, #FFDF98 0%, var(--marigold) 58%, #E39A22 100%); }
+  /* dawn: a disc of morning light, big enough to cover the screen from the middle; the script sizes it and fades it in */
+  .cx-dawn { left: 50%; top: 50%; border-radius: 50%; translate: -50% -50%; opacity: 0;
     background: radial-gradient(circle, var(--mist) 0 86%, #FBE3B0 93%, rgb(242 165 32 / 0) 100%); }
 
   .cx-title { inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(10px, 2.4vh, 20px); text-align: center; pointer-events: none; will-change: transform, opacity; }
@@ -183,9 +190,13 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
   /* the sunrise edge of the growing circle */
   .cx-rim { position: absolute; inset: 0; background: var(--marigold); opacity: 0; pointer-events: none; }
 
-  .cx-skip { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 10px 22px; border-radius: 999px; border: 1.5px solid rgb(243 246 234 / .45); background: transparent; color: var(--mist); font: 600 .95rem/1 var(--body); cursor: pointer; opacity: .85; mix-blend-mode: normal; transition: color .4s, border-color .4s; }
-  .cx-skip.on-light { color: var(--forest); border-color: rgb(23 53 31 / .35); }
-  .cx-skip:hover { background: rgb(243 246 234 / .12); }
-  .cx-skip.on-light:hover { background: rgb(23 53 31 / .08); }
+  /* big enough to tap and to read: a solid-ish pill with a strong border on the dark frames, solid forest green on the cream ones */
+  .cx-skip { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 52px; padding: 15px 34px; border-radius: 999px;
+    border: 2px solid rgb(243 246 234 / .92); background: rgb(8 24 13 / .62); color: var(--mist); font: 700 1.1rem/1 var(--body); letter-spacing: .02em;
+    cursor: pointer; opacity: 1; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 4px 18px rgb(0 0 0 / .28);
+    transition: color .4s, border-color .4s, background-color .4s, box-shadow .4s; }
+  .cx-skip.on-light { color: var(--mist); background: var(--forest); border-color: var(--forest); box-shadow: 0 4px 16px rgb(23 53 31 / .28); }
+  .cx-skip:hover { background: rgb(243 246 234 / .22); }
+  .cx-skip.on-light:hover { background: var(--forest-soft, #21492C); }
   .cx-skip:focus-visible { outline: 2px solid var(--marigold); outline-offset: 3px; }
 </style>

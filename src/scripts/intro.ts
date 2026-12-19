@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 
-/* Cinematic intro: "BUCC R&D presents" -> dawn -> the logo grows itself -> the golden seed opens into the page.
+/* Cinematic intro: "BUCC R&D presents" -> forest warms through marigold into cream -> the logo grows itself -> the golden seed opens into the page.
    Markup and the "show once" check live in components/Intro.astro. The page loads underneath; nothing here waits for assets.
    Only transforms, opacity and one clip-path are animated, so it stays light on cheap phones. */
 
@@ -35,6 +35,7 @@ function run(root: HTMLElement) {
   const rim = one<HTMLElement>('.cx-rim');
   const skipBtn = one<HTMLButtonElement>('.cx-skip');
   const dawn = one<HTMLElement>('.cx-dawn');
+  const wash = one<HTMLElement>('.cx-wash');
   const grain = one<HTMLElement>('.cx-grain');
   const title = one<HTMLElement>('.cx-title');
 
@@ -139,16 +140,17 @@ function run(root: HTMLElement) {
     .to(q('.cx-ch'), { opacity: 1, y: 0, filter: 'blur(0px)', duration: .9, stagger: .075, ease: 'power3.out' }, .35)
     .to(q('.cx-rule'), { scaleX: 1, duration: .9, ease: 'power2.inOut' }, 1)
     .to(q('.cx-pres'), { opacity: 1, duration: .8, ease: 'sine.out' }, 1.3)
-    .to(title, { opacity: 0, filter: 'blur(5px)', duration: .6, ease: 'power1.in' }, 3.05);
+    .to(title, { opacity: 0, filter: 'blur(5px)', duration: .6, ease: 'power1.in' }, 2.85);
 
-  /* 2. dawn breaks: a disc of morning light spreads from the middle and the forest falls away */
-  tl.set(dawn, { opacity: 1 }, 3.1)
-    .to(dawn, { scale: 1, duration: 1.15, ease: 'power2.inOut' }, 3.1)
-    .to(q('.cx-motes, .cx-light, .cx-vig, .cx-hills'), { opacity: 0, duration: .8, ease: 'none' }, 3.6)
-    .call(() => skipBtn.classList.add('on-light'), undefined, 3.7);
+  /* 2. dawn breaks as a cross-fade: the dark forest warms to marigold, then the marigold lifts to morning cream.
+        The logo starts growing while the cream is still arriving, so there is no empty cream screen in between. */
+  tl.to(wash, { opacity: 1, duration: .75, ease: 'sine.inOut' }, 2.9)
+    .to(q('.cx-motes, .cx-light, .cx-vig, .cx-hills'), { opacity: 0, duration: .7, ease: 'none' }, 3.1)
+    .to(dawn, { opacity: 1, duration: .8, ease: 'sine.inOut' }, 3.5)
+    .call(() => skipBtn.classList.add('on-light'), undefined, 3.95);
 
   /* 3. the logo grows itself, the way the sample shows it */
-  const T = 3.65;
+  const T = 3.55;
   tl.fromTo(drop, { opacity: 1, scale: 0, y: -60, svgOrigin: '350 1110' }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'back.out(1.7)', immediateRender: false }, T)
     .fromTo(seed, { opacity: 1, scale: 0, svgOrigin: '373 1110' }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2.6)', immediateRender: false }, T + .4)
     .set(stem, { opacity: 1 }, T + .7)

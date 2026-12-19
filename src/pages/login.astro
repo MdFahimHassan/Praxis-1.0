@@ -2,9 +2,11 @@
 import Auth from '../layouts/Auth.astro';
 import GoogleButton from '../components/GoogleButton.astro';
 import a from '../data/accounts.json';
+import d from '../data/landing.json';
 const t = a.login;
+const mail = `mailto:${d.contact}?subject=${encodeURIComponent(t.mailSubject)}`;
 ---
-<Auth title="Sign in | Praxis 1.0" description="Sign in to Praxis 1.0 with your Google account." current="login" art="gate" stage={0} caption={t.caption}>
+<Auth title="Sign in | Praxis 1.0" description="Sign in to Praxis 1.0 with your Google account." current="login" art="gate" center stage={0} caption={t.caption}>
   <!-- shown while we check for an existing session -->
   <div class="card" data-view="loading" aria-busy="true">
     <div class="skel" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="b"></i></div>
@@ -19,6 +21,7 @@ const t = a.login;
     <div class="head">
       <GoogleButton label={t.button} next="/login" />
       <p class="alert" data-google-error role="alert" hidden></p>
+      <p class="small">{t.notListed} <a class="link" href={mail}>{t.notListedLink}</a></p>
     </div>
     <p class="small">{t.newHere} <a class="link" href="/register" data-gust-title="Join Praxis">{t.newLink}</a></p>
     <p class="preview-note" data-preview hidden></p>
