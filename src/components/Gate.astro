@@ -1,26 +1,113 @@
 ---
-// Login scene: a garden gate in a blossoming hedge, with the sunrise behind it.
+// Login scene: a garden gate in a leafy blossoming hedge, with the sunrise behind it.
 // data-stage on the svg: 0 gate closed, 1 gate open (script sets it when the Google button is pressed).
+// When the gate opens, a stone path is revealed that winds toward the sun and fades into its light.
 const { stage = 0 } = Astro.props;
+
+// everything below is drawn from a fixed seed, so the build never changes
+const rng = (seed: number) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const R = rng(5);
+const rr = (a: number, b: number) => a + (b - a) * R();
+const pick = <T,>(arr: T[]) => arr[Math.floor(R() * arr.length)];
+const f1 = (n: number) => +n.toFixed(1);
+
+// ---------- hedge ----------
+const top = (x: number) => 238 + 7 * Math.sin(x * .09 + 1) + 4 * Math.sin(x * .27);
+const SIDES: [number, number][] = [[-150, 146], [254, 420]];
+const GROUND = 346;
+const TONES = [
+  ['#93C96E', '#84BB63', '#78B25C'],
+  ['#68A650', '#5FA24B', '#58994A'],
+  ['#4C8C3F', '#52943F', '#468338'],
+  ['#3F7A36', '#37702F', '#346B2D'],
+  ['#2F6329', '#2B5C26', '#33692C'],
+];
+// six leaf angles in two sizes; each use is just a position and a colour
+const ANG = [-70, -35, 0, 35, 70, 105];
+let hedge = '';
+for (const [x0, x1] of SIDES) {
+  let d = `M${x0} 362L${x0} ${f1(top(x0))}`;
+  for (let x = x0; x <= x1; x += 4) d += `L${x} ${f1(top(x))}`;
+  d += `L${x1} 362Z`;
+  hedge += `<path d="${d}" fill="#2D5E28"/>`;
+}
+type L = { y: number; s: string };
+const leaves: L[] = [];
+for (const [x0, x1] of SIDES) {
+  const n = Math.round(((x1 - x0) * 105) / 150); // about one leaf for every 150 square units
+  for (let i = 0; i < n; i++) {
+    const x = rr(x0, x1), tp = top(x), dd = Math.pow(R(), 1.15), y = tp - 4 + dd * (GROUND - tp + 4);
+    const depth = Math.min(1, Math.max(0, (y - tp) / (GROUND - tp)));
+    const tone = TONES[Math.min(4, Math.floor(depth * 4.4 + rr(-.5, .5)))] ?? TONES[4];
+    leaves.push({ y, s: `<use href="#gl${Math.floor(R() * 6)}${R() < .4 ? 'b' : 'a'}" x="${f1(x)}" y="${f1(y)}" fill="${pick(tone)}"/>` });
+  }
+  for (let i = 0; i < Math.round((x1 - x0) / 3.2); i++) { // a bright fringe of new leaves along the top edge
+    const x = rr(x0, x1), y = top(x) + rr(-5, 4);
+    leaves.push({ y: y + 100, s: `<use href="#gl${Math.floor(R() * 6)}a" x="${f1(x)}" y="${f1(y)}" fill="${pick(TONES[0])}"/>` });
+  }
+}
+leaves.sort((a, b) => a.y - b.y);
+const leafMarkup = leaves.map((l) => l.s).join('');
+
+// blossoms, buds and a few small Shimul blooms scattered through the foliage
+let blossoms = '';
+for (const [x0, x1] of SIDES) {
+  const n = Math.round((x1 - x0) / 7);
+  for (let i = 0; i < n; i++) {
+    const x = rr(x0, x1), y = rr(top(x) + 9, GROUND - 26), c = pick(['#F4B6C2', '#F9D3DA', '#FFF4EE', '#F4B6C2']);
+    blossoms += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr(2.6, 3.8))}" fill="${c}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="1.1" fill="#F2A51F"/>`;
+    if (R() < .3) blossoms += `<circle cx="${f1(x + rr(-6, 6))}" cy="${f1(y + rr(-5, 5))}" r="1.8" fill="#E98FA3"/>`;
+  }
+}
+const shimul = [[60, 262], [108, 286], [-40, 270], [306, 262], [346, 288], [392, 268]]
+  .map(([x, y]) => `<use href="#k-bloom" x="${x - 9}" y="${y - 9}" width="${R() < .5 ? 18 : 15}" height="${R() < .5 ? 18 : 15}"/>`).join('');
+
+// ---------- the path beyond the gate: a stone path winding toward the sun, fading as it gets there ----------
+const C: [number, number][] = [[202, 328], [207, 300], [217, 274], [200, 240]];
+const pt = (t: number): [number, number] => {
+  const u = 1 - t;
+  return [u * u * u * C[0][0] + 3 * u * u * t * C[1][0] + 3 * u * t * t * C[2][0] + t * t * t * C[3][0], u * u * u * C[0][1] + 3 * u * u * t * C[1][1] + 3 * u * t * t * C[2][1] + t * t * t * C[3][1]];
+};
+const half = (t: number) => 34 * Math.pow(1 - t, 1.35) + 1.4;
+let leftE = '', rightE = '';
+const Ls: [number, number][] = [], Rs: [number, number][] = [];
+for (let i = 0; i <= 30; i++) { const t = i / 30, [x, y] = pt(t), h = half(t); Ls.push([x - h, y]); Rs.push([x + h, y]); }
+const pathD = 'M' + Ls.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L') + 'L' + Rs.reverse().map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L') + 'Z';
+let stones = '';
+for (const t of [.04, .13, .23, .34, .45, .56, .67, .78]) {
+  const [x, y] = pt(t), rx = half(t) * .62, ry = Math.max(.9, rx * .34);
+  stones += `<ellipse cx="${f1(x + rr(-2, 2) * (1 - t))}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#DCC999" stroke="#BFA878" stroke-width=".6"/><ellipse cx="${f1(x)}" cy="${f1(y - ry * .25)}" rx="${f1(rx * .8)}" ry="${f1(ry * .55)}" fill="#EEDFB6" opacity=".8"/>`;
+}
+let verge = '';
+for (let i = 0; i < 46; i++) { // pebbles, grass tufts and tiny wildflowers along both edges
+  const t = rr(0, .86), [x, y] = pt(t), h = half(t), side = R() < .5 ? -1 : 1, ex = x + side * (h + rr(.5, 4)), sc = .35 + (1 - t) * .75;
+  if (R() < .22) { verge += `<ellipse cx="${f1(x + side * (h - rr(0, 3)))}" cy="${f1(y)}" rx="${f1(1.6 * sc + .4)}" ry="${f1(.9 * sc + .2)}" fill="#C9B27C"/>`; continue; }
+  for (let b = 0; b < 3; b++) verge += `<path d="M${f1(ex + b * 1.6 * sc)} ${f1(y)}q${f1(rr(-1.5, 1.5))} ${f1(-5 * sc)} ${f1(rr(-2, 2.5) * sc)} ${f1(-rr(8, 13) * sc)}" stroke="${pick(['#5FA24B', '#4C8C3F', '#78B25C'])}" stroke-width="${f1(1.3 * sc + .3)}" stroke-linecap="round" fill="none"/>`;
+  if (R() < .35) verge += `<circle cx="${f1(ex + rr(-2, 3))}" cy="${f1(y - rr(8, 12) * sc)}" r="${f1(1.5 * sc + .5)}" fill="${pick(['#FFF4EE', '#F6C945', '#F4B6C2'])}"/>`;
+}
 ---
 <svg class="gate" data-stage={stage} viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <radialGradient id="gate-glow"><stop offset="0" stop-color="#FFE3A0" stop-opacity=".95"/><stop offset="1" stop-color="#FFE3A0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gate-path" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="238"><stop offset="0" stop-color="#EBD9B0"/><stop offset=".6" stop-color="#F2E2B8"/><stop offset="1" stop-color="#FFE9B0"/></linearGradient>
+    <linearGradient id="gate-fade" gradientUnits="userSpaceOnUse" x1="0" y1="334" x2="0" y2="236"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <mask id="gate-mask" maskUnits="userSpaceOnUse" x="100" y="230" width="200" height="110"><rect x="100" y="230" width="200" height="110" fill="url(#gate-fade)"/></mask>
+    <g set:html={ANG.map((a) => `<path id="gl${ANG.indexOf(a)}a" d="M0 0C3-4.4 10-4.4 14 0C10 4.4 3 4.4 0 0Z" transform="rotate(${a})"/><path id="gl${ANG.indexOf(a)}b" d="M0 0C4-6 13-6 19 0C13 6 4 6 0 0Z" transform="rotate(${a + 12})"/>`).join('')} />
   </defs>
   <g class="rig">
-    <!-- hedge on both sides of the gate -->
-    <rect x="-400" y="252" width="545" height="110" fill="#4C8C3F"/>
-    <rect x="255" y="252" width="545" height="110" fill="#4C8C3F"/>
-    <circle cx="-215" cy="242" r="37" fill="#68A650"/><circle cx="-174" cy="245" r="34" fill="#4C8C3F"/><circle cx="-133" cy="248" r="31" fill="#5A9A47"/><circle cx="-92" cy="251" r="36" fill="#3F7A36"/><circle cx="-51" cy="254" r="33" fill="#68A650"/><circle cx="-10" cy="236" r="30" fill="#4C8C3F"/><circle cx="40" cy="239" r="35" fill="#5A9A47"/><circle cx="81" cy="242" r="32" fill="#3F7A36"/><circle cx="122" cy="245" r="37" fill="#68A650"/><circle cx="286" cy="236" r="33" fill="#68A650"/><circle cx="327" cy="239" r="30" fill="#4C8C3F"/><circle cx="368" cy="242" r="35" fill="#5A9A47"/><circle cx="418" cy="245" r="32" fill="#3F7A36"/><circle cx="459" cy="248" r="37" fill="#68A650"/><circle cx="500" cy="251" r="34" fill="#4C8C3F"/><circle cx="541" cy="254" r="31" fill="#5A9A47"/><circle cx="582" cy="236" r="36" fill="#3F7A36"/><circle cx="623" cy="239" r="33" fill="#68A650"/>
-    <circle cx="30" cy="246" r="4.2" fill="#F4B6C2"/><circle cx="30" cy="246" r="1.5" fill="#F2A51F"/><circle cx="62" cy="232" r="4.2" fill="#F4B6C2"/><circle cx="62" cy="232" r="1.5" fill="#F2A51F"/><circle cx="98" cy="244" r="4.2" fill="#F4B6C2"/><circle cx="98" cy="244" r="1.5" fill="#F2A51F"/><circle cx="120" cy="258" r="4.2" fill="#F4B6C2"/><circle cx="120" cy="258" r="1.5" fill="#F2A51F"/><circle cx="22" cy="272" r="4.2" fill="#F4B6C2"/><circle cx="22" cy="272" r="1.5" fill="#F2A51F"/><circle cx="80" cy="268" r="4.2" fill="#F4B6C2"/><circle cx="80" cy="268" r="1.5" fill="#F2A51F"/><circle cx="270" cy="250" r="4.2" fill="#F4B6C2"/><circle cx="270" cy="250" r="1.5" fill="#F2A51F"/><circle cx="305" cy="236" r="4.2" fill="#F4B6C2"/><circle cx="305" cy="236" r="1.5" fill="#F2A51F"/><circle cx="338" cy="248" r="4.2" fill="#F4B6C2"/><circle cx="338" cy="248" r="1.5" fill="#F2A51F"/><circle cx="372" cy="240" r="4.2" fill="#F4B6C2"/><circle cx="372" cy="240" r="1.5" fill="#F2A51F"/><circle cx="392" cy="262" r="4.2" fill="#F4B6C2"/><circle cx="392" cy="262" r="1.5" fill="#F2A51F"/><circle cx="318" cy="270" r="4.2" fill="#F4B6C2"/><circle cx="318" cy="270" r="1.5" fill="#F2A51F"/><circle cx="284" cy="268" r="4.2" fill="#F4B6C2"/><circle cx="284" cy="268" r="1.5" fill="#F2A51F"/><circle cx="-30" cy="250" r="4.2" fill="#F4B6C2"/><circle cx="-30" cy="250" r="1.5" fill="#F2A51F"/><circle cx="430" cy="252" r="4.2" fill="#F4B6C2"/><circle cx="430" cy="252" r="1.5" fill="#F2A51F"/>
-    <use href="#k-bloom" x="62" y="250" width="20" height="20"/>
-    <use href="#k-bloom" x="96" y="276" width="16" height="16"/>
-    <use href="#k-bloom" x="304" y="256" width="18" height="18"/>
-    <use href="#k-bloom" x="338" y="282" width="15" height="15"/>
+    <!-- the hedge: a dark mass with layers of leaves on top, lighter toward the sunlit top edge -->
+    <g set:html={hedge} />
+    <g set:html={leafMarkup} />
+    <g set:html={blossoms} />
+    <g set:html={shimul} />
 
-    <!-- the path beyond the gate and the light that spills through -->
-    <path d="M186 336C189 306 195 282 198 258L204 258C207 282 213 306 216 336Z" fill="#EBD9B0"/>
-    <ellipse class="glow" cx="200" cy="270" rx="52" ry="78" fill="url(#gate-glow)"/>
+    <!-- the stone path beyond the gate, winding toward the sun and fading into its light -->
+    <g class="way" mask="url(#gate-mask)">
+      <path d={pathD} fill="url(#gate-path)" stroke="#C9B27C" stroke-opacity=".5" stroke-width=".7" stroke-linejoin="round"/>
+      <g set:html={stones} />
+      <g set:html={verge} />
+    </g>
+    <ellipse class="glow" cx="200" cy="262" rx="58" ry="86" fill="url(#gate-glow)"/>
 
     <!-- the door swings away from its hinge on the left post -->
     <g class="door">
@@ -28,15 +115,20 @@ const { stage = 0 } = Astro.props;
       <path d="M160 228L166 216L172 228V322H160Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/><path d="M177 232L183 222L189 232V322H177Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/><path d="M194 228L200 216L206 228V322H194Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/><path d="M211 232L217 222L223 232V322H211Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/><path d="M228 228L234 216L240 228V322H228Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/>
       <rect x="160" y="232" width="80" height="12" rx="2" fill="#A07E50"/>
       <rect x="160" y="290" width="80" height="12" rx="2" fill="#A07E50"/>
-      <circle cx="231" cy="266" r="4" fill="#5E4528"/>
+      <!-- iron hinge straps, nails and a latch -->
+      <rect x="160" y="234" width="24" height="8" rx="2" fill="#4A3A2A"/><rect x="160" y="292" width="24" height="8" rx="2" fill="#4A3A2A"/>
+      <g fill="#8C7A62"><circle cx="166" cy="238" r="1.4"/><circle cx="176" cy="238" r="1.4"/><circle cx="166" cy="296" r="1.4"/><circle cx="176" cy="296" r="1.4"/><circle cx="230" cy="238" r="1.2"/><circle cx="230" cy="296" r="1.2"/></g>
+      <rect x="222" y="262" width="14" height="4" rx="2" fill="#4A3A2A"/>
+      <circle cx="231" cy="266" r="3.4" fill="#5E4528"/>
     </g>
 
-    <!-- posts, with blooms on top -->
+    <!-- posts -->
     <rect x="140" y="178" width="20" height="162" rx="3" fill="#8A6A43"/>
     <rect x="240" y="178" width="20" height="162" rx="3" fill="#8A6A43"/>
     <rect x="136" y="170" width="28" height="14" rx="5" fill="#A07E50"/>
     <rect x="236" y="170" width="28" height="14" rx="5" fill="#A07E50"/>
     <g fill="#fff" opacity=".18"><rect x="143" y="186" width="4" height="150" rx="2"/><rect x="243" y="186" width="4" height="150" rx="2"/></g>
+    <g stroke="#6E4C2D" stroke-width=".8" opacity=".5"><path d="M146 200v40M152 210v50M154 262v30"/><path d="M246 196v44M252 216v46M248 266v34"/></g>
   </g>
 </svg>
 <style>
@@ -44,10 +136,11 @@ const { stage = 0 } = Astro.props;
   .rig { transform-origin: 200px 336px; transform: scale(1.12); }
   .door { transform-origin: 160px 270px; transition: transform 1s cubic-bezier(.5, 0, .2, 1) .25s; }
   .glow { opacity: 0; transition: opacity 900ms ease .3s; }
+  .way { opacity: .3; transition: opacity 1s ease .35s; }
   .gate[data-stage="1"] .door { transform: scaleX(.2) skewY(-6deg); }
-  .gate[data-stage="1"] .glow { opacity: 1; }
-  .gate.snap .door, .gate.snap .glow { transition: none; }
+  .gate[data-stage="1"] .glow, .gate[data-stage="1"] .way { opacity: 1; }
+  .gate.snap .door, .gate.snap .glow, .gate.snap .way { transition: none; }
   /* on phones the strip is short and the caption sits top left, so the gate moves right and down */
   @media (max-width: 900px) { .rig { transform: translate(78px, 46px); } }
-  @media (prefers-reduced-motion: reduce) { .door, .glow { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .door, .glow, .way { transition: none; } }
 </style>
