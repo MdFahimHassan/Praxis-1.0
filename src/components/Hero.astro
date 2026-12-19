@@ -23,7 +23,7 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
       </div>
     </div>
     <div class="packet-slot">
-      <div class="packet" data-countdown data-open={d.launch.regOpen} data-close={d.launch.regClose} data-start={d.launch.date}>
+      <div class="packet" data-countdown data-open={d.launch.regOpen} data-close={d.launch.regClose} data-start={d.launch.date} data-force-open={d.launch.forceOpen ? "" : undefined}>
         <div class="crimp"></div>
         <svg class="art" viewBox="-110 -105 220 200" aria-hidden="true">
           <circle r="92" fill="#F4B6C2" fill-opacity=".45"/>

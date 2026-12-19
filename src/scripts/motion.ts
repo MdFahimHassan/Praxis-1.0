@@ -8,12 +8,14 @@ gsap.registerPlugin(ScrollTrigger);
 const clock = document.querySelector<HTMLElement>('[data-countdown]');
 if (clock) {
   const { open, close, start } = clock.dataset;
+  const forceOpen = 'forceOpen' in clock.dataset; // TEMP: registration forced open, remove launch.forceOpen in landing.json to restore the dates
   const [o, c, st] = [open, close, start].map((x) => new Date(x!).getTime());
   const timer = clock.querySelector<HTMLElement>('.clock')!;
   const note = clock.querySelector('[data-sow]')!;
   const tick = () => {
     const now = Date.now();
     const [text, target, label, href] =
+      forceOpen ? ['Registration is open', 0, 'Register now', '/register'] :
       now < o ? ['Registration opens in', o, 'Registration opens 19 Jan', '#dates'] :
       now <= c ? ['Registration closes in', c, 'Register now', '/register'] :
       now < st ? ['Week 1 begins in', st, 'Registration closed', '#dates'] :
