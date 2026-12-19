@@ -45,6 +45,15 @@ npm run preview  # serve the built site
 | Favicon, touch icon, share image | `public/` (`favicon.svg`, `apple-touch-icon.png`, `og-image.png`, `icon-512.png`) |
 | Illustrations | `src/components/Kit.astro`, `src/components/Plant.astro` |
 
+## Page transition (gust)
+
+Moving between the public site, the account pages and the portal plays a ~1.9 s "gust": a leaf leads a wall of sakura petals across the screen, a blossom mist covers the page while it loads, then lifts. Code: `src/scripts/gust.ts` (animation and click handling), the small script in `src/layouts/Base.astro` plus `.gust` / `gust-in` rules in `src/styles/global.css` (no flash on the new page), `src/scripts/petal-sprites.ts` (shared petal and leaf sprites).
+
+- Which routes gust: `groupOf` in `gust.ts`. Login, register and waiting do not gust between themselves; sign-out always does.
+- A link's cover title comes from `data-gust-title`, otherwise its text. Add `data-no-gust` to a link (or its parent) to skip the effect.
+- In scripts, use `go(url, title, { replace, force })` from `gust.ts` instead of `location.assign`.
+- Reduced motion turns it off. Back/forward never plays it.
+
 ## The intro
 
 When the site opens, a ~7.5 second intro plays: "BUCC R&D presents" in a dark forest, dawn breaks, the Praxis logo grows itself, then the golden seed opens like a sunrise into the landing page.

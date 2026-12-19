@@ -20,7 +20,7 @@ const t = a.login;
       <GoogleButton label={t.button} next="/login" />
       <p class="alert" data-google-error role="alert" hidden></p>
     </div>
-    <p class="small">{t.newHere} <a class="link" href="/register">{t.newLink}</a></p>
+    <p class="small">{t.newHere} <a class="link" href="/register" data-gust-title="Join Praxis">{t.newLink}</a></p>
     <p class="preview-note" data-preview hidden></p>
   </section>
 
@@ -30,7 +30,8 @@ const t = a.login;
 </Auth>
 <script>
   import { auth, pathFor } from '../lib/auth';
-  import { showView, wireGoogle, showPreviewNote, setPlant, reduced } from '../scripts/auth-ui';
+  import { showView, wireGoogle, showPreviewNote, setPlant, reduced, gustTitle } from '../scripts/auth-ui';
+  import { go } from '../scripts/gust';
   import a from '../data/accounts.json';
 
   const FLAG = 'praxis.gate-open';
@@ -57,6 +58,7 @@ const t = a.login;
     }
     if (!comingIn) setPlant(1, a.login.opening);
     await new Promise((r) => setTimeout(r, reduced() ? 0 : comingIn ? 500 : 1100));
-    location.replace(pathFor(s.status));
+    const to = pathFor(s.status);
+    go(to, gustTitle(to), { replace: true }); // signed in: the gust carries people into the portal; login, register and waiting just load
   }).catch(() => showView('signin'));
 </script>

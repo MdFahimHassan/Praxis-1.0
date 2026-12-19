@@ -1,32 +1,9 @@
 /* Drifting sakura petals for the left scene box on the login, register and waiting pages.
  * Same sprite and motion as the landing page (see Ambient.astro): notched heart-shaped petals that drift left to right,
  * sway, tumble and turn edge-on. They live in a canvas that is clipped by the scene's rounded corners. */
-type Petal = { x: number; y: number; s: number; v: number; a: number; c: number };
+import { petalSprites } from './petal-sprites';
 
-const sprites = (): HTMLCanvasElement[] =>
-  ['#FFC9D6', '#F7A8BD'].map((tip) => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 72;
-    const g = c.getContext('2d')!;
-    g.translate(36, 36);
-    g.scale(32, 32);
-    const body = new Path2D('M0 -1C.78 -.96 .96 .15 .13 .94L0 .74L-.13 .94C-.96 .15 -.78 -.96 0 -1Z');
-    const fill = g.createLinearGradient(0, -1, 0, 1);
-    fill.addColorStop(0, tip);
-    fill.addColorStop(.7, '#F28BA6');
-    fill.addColorStop(1, '#D9577D');
-    g.fillStyle = fill;
-    g.fill(body);
-    g.strokeStyle = 'rgba(160,40,80,.3)';
-    g.lineWidth = .05;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(0, .66); g.quadraticCurveTo(-.04, 0, 0, -.55);
-    g.moveTo(0, .5); g.quadraticCurveTo(.3, 0, .38, -.45);
-    g.moveTo(0, .5); g.quadraticCurveTo(-.3, 0, -.38, -.45);
-    g.stroke();
-    return c;
-  });
+type Petal = { x: number; y: number; s: number; v: number; a: number; c: number };
 
 export function scenePetals(scene: HTMLElement) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // calm mode: no moving petals, like the landing page
@@ -36,7 +13,7 @@ export function scenePetals(scene: HTMLElement) {
   canvas.setAttribute('aria-hidden', 'true');
   scene.insertBefore(canvas, scene.querySelector('[data-caption]')); // under the handwritten caption, over the picture
   const ctx = canvas.getContext('2d')!;
-  const art = sprites();
+  const art = petalSprites();
   let w = 0, h = 0, petals: Petal[] = [], raf = 0, last = 0, visible = true;
 
   const spawn = (x: number): Petal => ({

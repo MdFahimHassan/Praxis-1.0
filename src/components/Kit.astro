@@ -2,7 +2,7 @@
 // The illustration kit. Every scene on the page is composed from these symbols.
 import Bloom from './Bloom.astro';
 // Leaf: pointed tip, widest a third of the way up, one side a little fuller than the other.
-const leaf = 'M0 0C5 -17 24 -31 50 -29C72 -27 90 -15 100 -1C89 8 70 23 47 28C23 32 5 17 0 0Z';
+import { LEAF_PATH as leaf } from '../scripts/petal-sprites';
 const fold = 'M0 0C34 -5 68 -5 100 -1C89 8 70 23 47 28C23 32 5 17 0 0Z'; // the lower half sits a shade deeper
 // side veins: they leave the midrib at a slant and sweep toward the tip, longer in the middle of the leaf
 const mid = (x: number) => -5.2 * Math.sin((Math.PI * x) / 100);

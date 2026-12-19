@@ -1,5 +1,6 @@
 /* Small helpers shared by the account pages. */
 import { auth } from '../lib/auth';
+import { go } from './gust';
 
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 export const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(sel));
@@ -61,5 +62,8 @@ export function showPreviewNote(text: string) {
 
 export async function signOutAndGo(path = '/login') {
   await auth.signOut();
-  location.assign(path);
+  go(path, 'See you soon', { force: true }); // sign-out always gets the gust, even from waiting to login
 }
+
+/** Where each status goes, and the word shown on the cover while it loads. */
+export const gustTitle = (path: string) => (path === '/dashboard' ? 'Your garden' : path === '/register' ? 'Join Praxis' : path === '/waiting' ? 'Almost there' : 'Welcome back');

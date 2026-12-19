@@ -78,6 +78,22 @@ Frontend is built and clickable. Google sign-in and saving are simulated by `src
 - [ ] Gate submission + status
 - [ ] Mentor note, team panel
 
+## Page transitions: gust
+A giant leaf leads a wall of sakura petals across the screen, a blossom mist covers the page, the next page loads underneath, then the mist wipes away and the petals carry on off the right edge (about 1.9 s: 0.9 s cover, 1.0 s reveal). The destination title ("Join Praxis", "Your garden") is shown in Young Serif while covered. Every page is still a full page load, so this is a cover and reveal handoff through `sessionStorage` (no router, GSAP / Ambient / intro are not re-initialised).
+- [x] `src/scripts/gust.ts` (imported once from `Base.astro`, so `Auth.astro` is covered too): click interception, phase A on the old page, phase B on the new page
+- [x] `src/scripts/petal-sprites.ts`: petal sprite moved here from `scene-petals.ts` (shared), plus the leaf path (also used by `Kit.astro`) and small green leaf sprites
+- [x] No flash: tiny inline script in `Base.astro` `<head>` + `html.gust-in body::before` in `global.css`; 3 s safety timer, so a page can never stay covered
+- [x] Skipped: modifier keys, `target=_blank`, `download`, mailto/tel, other origins, hash-only links on the same page, the current URL, anything inside `data-no-gust`
+- [x] Link title: `data-gust-title`, else the link text. Scripts use `go(url, title, { replace?, force? })` from `gust.ts` instead of `location.assign`
+- [x] prefers-reduced-motion: no gust at all. Escape cancels. Back/forward (also bfcache) never plays a reveal. If the intro is playing, no reveal
+- [x] Checked in Chrome at 1280x760 and 360x740: landing to register, waiting (approved) to dashboard, sign-out, back/forward, ctrl-click, reduced motion, Escape, Slow 3G, no console errors, no sideways scroll, axe 0 violations while the overlay is up
+
+Routes (`groupOf` in `gust.ts`): public = landing and anything else not listed, auth = `/login` `/register` `/waiting`, portal = `/dashboard` `/journey` `/week/*` `/library` `/shelter` `/garden` `/mentor` `/demo-day`.
+- Gust: public to auth, public to portal, auth to portal (for example "Go to dashboard", approved users sent on from login or register), and sign-out (always, even from waiting to login)
+- No gust: between login, register and waiting (they share the scene panel), and inside the portal once those pages exist
+- To change which routes gust, edit `groupOf` (one place)
+- [ ] Check on a real cheap Android phone
+
 ## Mentor `/mentor`
 - [ ] Review queue
 - [ ] Approve / send back with note

@@ -28,7 +28,7 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
       <GoogleButton label="Continue with Google" next="/register" />
       <p class="alert" data-google-error role="alert" hidden></p>
     </div>
-    <p class="small">Already registered? <a class="link" href="/login">Sign in</a></p>
+    <p class="small">Already registered? <a class="link" href="/login" data-gust-title="Welcome back">Sign in</a></p>
     <p class="preview-note" data-preview hidden></p>
   </section>
 
@@ -188,7 +188,8 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
 </Auth>
 <script>
   import { auth, pathFor, type Registration, type RoleId } from '../lib/auth';
-  import { $, $$, showView, setPlant, fill, reduced, wireGoogle, showPreviewNote, signOutAndGo } from '../scripts/auth-ui';
+  import { $, $$, showView, setPlant, fill, reduced, wireGoogle, showPreviewNote, signOutAndGo, gustTitle } from '../scripts/auth-ui';
+  import { go } from '../scripts/gust';
 
   const copy = JSON.parse(document.getElementById('reg-copy')!.textContent!);
   const form = $<HTMLFormElement>('#reg')!;
@@ -332,7 +333,7 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
   }
 
   auth.getState().then((s) => {
-    if (s.status === 'pending' || s.status === 'not-listed' || s.status === 'approved') return location.replace(pathFor(s.status));
+    if (s.status === 'pending' || s.status === 'not-listed' || s.status === 'approved') { const to = pathFor(s.status); return go(to, gustTitle(to), { replace: true }); }
     const w = windowState();
     if (w !== 'open') return showView(w);
     if (s.status === 'signed-out') return showView('signin');
