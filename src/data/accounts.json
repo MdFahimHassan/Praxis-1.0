@@ -1,0 +1,121 @@
+{
+  "login": {
+    "title": "Sign in to Praxis",
+    "intro": "Use the Google account that is on the BUCC R&D member list. There are no passwords to remember.",
+    "button": "Continue with Google",
+    "newHere": "New here?",
+    "newLink": "Register for Praxis 1.0",
+    "caption": "Good to see you again."
+  },
+  "register": {
+    "signinTitle": "Plant your seed",
+    "signinIntro": "Sign in with Google to start. The form takes about three minutes.",
+    "title": "Register for Praxis 1.0",
+    "intro": "Teams of three are balanced by role and skill, so honest answers help us build a good team. Praxis takes about 6 hours a week.",
+    "soon": {
+      "title": "Registration opens on {open}",
+      "text": "Come back then and plant your seed. Until then, the dates and the four-week plan are on the home page.",
+      "link": "See the dates"
+    },
+    "closed": {
+      "title": "Registration closed on {close}",
+      "text": "If you think you should be in, email us and we will look into it.",
+      "link": "Email the team"
+    },
+    "parts": {
+      "about": "About you",
+      "build": "How you build",
+      "time": "When you can work",
+      "send": "Before you send"
+    },
+    "fields": {
+      "name": { "label": "Full name", "hint": "As it appears on your student ID." },
+      "studentId": { "label": "University ID", "hint": "Letters and numbers only." },
+      "department": { "label": "Department", "placeholder": "e.g. CSE" },
+      "batch": { "label": "Batch or intake", "placeholder": "e.g. Spring 2025" },
+      "github": { "label": "GitHub username", "hint": "Your commits show what you contributed. No account yet? Make one at github.com first." },
+      "role": { "label": "Preferred role", "hint": "You can change your mind later. Admins balance teams after registration closes." },
+      "skill": { "label": "How much have you built?", "hint": "Pick the one that fits best. Nobody is graded on this." },
+      "slots": { "label": "When can you usually work?", "hint": "Praxis is three 2-hour sprints a week. Pick every slot that works, in Bangladesh time." }
+    },
+    "roleHints": {
+      "leaf": "Screens, buttons and the first impression",
+      "root": "Data, logic and the API behind every click",
+      "vine": "Tying it together, testing and the pitch",
+      "any": "Put me wherever the team needs me"
+    },
+    "skills": [
+      { "value": 1, "title": "Brand new", "text": "I have not built anything yet." },
+      { "value": 2, "title": "Learning the basics", "text": "I have followed tutorials or finished a course." },
+      { "value": 3, "title": "Built small things", "text": "I have made a few small projects." },
+      { "value": 4, "title": "Confident", "text": "I have shipped something other people could use." }
+    ],
+    "slots": [
+      { "value": "weekday-morning", "label": "Weekday mornings" },
+      { "value": "weekday-afternoon", "label": "Weekday afternoons" },
+      { "value": "weekday-evening", "label": "Weekday evenings" },
+      { "value": "late-night", "label": "Late nights" },
+      { "value": "weekend", "label": "Weekends" }
+    ],
+    "consent": {
+      "label": "I agree to share these details with BUCC R&D for Praxis 1.0.",
+      "summary": "What we collect and who sees it",
+      "body": "We collect your name, university ID, department, batch, GitHub username, role preference, skill level and availability. Admins and your assigned mentors can see all of it. Your teammates see your name, role and GitHub username. Your team name and project links appear in the Garden for signed-in members."
+    },
+    "progress": {
+      "none": "0 of 4 parts done",
+      "some": "{n} of 4 parts done",
+      "all": "All 4 parts done. Ready to send."
+    },
+    "captions": ["A seed, waiting.", "Roots come first.", "A shoot appears.", "Buds are forming.", "Ready to bloom."],
+    "submit": "Send my registration",
+    "submitting": "Sending",
+    "invalidSummary": "{n} to fix before you can send.",
+    "invalidSummaryOne": "1 to fix before you can send.",
+    "serverError": "We could not send your registration. Check your connection and try again.",
+    "errors": {
+      "name": "Enter your full name.",
+      "studentId": "Enter your university ID, using letters and numbers only.",
+      "department": "Enter your department, for example CSE.",
+      "batch": "Enter your batch or intake, for example Spring 2025.",
+      "github": "Enter your GitHub username, like octocat. Letters, numbers and single hyphens only.",
+      "role": "Choose a role, or pick No preference.",
+      "skill": "Choose the level that fits you best.",
+      "slots": "Pick at least one time slot.",
+      "consent": "Tick the box to continue."
+    }
+  },
+  "waiting": {
+    "pending": {
+      "title": "Registration received",
+      "text": "An admin is checking your email against the R&D member list. You will be approved before teams are announced on {teams}.",
+      "caption": "Roots are growing underground."
+    },
+    "notListed": {
+      "title": "This email is not on the member list",
+      "text": "You signed in as {email}. Praxis 1.0 is for BUCC R&D members. Try another Google account, or email us your name and university ID and we will check.",
+      "caption": "Wrong gate, right garden.",
+      "switch": "Use a different account",
+      "mail": "Email the team",
+      "mailSubject": "Praxis 1.0 access",
+      "mailBody": "Hi, I signed in to Praxis 1.0 with {email} but it is not on the member list.\n\nName:\nUniversity ID:\nDepartment and batch:"
+    },
+    "approved": {
+      "title": "You are in, {first}",
+      "text": "Your account is approved. Your team and mentor appear on your dashboard once teams are announced on {teams}.",
+      "caption": "The first shoot is up.",
+      "button": "Go to dashboard"
+    },
+    "steps": [
+      { "id": "sent", "title": "Registration sent", "text": "We have your answers." },
+      { "id": "approved", "title": "Approval", "text": "An admin checks you against the member list." },
+      { "id": "team", "title": "Team announced", "text": "Teams of three, balanced by role and skill." },
+      { "id": "week1", "title": "Week 1 begins", "text": "Setup, Git and your first deploy." }
+    ],
+    "check": "Check again",
+    "checking": "Checking",
+    "stillPending": "Still waiting for approval. Checked at {time}.",
+    "signOut": "Sign out"
+  },
+  "preview": "Preview mode: Google sign-in is simulated until the backend is connected."
+}

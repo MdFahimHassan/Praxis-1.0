@@ -1,0 +1,122 @@
+/*
+ * Auth seam for the account pages.
+ *
+ * The pages (/login, /register, /waiting) only talk to `auth` below. Today `auth` is a MOCK that keeps
+ * everything in this browser (localStorage), so the whole flow can be clicked through without a backend.
+ * To connect the real backend, write another object that satisfies `AuthClient` (see ACCOUNTS.md) and
+ * change the last line of this file. No page needs to change.
+ *
+ * Rules the real client must follow:
+ * - signInWithGoogle(returnTo) starts the Google flow and comes back to `returnTo` with a session.
+ *   It never resolves in the page: the browser is leaving. Pages call getState() on load instead.
+ * - getState() is the single source of truth for "who is this and where are they in the flow".
+ * - submitRegistration() may reject one field (for example a duplicate university ID) by returning
+ *   { ok: false, field, message }. The register page shows it under that field.
+ */
+
+export type Status = 'signed-out' | 'new' | 'pending' | 'not-listed' | 'approved';
+export type RoleId = 'leaf' | 'root' | 'vine' | 'any';
+
+export interface Profile { name: string; email: string }
+
+export interface Registration {
+  name: string;
+  studentId: string;
+  department: string;
+  batch: string;
+  github: string;
+  role: RoleId;
+  skill: 1 | 2 | 3 | 4;
+  availability: string[];
+}
+
+export interface AuthState {
+  /** signed-out: no session. new: signed in, no form yet. pending: form sent, waiting for an admin.
+   *  not-listed: email is not on the approved member list. approved: can use the portal. */
+  status: Status;
+  profile: Profile | null;
+  registration: Registration | null;
+}
+
+export type SubmitResult = { ok: true } | { ok: false; field?: keyof Registration; message: string };
+
+export interface AuthClient {
+  readonly mode: 'mock' | 'live';
+  getState(): Promise<AuthState>;
+  signInWithGoogle(returnTo: string): Promise<void>;
+  signOut(): Promise<void>;
+  submitRegistration(r: Registration): Promise<SubmitResult>;
+}
+
+/** Where each status belongs. Approved goes to the dashboard once /dashboard exists. */
+export function pathFor(status: Status): string {
+  switch (status) {
+    case 'signed-out': return '/login';
+    case 'new': return '/register';
+    case 'pending':
+    case 'not-listed': return '/waiting';
+    case 'approved': return '/dashboard';
+  }
+}
+
+/* ------------------------------------------------------------------ mock */
+
+const KEY = 'praxis.mock.v1';
+interface Saved { signedIn: boolean; registration: Registration | null }
+let memory: Saved = { signedIn: false, registration: null };
+
+function read(): Saved {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return { ...memory, ...JSON.parse(raw) };
+  } catch { /* storage blocked: fall back to memory */ }
+  return memory;
+}
+function write(next: Saved) {
+  memory = next;
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ }
+}
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const fakeProfile: Profile = { name: 'Test Student', email: 'test.student@example.com' };
+const fakeReg: Registration = {
+  name: 'Test Student', studentId: 'TEST0001', department: 'CSE', batch: 'Spring 2025',
+  github: 'octocat', role: 'any', skill: 2, availability: ['weekend'],
+};
+
+const mock: AuthClient = {
+  mode: 'mock',
+
+  async getState() {
+    await wait(120);
+    // Preview any screen: /waiting?state=pending | not-listed | approved, /register?state=new
+    const forced = new URLSearchParams(location.search).get('state') as Status | null;
+    if (forced && ['new', 'pending', 'not-listed', 'approved'].includes(forced)) {
+      return { status: forced, profile: fakeProfile, registration: forced === 'new' ? null : fakeReg };
+    }
+    const s = read();
+    if (!s.signedIn) return { status: 'signed-out', profile: null, registration: null };
+    return { status: s.registration ? 'pending' : 'new', profile: fakeProfile, registration: s.registration };
+  },
+
+  async signInWithGoogle(returnTo) {
+    await wait(700);
+    write({ ...read(), signedIn: true });
+    location.assign(returnTo);
+    return new Promise<void>(() => {}); // the page is leaving, like the real redirect
+  },
+
+  async signOut() {
+    await wait(150);
+    write({ signedIn: false, registration: null });
+  },
+
+  async submitRegistration(r) {
+    await wait(900);
+    write({ ...read(), registration: r });
+    return { ok: true };
+  },
+};
+
+/** Swap this line when the backend is ready: `export const auth: AuthClient = liveClient;` */
+export const auth: AuthClient = mock;

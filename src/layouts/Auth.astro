@@ -1,0 +1,69 @@
+---
+// Shell for every account page: nav, a calm garden scene on the left (with a plant that the page can grow), the page's card on the right.
+// The plant is controlled from script: set data-stage (0-4) on `.scene .plant` and the caption in `[data-caption]`.
+import Base from './Base.astro';
+import Kit from '../components/Kit.astro';
+import Nav from '../components/Nav.astro';
+import Plant from '../components/Plant.astro';
+import '../styles/auth.css';
+const { title, description, current, stage = 0, caption = '' } = Astro.props as {
+  title: string; description: string; current: 'login' | 'register' | 'waiting'; stage?: number; caption?: string;
+};
+---
+<Base title={title} description={description} noindex>
+  <a class="skip-link" href="#panel">Skip to the form</a>
+  <Kit />
+  <Nav current={current} />
+  <main class="auth wrap">
+    <aside class="scene" aria-hidden="true">
+      <div class="sky"></div>
+      <svg class="sun" viewBox="-100 -100 200 200"><circle r="96" fill="#F2A51F" fill-opacity=".16"/><circle r="70" fill="#F2A51F" fill-opacity=".28"/><circle r="47" fill="#F2A51F"/></svg>
+      <div class="petals">
+        {Array.from({ length: 7 }, (_, i) => <i style={`--x:${8 + (i * 29) % 80}%;--y:${(i * 31 + 8) % 46 + 6}%;--r:${i * 53}deg;--s:${.6 + (i % 4) * .16};--d:${-i * 1.7}s`}><b /></i>)}
+      </div>
+      <svg class="hill h1" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 150C220 40 420 50 640 130C880 220 1140 30 1440 96V260H0Z" fill="#DDE9C9"/></svg>
+      <svg class="hill h2" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 92C260 170 480 160 720 98C980 32 1220 40 1440 140V220H0Z" fill="#B9D29A"/></svg>
+      <div class="plant-slot"><Plant grow stage={stage} /></div>
+      <svg class="hill h3" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 64C300 10 540 20 760 58C1010 100 1230 96 1440 40V150H0Z" fill="#8DBA6E"/></svg>
+      <p class="caption hand" data-caption>{caption}</p>
+    </aside>
+    <div class="panel" id="panel" tabindex="-1">
+      <slot />
+    </div>
+  </main>
+</Base>
+<style>
+  .auth { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(20px, 3.5vw, 48px); align-items: start; padding-top: 92px; padding-bottom: clamp(32px, 5vw, 64px); min-height: 100svh; }
+
+  /* the scene: dawn sky, a low sun and three hills, with the plant standing in front of the far ones */
+  .scene { position: sticky; top: 88px; height: calc(100svh - 112px); min-height: 500px; max-height: 760px; border-radius: 32px; overflow: hidden; isolation: isolate; box-shadow: 0 30px 50px -36px rgb(23 53 31 / .5), 0 0 0 1px rgb(23 53 31 / .08); }
+  .sky { position: absolute; inset: 0; z-index: -3; background: linear-gradient(#F3F6EA 0%, #F8F0DF 42%, #FBE3D2 76%, #F8D4BF 100%); }
+  .sky::after { content: ''; position: absolute; inset: 0; opacity: .22; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .48 0 0 0 0 .34 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .sun { position: absolute; z-index: -2; width: 62%; left: 50%; translate: -50% 0; bottom: 16%; }
+  .hill { position: absolute; left: 0; width: 100%; display: block; }
+  .h1 { bottom: 0; height: 34%; z-index: -1; }
+  .h2 { bottom: 0; height: 24%; z-index: -1; }
+  .h3 { bottom: 0; height: 13%; z-index: 2; pointer-events: none; }
+  .plant-slot { position: absolute; z-index: 1; left: 50%; translate: -50% 0; bottom: 6%; width: min(62%, 320px); filter: drop-shadow(0 12px 10px rgb(122 86 52 / .22)); }
+  .caption { position: absolute; z-index: 3; left: 0; right: 0; top: 7%; text-align: center; font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem); color: var(--shimul-deep); rotate: -2deg; padding-inline: 24px; transition: opacity 200ms ease; }
+
+  .petals { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .petals i { position: absolute; left: var(--x); top: var(--y); }
+  .petals b { display: block; width: 15px; height: 22px; border-radius: 80% 10% 80% 10%; background: var(--blossom); rotate: var(--r); scale: var(--s); animation: drift 9s ease-in-out var(--d) infinite alternate; }
+  .petals i:nth-child(3n) b { background: var(--shimul); opacity: .7; animation-duration: 12s; }
+  @keyframes drift { to { transform: translate(12px, 26px) rotate(50deg); } }
+
+  .panel { min-width: 0; outline: none; }
+
+  @media (max-width: 900px) {
+    .auth { grid-template-columns: 1fr; gap: 14px; padding-top: 86px; }
+    .scene { position: relative; top: 0; height: 168px; min-height: 0; max-height: none; border-radius: 26px; }
+    .sun { width: 46%; bottom: 8%; }
+    .plant-slot { width: auto; height: 156px; bottom: 4%; }
+    .plant-slot :global(.plant) { height: 100%; width: auto; }
+    .caption { top: 10%; left: 0; right: 56%; text-align: left; padding-inline: 18px 0; font-size: 1.05rem; }
+    .petals { display: none; }
+    .h3 { height: 16%; }
+  }
+</style>

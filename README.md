@@ -8,7 +8,7 @@ Website for Praxis 1.0, a four-week online bootcamp by BUCC R&D where teams of t
 
 ## Status
 
-The landing page is built (first draft), with a cinematic intro that opens into it. Accounts, dashboard, week pages and the other routes are not built yet, so their links show a "Still growing" page. See [PROGRESS.md](PROGRESS.md).
+The landing page is built (first draft), with a cinematic intro that opens into it. The account screens (`/login`, `/register`, `/waiting`) are built as frontend with a simulated sign-in; see [ACCOUNTS.md](ACCOUNTS.md). Dashboard, week pages and the other routes are not built yet, so their links show a "Still growing" page. See [PROGRESS.md](PROGRESS.md).
 
 ## Tech stack
 
@@ -34,6 +34,9 @@ npm run preview  # serve the built site
 | I want to change | Edit |
 |---|---|
 | Text, launch date, nav links | `src/data/landing.json` |
+| Account page copy, form choices, error messages | `src/data/accounts.json` |
+| Sign-in and saving (backend seam) | `src/lib/auth.ts` |
+| Form and card styles | `src/styles/auth.css` |
 | Colours, fonts, spacing tokens | `src/styles/global.css` |
 | A section's layout | `src/components/<Section>.astro` |
 | Scroll animations | `src/scripts/motion.ts` |

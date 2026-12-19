@@ -1,0 +1,55 @@
+/* Small helpers shared by the account pages. */
+import { auth } from '../lib/auth';
+
+export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
+export const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(sel));
+
+/** Show exactly one `[data-view]` block and hide the rest. */
+export function showView(name: string) {
+  $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== name; });
+}
+
+/** Grow the scene's plant to a stage (0 seed ... 4 bloom) and change the handwritten caption beside it. */
+export function setPlant(stage: number, caption?: string) {
+  $('.scene .plant')?.setAttribute('data-stage', String(Math.max(0, Math.min(4, stage))));
+  const c = $('[data-caption]');
+  if (c && caption !== undefined && c.textContent !== caption) c.textContent = caption;
+}
+
+/** Fill {tokens} in a copy string. */
+export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+
+export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Wire every Google button on the page. Disables itself while the sign-in is in flight. */
+export function wireGoogle() {
+  $$<HTMLButtonElement>('[data-google]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      if (b.getAttribute('aria-busy') === 'true') return;
+      const label = $('[data-label]', b)!;
+      const before = label.textContent;
+      b.setAttribute('aria-busy', 'true');
+      label.textContent = 'Opening Google';
+      try {
+        // in preview mode keep ?preview=... so a reviewer lands back on the same screen
+        await auth.signInWithGoogle((b.dataset.next || '/login') + (auth.mode === 'mock' ? location.search : ''));
+      } catch {
+        b.removeAttribute('aria-busy');
+        label.textContent = before;
+        const err = $('[data-google-error]');
+        if (err) { err.hidden = false; err.textContent = 'Google sign-in did not open. Check your connection and try again.'; }
+      }
+    }),
+  );
+}
+
+/** Show the "preview mode" note on every page that has a [data-preview] slot, but only while the mock is active. */
+export function showPreviewNote(text: string) {
+  if (auth.mode !== 'mock') return;
+  $$('[data-preview]').forEach((n) => { n.hidden = false; n.textContent = text; });
+}
+
+export async function signOutAndGo(path = '/login') {
+  await auth.signOut();
+  location.assign(path);
+}

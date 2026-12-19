@@ -1,11 +1,13 @@
 ---
 // One plant, five stages. `from` marks the stage in which a part appears.
 // Static use: pass stage (0-4) and parts above it are hidden. Live use: motion.ts grows it with the scroll.
+// Grow use (accounts): every part is drawn, and the data-stage attribute on the svg decides which show. Change it from script.
 import Limb from './Limb.astro';
 import Bloom from './Bloom.astro';
 import { rng, sample, at as along, type Limb as L } from '../lib/organic';
-const { stage = 4, live = false, class: cls = '' } = Astro.props;
-const show = (n: number) => (!live && stage < n ? 'display:none' : undefined);
+const { stage = 4, live = false, grow = false, class: cls = '' } = Astro.props;
+const show = (n: number) => (!live && !grow && stage < n ? 'display:none' : undefined);
+const from = (n: number, until?: number) => (grow ? { 'data-from': n, 'data-until': until } : {});
 
 type Spec = L & { from: number; at: number; dur: number; kind: 'stem' | 'root'; id: string };
 const roots: Spec[] = [
@@ -38,25 +40,25 @@ const leaves = [
   [3, 199, 275, -160, .9], [3, 201, 240, -22, .9],
   [3, 112, 222, -120, .72], [3, 290, 180, -55, .72], [3, 140, 250, 168, .6], [3, 264, 212, 14, .6],
 ];
-const box = live ? '-12 -24 424 648' : ['0 330 400 270', '0 330 400 270', '0 270 400 330', '0 110 400 490', '0 0 400 600'][stage];
+const box = grow ? '0 0 400 600' : live ? '-12 -24 424 648' : ['0 330 400 270', '0 330 400 270', '0 270 400 330', '0 110 400 490', '0 0 400 600'][stage];
 const tips = [[93, 176], [310, 132], [202, 86]];
 const lp = (s: Spec) => ({ b: s.b, w0: s.w0, w1: s.w1, wobble: s.wobble, seed: s.seed, kind: s.kind, at: s.at, dur: s.dur, p: live ? 0 : 1 });
 ---
-<svg class={`plant ${cls}`} viewBox={box} aria-hidden="true">
+<svg class={`plant ${cls}`} viewBox={box} aria-hidden="true" data-grow={grow ? '' : undefined} data-stage={grow ? stage : undefined}>
   <path d="M10 432C90 408 150 420 200 424C270 430 330 408 390 428V572C390 587 377 600 362 600H38C23 600 10 587 10 572Z" fill="#D9C79F" stroke="#BFA777" stroke-width="3" stroke-linejoin="round"/>
   <path d="M10 470C110 452 290 486 390 462" fill="none" stroke="#7A5634" stroke-opacity=".18" stroke-width="3"/>
   <path d="M10 530C130 512 270 548 390 522" fill="none" stroke="#7A5634" stroke-opacity=".18" stroke-width="3"/>
-  <g class="roots" style={show(1)}>
+  <g class="roots" style={show(1)} {...from(1)}>
     {[...roots, ...forks].map((s) => <Limb {...lp(s)} class="rt"/>)}
   </g>
-  <use class="seed" href="#k-seed" x="178" y="405" width="44" height="58" style={!live && stage >= 2 ? 'display:none' : undefined}/>
+  <use class="seed" href="#k-seed" x="178" y="405" width="44" height="58" style={!live && !grow && stage >= 2 ? 'display:none' : undefined} {...(grow ? { 'data-until': 1 } : {})}/>
   <g class="stems">
     {stems.map((s) => (
-      <g style={show(s.from)}><Limb {...lp(s)} class={s.id === 's1' ? 'stem1' : 'stem2'}/></g>
+      <g style={show(s.from)} {...from(s.from)}><Limb {...lp(s)} class={s.id === 's1' ? 'stem1' : 'stem2'}/></g>
     ))}
   </g>
   {leaves.map(([from, x, y, rot, s], i) => (
-    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} style={show(from as number)}>
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} style={show(from as number)} {...(grow ? { 'data-from': from } : {})}>
       <g class={`pop leaf-${from}`}>
         <g class="sway" style={`--d:${(-(i * 0.9 + x * .004)).toFixed(2)}s;--t:${(3.4 + (i % 3) * .6).toFixed(1)}s`}>
           <use href="#k-leaf" x="0" y="-27" width="90" height="54" color={(rot as number) < -90 || (rot as number) > 90 ? '#4C8C3F' : '#6FA354'} />
@@ -64,13 +66,13 @@ const lp = (s: Spec) => ({ b: s.b, w0: s.w0, w1: s.w1, wobble: s.wobble, seed: s
       </g>
     </g>
   ))}
-  {stage < 4 || live ? tips.map(([x, y]) => (
-    <g transform={`translate(${x} ${y})`} style={show(3)}>
+  {stage < 4 || live || grow ? tips.map(([x, y]) => (
+    <g transform={`translate(${x} ${y})`} style={show(3)} {...from(3, 3)}>
       <g class="pop bud"><use href="#k-bud" x="-24" y="-48" width="48" height="64"/></g>
     </g>
   )) : null}
   {tips.map(([x, y], i) => (
-    <g transform={`translate(${x} ${y - 12}) rotate(${i * 25})`} style={show(4)}>
+    <g transform={`translate(${x} ${y - 12}) rotate(${i * 25})`} style={show(4)} {...from(4)}>
       <g class="pop bloom">
         {live
           ? <g transform="translate(0 0) scale(1.13)"><g class="breathe" style={`--d:${-i * 1.7}s`}><Bloom /></g></g>
@@ -83,4 +85,20 @@ const lp = (s: Spec) => ({ b: s.b, w0: s.w0, w1: s.w1, wobble: s.wobble, seed: s
   .plant { display: block; width: 100%; height: auto; overflow: visible; }
   .pop { transform-box: fill-box; transform-origin: center; }
   .leaf-2, .leaf-3 { transform-origin: 0% 50%; }
+</style>
+<style is:global>
+  /* Grow mode: parts before their stage are faded out and the flowers and leaves spring open when their stage arrives. */
+  .plant[data-grow] [data-from] { transition: opacity 420ms ease, visibility 0s; }
+  .plant[data-grow] .pop { transition: scale 700ms var(--spring); }
+  .plant[data-stage="0"] :is([data-from="1"], [data-from="2"], [data-from="3"], [data-from="4"]),
+  .plant[data-stage="1"] :is([data-from="2"], [data-from="3"], [data-from="4"]),
+  .plant[data-stage="2"] :is([data-from="3"], [data-from="4"]),
+  .plant[data-stage="3"] [data-from="4"],
+  .plant:is([data-stage="2"], [data-stage="3"], [data-stage="4"]) [data-until="1"],
+  .plant[data-stage="4"] [data-until="3"] { opacity: 0; visibility: hidden; transition: opacity 240ms ease, visibility 0s 240ms; }
+  .plant[data-stage="0"] :is([data-from="1"], [data-from="2"], [data-from="3"], [data-from="4"]) .pop,
+  .plant[data-stage="1"] :is([data-from="2"], [data-from="3"], [data-from="4"]) .pop,
+  .plant[data-stage="2"] :is([data-from="3"], [data-from="4"]) .pop,
+  .plant[data-stage="3"] [data-from="4"] .pop,
+  .plant[data-stage="4"] [data-until="3"] .pop { scale: .45; }
 </style>

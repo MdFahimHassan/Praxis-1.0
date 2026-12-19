@@ -1,20 +1,26 @@
 ---
 import d from '../data/landing.json';
+// `current` is set on account pages. There the section links point back to the home page and the
+// action button is Sign in / Register instead of the landing page's countdown button.
+const { current } = Astro.props as { current?: 'login' | 'register' | 'waiting' };
+const link = (h: string) => (current ? `/${h}` : h);
+const action = current === 'register' ? { label: 'Sign in', href: '/login' } : current === 'login' ? { label: 'Register', href: '/register' } : null;
 ---
-<header class="nav">
+<header class={`nav${current && !action ? ' no-action' : ''}`}>
   <div class="bar wrap">
     <a class="logo" href="/" aria-label="Praxis 1.0 home">
       <img src="/praxis-logo.svg" width="32" height="40" alt="" />
       <span>Praxis <small>1.0</small></span>
     </a>
     <nav class="links" aria-label="Main">
-      {d.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+      {d.nav.map((l) => <a href={link(l.href)}>{l.label}</a>)}
     </nav>
-    <a class="shelter" data-cta data-nav href="#dates">Register</a>
+    {!current && <a class="shelter" data-cta data-nav href="#dates">Register</a>}
+    {action && <a class="shelter" href={action.href}>{action.label}</a>}
     <button class="menu" aria-expanded="false" aria-controls="drawer">Menu</button>
   </div>
   <nav id="drawer" class="drawer" aria-label="Mobile" hidden>
-    {d.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+    {d.nav.map((l) => <a href={link(l.href)}>{l.label}</a>)}
   </nav>
 </header>
 <script>
@@ -37,6 +43,7 @@ import d from '../data/landing.json';
   .shelter { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 17px; border-radius: 999px; background: var(--blossom); text-decoration: none; font-weight: 600; font-size: .97rem; transition: transform 160ms var(--ease-out); }
   .shelter:active { transform: scale(.97); }
   .menu { display: none; }
+  .no-action .menu { margin-left: auto; }
   .drawer { display: none; }
   @media (max-width: 900px) {
     .links { display: none; }

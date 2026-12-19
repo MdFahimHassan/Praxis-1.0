@@ -2,8 +2,8 @@
 
 Plan: `praxis-1.0-website-plan.md`. Tick items as they are finished and tested.
 
-**Current:** 5.1 Landing page is built. Next up: Accounts (`/login`, `/register`).
-**Last updated:** 17 December 2026
+**Current:** Landing page and the account screens (frontend only, mock sign-in) are built. Next up: connect the backend (see `ACCOUNTS.md`), then the Dashboard.
+**Last updated:** 19 December 2026
 
 ## 5.1 Landing `/` (built)
 
@@ -54,13 +54,22 @@ Plan: `praxis-1.0-website-plan.md`. Tick items as they are finished and tested.
 - [ ] Add social links and contact email to the footer
 - [ ] Test on a real cheap Android phone on mobile data
 
-## Accounts `/login`, `/register`
+## Accounts `/login`, `/register`, `/waiting`
+Frontend is built and clickable. Google sign-in and saving are simulated by `src/lib/auth.ts` until the backend is connected. See `ACCOUNTS.md`.
+- [x] Sign-in page (Google button, returning users sent to where they belong)
+- [x] Registration form: name, university ID, department, batch, GitHub, role, skill, availability, consent line
+- [x] Plant grows as each of the 4 form parts is finished
+- [x] Registration window states: not open yet, open, closed (dates from `landing.json`)
+- [x] Waiting screen: pending, not on the member list, approved
+- [x] Loading, empty and error states, keyboard and screen reader labels, works at 360px
+- [x] Landing "How to join" step 1 now says Google sign-in (it said email and password)
 - [ ] Decide which email members sign in with, and who approves them
-- [ ] Supabase project + Google sign-in
+- [ ] Supabase project + Google sign-in (replace the mock in `src/lib/auth.ts`)
 - [ ] Tables + row-level security
-- [ ] Registration form with consent line
-- [ ] Waiting screen for emails not on the list
-- [ ] Registration button opens only when registration opens (Jan 8-14 in the plan)
+- [ ] Review the consent wording and the "who can see what" claims with the team
+- [ ] Check the university ID rule (5 to 16 letters, numbers, hyphen) against real IDs
+- [ ] Check the GitHub username on the server (does the account exist?)
+- [ ] `/dashboard` for approved members (login already sends them there)
 
 ## Dashboard `/dashboard`
 - [ ] Growing plant tied to gates passed

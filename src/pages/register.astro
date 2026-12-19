@@ -1,0 +1,342 @@
+---
+import Auth from '../layouts/Auth.astro';
+import GoogleButton from '../components/GoogleButton.astro';
+import Limb from '../components/Limb.astro';
+import d from '../data/landing.json';
+import a from '../data/accounts.json';
+const t = a.register;
+const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' }).format(new Date(iso));
+const openDay = day(d.launch.regOpen), closeDay = day(d.launch.regClose);
+const roles = [...d.roles.items.map((r) => ({ id: r.id, name: r.name, meta: r.metaphor })), { id: 'any', name: 'No preference', meta: '' }];
+const mail = `mailto:${d.contact}?subject=${encodeURIComponent('Praxis 1.0 registration')}`;
+// The script needs the copy for messages and the registration window.
+const client = { errors: t.errors, progress: t.progress, captions: t.captions, invalid: t.invalidSummary, invalidOne: t.invalidSummaryOne, serverError: t.serverError, submit: t.submit, submitting: t.submitting, preview: a.preview, open: d.launch.regOpen, close: d.launch.regClose };
+---
+<Auth title="Register | Praxis 1.0" description="Register for Praxis 1.0, the four-week online bootcamp by BUCC R&D." current="register" stage={0} caption={t.captions[0]}>
+  <div class="card" data-view="loading" aria-busy="true">
+    <div class="skel" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="p"></i><i class="b"></i></div>
+    <span class="vh">Loading registration</span>
+  </div>
+
+  <!-- 1. signed out: Google first -->
+  <section class="card" data-view="signin" hidden aria-labelledby="reg-signin-title">
+    <div class="head">
+      <h1 id="reg-signin-title">{t.signinTitle}</h1>
+      <p class="lede">{t.signinIntro}</p>
+    </div>
+    <div class="head">
+      <GoogleButton label="Continue with Google" next="/register" />
+      <p class="alert" data-google-error role="alert" hidden></p>
+    </div>
+    <p class="small">Already registered? <a class="link" href="/login">Sign in</a></p>
+    <p class="preview-note" data-preview hidden></p>
+  </section>
+
+  <!-- 2. before the window opens -->
+  <section class="card" data-view="soon" hidden aria-labelledby="reg-soon-title">
+    <div class="head">
+      <h1 id="reg-soon-title">{t.soon.title.replace('{open}', openDay)}</h1>
+      <p class="lede">{t.soon.text}</p>
+    </div>
+    <div class="row"><a class="btn" href="/#dates">{t.soon.link}</a></div>
+  </section>
+
+  <!-- 3. after it closes -->
+  <section class="card" data-view="closed" hidden aria-labelledby="reg-closed-title">
+    <div class="head">
+      <h1 id="reg-closed-title">{t.closed.title.replace('{close}', closeDay)}</h1>
+      <p class="lede">{t.closed.text}</p>
+    </div>
+    <div class="row"><a class="btn" href={mail}>{t.closed.link}</a></div>
+  </section>
+
+  <!-- 4. the form -->
+  <section class="card" data-view="form" hidden aria-labelledby="reg-title">
+    <div class="head">
+      <h1 id="reg-title">{t.title}</h1>
+      <p class="lede">{t.intro}</p>
+      <p class="who">Signed in as <strong data-email></strong> <button class="textbtn" type="button" data-signout>Not you? Sign out</button></p>
+    </div>
+
+    <div class="progress-row"><p class="progress" role="status" data-progress>{t.progress.none}</p></div>
+
+    <form id="reg" novalidate autocomplete="on">
+      <fieldset data-part="about">
+        <legend><svg class="mark" viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg>{t.parts.about}</legend>
+        <div class="field" data-field="name">
+          <label class="lab" for="f-name">{t.fields.name.label}</label>
+          <p class="hint" id="h-name">{t.fields.name.hint}</p>
+          <input class="input" id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="h-name e-name" />
+          <p class="err" id="e-name" aria-live="polite"></p>
+        </div>
+        <div class="two">
+          <div class="field" data-field="studentId">
+            <label class="lab" for="f-studentId">{t.fields.studentId.label}</label>
+            <p class="hint" id="h-studentId">{t.fields.studentId.hint}</p>
+            <input class="input" id="f-studentId" name="studentId" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" required aria-describedby="h-studentId e-studentId" />
+            <p class="err" id="e-studentId" aria-live="polite"></p>
+          </div>
+          <div class="field" data-field="department">
+            <label class="lab" for="f-department">{t.fields.department.label}</label>
+            <input class="input" id="f-department" name="department" type="text" autocomplete="off" placeholder={t.fields.department.placeholder} required aria-describedby="e-department" />
+            <p class="err" id="e-department" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="field" data-field="batch">
+          <label class="lab" for="f-batch">{t.fields.batch.label}</label>
+          <input class="input" id="f-batch" name="batch" type="text" autocomplete="off" placeholder={t.fields.batch.placeholder} required aria-describedby="e-batch" />
+          <p class="err" id="e-batch" aria-live="polite"></p>
+        </div>
+      </fieldset>
+
+      <fieldset data-part="build">
+        <legend><svg class="mark" viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg>{t.parts.build}</legend>
+        <div class="field" data-field="github">
+          <label class="lab" for="f-github">{t.fields.github.label}</label>
+          <p class="hint" id="h-github">{t.fields.github.hint}</p>
+          <input class="input" id="f-github" name="github" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required aria-describedby="h-github e-github" />
+          <p class="err" id="e-github" aria-live="polite"></p>
+        </div>
+
+        <fieldset class="choices" data-field="role" aria-describedby="h-role e-role">
+          <legend>{t.fields.role.label}</legend>
+          <p class="hint" id="h-role">{t.fields.role.hint}</p>
+          {roles.map((r) => (
+            <label class="choice">
+              <input class="sr" type="radio" name="role" value={r.id} required />
+              <span class={`box${r.id === 'any' ? ' plain' : ''}`}>
+                {r.id !== 'any' && (
+                  <span class="glyph" aria-hidden="true">
+                    <svg viewBox="0 0 44 36">
+                      {r.id === 'leaf' && <g transform="rotate(-22 22 18)"><use href="#k-leaf" x="1" y="4" width="42" height="28" color="#4C8C3F"/></g>}
+                      {r.id === 'root' && <g><Limb kind="root" b={[22, 1, 20, 12, 27, 20, 15, 34]} w0={5} w1={1} wobble={1} seed={4}/><Limb kind="root" b={[21, 11, 14, 14, 9, 22, 4, 29]} w0={3} w1={.7} wobble={1} seed={7}/><Limb kind="root" b={[24, 18, 30, 21, 35, 27, 40, 32]} w0={2.6} w1={.7} wobble={.8} seed={2}/></g>}
+                      {r.id === 'vine' && <g><Limb b={[3, 30, 11, 6, 25, 38, 41, 8]} w0={3.2} w1={1.2} wobble={.8} seed={5}/><g transform="translate(19 22) rotate(-50)"><use href="#k-leaf" y="-6" width="16" height="12" color="#6FA354"/></g><g transform="translate(31 20) rotate(40)"><use href="#k-leaf" y="-5" width="13" height="10" color="#4C8C3F"/></g></g>}
+                    </svg>
+                  </span>
+                )}
+                <b>{r.name}{r.meta && <em>{r.meta}</em>}</b>
+                <small>{a.register.roleHints[r.id as keyof typeof a.register.roleHints]}</small>
+              </span>
+            </label>
+          ))}
+          <p class="err" id="e-role" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="choices" data-field="skill" aria-describedby="h-skill e-skill">
+          <legend>{t.fields.skill.label}</legend>
+          <p class="hint" id="h-skill">{t.fields.skill.hint}</p>
+          {t.skills.map((s) => (
+            <label class="choice">
+              <input class="sr" type="radio" name="skill" value={s.value} required />
+              <span class="box plain"><b>{s.title}</b><small>{s.text}</small></span>
+            </label>
+          ))}
+          <p class="err" id="e-skill" aria-live="polite"></p>
+        </fieldset>
+      </fieldset>
+
+      <fieldset data-part="time">
+        <legend><svg class="mark" viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg>{t.parts.time}</legend>
+        <fieldset class="choices" data-field="slots" aria-describedby="h-slots e-slots">
+          <legend>{t.fields.slots.label}</legend>
+          <p class="hint" id="h-slots">{t.fields.slots.hint}</p>
+          <div class="chips">
+            {t.slots.map((s) => (
+              <label class="chip">
+                <input class="sr" type="checkbox" name="slots" value={s.value} />
+                <span class="box">{s.label}</span>
+              </label>
+            ))}
+          </div>
+          <p class="err" id="e-slots" aria-live="polite"></p>
+        </fieldset>
+      </fieldset>
+
+      <fieldset data-part="send">
+        <legend><svg class="mark" viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg>{t.parts.send}</legend>
+        <div class="consent" data-field="consent">
+          <label class="tick">
+            <input type="checkbox" name="consent" aria-describedby="e-consent" required />
+            <span class="sq" aria-hidden="true"><svg viewBox="0 0 15 11"><path d="M1.5 5.8 5.4 9.5 13.5 1.5" fill="none" stroke="#F3F6EA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>{t.consent.label}</span>
+          </label>
+          <details class="more">
+            <summary>{t.consent.summary}</summary>
+            <p>{t.consent.body}</p>
+          </details>
+          <p class="err" id="e-consent" aria-live="polite"></p>
+        </div>
+
+        <div class="send">
+          <p class="progress" role="status" data-invalid></p>
+          <p class="alert" data-form-error role="alert" hidden></p>
+          <button class="btn" type="submit" data-submit>
+            <span data-label>{t.submit}</span>
+            <svg viewBox="0 -30 100 60" aria-hidden="true"><path d="M0 0C20 -34 68 -34 100 0C68 34 20 34 0 0Z" fill="#8DBA6E"/></svg>
+          </button>
+        </div>
+      </fieldset>
+    </form>
+    <p class="preview-note" data-preview hidden></p>
+  </section>
+
+  <noscript>
+    <div class="card"><h1>Registration needs JavaScript</h1><p class="lede">Turn it on in your browser settings, then reload this page.</p></div>
+  </noscript>
+  <script type="application/json" id="reg-copy" set:html={JSON.stringify(client)} />
+</Auth>
+<script>
+  import { auth, pathFor, type Registration, type RoleId } from '../lib/auth';
+  import { $, $$, showView, setPlant, fill, reduced, wireGoogle, showPreviewNote, signOutAndGo } from '../scripts/auth-ui';
+
+  const copy = JSON.parse(document.getElementById('reg-copy')!.textContent!);
+  const form = $<HTMLFormElement>('#reg')!;
+  const DRAFT = 'praxis.draft.v1';
+  const GH = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
+
+  showPreviewNote(copy.preview);
+  wireGoogle();
+  $('[data-signout]')?.addEventListener('click', () => signOutAndGo('/register'));
+
+  /* ---------- values and rules ---------- */
+  const text = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+  const cleanGithub = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '').replace(/\/+$/, '');
+  const radio = (n: string) => form.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)?.value ?? '';
+  const slots = () => $$<HTMLInputElement>('input[name="slots"]:checked', form).map((i) => i.value);
+  const consent = () => (form.elements.namedItem('consent') as HTMLInputElement).checked;
+
+  const valid: Record<string, () => boolean> = {
+    name: () => text('name').length >= 2,
+    studentId: () => /^[A-Za-z0-9-]{5,16}$/.test(text('studentId')),
+    department: () => text('department').length >= 2,
+    batch: () => text('batch').length >= 2,
+    github: () => GH.test(cleanGithub(text('github'))),
+    role: () => !!radio('role'),
+    skill: () => !!radio('skill'),
+    slots: () => slots().length > 0,
+    consent: () => consent(),
+  };
+  const order = Object.keys(valid);
+  const parts: Record<string, string[]> = { about: ['name', 'studentId', 'department', 'batch'], build: ['github', 'role', 'skill'], time: ['slots'], send: ['consent'] };
+
+  /* ---------- errors ---------- */
+  const wrap = (k: string) => form.querySelector<HTMLElement>(`[data-field="${k}"]`)!;
+  const control = (k: string): HTMLElement => {
+    const w = wrap(k);
+    return w.querySelector('input') as HTMLElement;
+  };
+  function setError(k: string, msg: string) {
+    const out = document.getElementById(`e-${k}`)!;
+    out.textContent = msg;
+    wrap(k).querySelectorAll('input.input, input[name="consent"]').forEach((i) => (msg ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid')));
+  }
+  const check = (k: string) => { const ok = valid[k](); setError(k, ok ? '' : copy.errors[k]); return ok; };
+
+  /* ---------- progress: each finished part grows the plant ---------- */
+  function progress() {
+    let done = 0;
+    for (const [p, keys] of Object.entries(parts)) {
+      const ok = keys.every((k) => valid[k]());
+      form.querySelector<HTMLElement>(`[data-part="${p}"]`)!.toggleAttribute('data-done', ok);
+      if (ok) done++;
+    }
+    $('[data-progress]')!.textContent = done === 4 ? copy.progress.all : done === 0 ? copy.progress.none : fill(copy.progress.some, { n: done });
+    setPlant(done, copy.captions[done]);
+  }
+
+  /* ---------- draft: keep answers if the tab reloads ---------- */
+  const saveDraft = () => {
+    try {
+      sessionStorage.setItem(DRAFT, JSON.stringify({ name: text('name'), studentId: text('studentId'), department: text('department'), batch: text('batch'), github: text('github'), role: radio('role'), skill: radio('skill'), slots: slots() }));
+    } catch { /* storage blocked */ }
+  };
+  function restoreDraft(name: string) {
+    let d: Record<string, any> = {};
+    try { d = JSON.parse(sessionStorage.getItem(DRAFT) || '{}'); } catch { /* ignore */ }
+    for (const k of ['name', 'studentId', 'department', 'batch', 'github']) (form.elements.namedItem(k) as HTMLInputElement).value = d[k] ?? '';
+    if (!text('name')) (form.elements.namedItem('name') as HTMLInputElement).value = name;
+    if (d.role) form.querySelector<HTMLInputElement>(`input[name="role"][value="${d.role}"]`)!.checked = true;
+    if (d.skill) form.querySelector<HTMLInputElement>(`input[name="skill"][value="${d.skill}"]`)!.checked = true;
+    (d.slots || []).forEach((v: string) => { const i = form.querySelector<HTMLInputElement>(`input[name="slots"][value="${v}"]`); if (i) i.checked = true; });
+  }
+
+  /* ---------- live behaviour ---------- */
+  const touched = new Set<string>();
+  form.addEventListener('input', (e) => {
+    const k = (e.target as HTMLInputElement).closest('[data-field]')?.getAttribute('data-field');
+    if (k && (touched.has(k) || document.getElementById(`e-${k}`)!.textContent)) check(k);
+    $('[data-invalid]')!.textContent = '';
+    progress(); saveDraft();
+  });
+  form.addEventListener('focusout', (e) => {
+    const k = (e.target as HTMLElement).closest('[data-field]')?.getAttribute('data-field');
+    // groups are checked when focus leaves the whole group, not each option
+    if (!k) return;
+    const w = wrap(k);
+    if (e.relatedTarget && w.contains(e.relatedTarget as Node)) return;
+    if ((e.target as HTMLElement).tagName === 'INPUT' && (e.target as HTMLInputElement).type === 'text' && !(e.target as HTMLInputElement).value) { touched.add(k); return; }
+    touched.add(k);
+    if (['name', 'studentId', 'department', 'batch', 'github'].includes(k)) check(k);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $<HTMLButtonElement>('[data-submit]')!;
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    const bad = order.filter((k) => !check(k));
+    const msg = $('[data-invalid]')!;
+    $('[data-form-error]')!.setAttribute('hidden', '');
+    if (bad.length) {
+      msg.textContent = bad.length === 1 ? copy.invalidOne : fill(copy.invalid, { n: bad.length });
+      const first = control(bad[0]);
+      first.focus({ preventScroll: true });
+      first.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+      return;
+    }
+    msg.textContent = '';
+    btn.setAttribute('aria-busy', 'true');
+    $('[data-label]', btn)!.textContent = copy.submitting;
+    const reg: Registration = {
+      name: text('name'), studentId: text('studentId').toUpperCase(), department: text('department'), batch: text('batch'),
+      github: cleanGithub(text('github')), role: radio('role') as RoleId, skill: Number(radio('skill')) as Registration['skill'], availability: slots(),
+    };
+    try {
+      const res = await auth.submitRegistration(reg);
+      if (res.ok) {
+        try { sessionStorage.removeItem(DRAFT); } catch { /* ignore */ }
+        setPlant(4, copy.captions[4]);
+        setTimeout(() => location.assign('/waiting'), reduced() ? 0 : 900);
+        return;
+      }
+      if (res.field && valid[res.field as string]) {
+        setError(res.field as string, res.message);
+        control(res.field as string).focus();
+      } else {
+        const box = $('[data-form-error]')!; box.textContent = res.message || copy.serverError; box.removeAttribute('hidden');
+      }
+    } catch {
+      const box = $('[data-form-error]')!; box.textContent = copy.serverError; box.removeAttribute('hidden');
+    }
+    btn.removeAttribute('aria-busy');
+    $('[data-label]', btn)!.textContent = copy.submit;
+  });
+
+  /* ---------- which view? ---------- */
+  function windowState(): 'soon' | 'open' | 'closed' {
+    const p = new URLSearchParams(location.search).get('preview'); // mock only: ?preview=soon|open|closed
+    if (auth.mode === 'mock' && (p === 'soon' || p === 'open' || p === 'closed')) return p;
+    const now = Date.now();
+    return now < new Date(copy.open).getTime() ? 'soon' : now > new Date(copy.close).getTime() ? 'closed' : 'open';
+  }
+
+  auth.getState().then((s) => {
+    if (s.status === 'pending' || s.status === 'not-listed' || s.status === 'approved') return location.replace(pathFor(s.status));
+    const w = windowState();
+    if (w !== 'open') return showView(w);
+    if (s.status === 'signed-out') return showView('signin');
+    $('[data-email]')!.textContent = s.profile!.email;
+    restoreDraft(s.profile!.name);
+    progress();
+    showView('form');
+  }).catch(() => showView('signin'));
+</script>

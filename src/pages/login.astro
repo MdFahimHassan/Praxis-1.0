@@ -1,0 +1,43 @@
+---
+import Auth from '../layouts/Auth.astro';
+import GoogleButton from '../components/GoogleButton.astro';
+import a from '../data/accounts.json';
+const t = a.login;
+---
+<Auth title="Sign in | Praxis 1.0" description="Sign in to Praxis 1.0 with your Google account." current="login" stage={3} caption={t.caption}>
+  <!-- shown while we check for an existing session -->
+  <div class="card" data-view="loading" aria-busy="true">
+    <div class="skel" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="b"></i></div>
+    <span class="vh">Checking if you are already signed in</span>
+  </div>
+
+  <section class="card" data-view="signin" hidden aria-labelledby="login-title">
+    <div class="head">
+      <h1 id="login-title">{t.title}</h1>
+      <p class="lede">{t.intro}</p>
+    </div>
+    <div class="head">
+      <GoogleButton label={t.button} next="/login" />
+      <p class="alert" data-google-error role="alert" hidden></p>
+    </div>
+    <p class="small">{t.newHere} <a class="link" href="/register">{t.newLink}</a></p>
+    <p class="preview-note" data-preview hidden></p>
+  </section>
+
+  <noscript>
+    <div class="card"><h1>Sign in needs JavaScript</h1><p class="lede">Turn it on in your browser settings, then reload this page.</p></div>
+  </noscript>
+</Auth>
+<script>
+  import { auth, pathFor } from '../lib/auth';
+  import { showView, wireGoogle, showPreviewNote } from '../scripts/auth-ui';
+  import a from '../data/accounts.json';
+
+  showPreviewNote(a.preview);
+  wireGoogle();
+  // Already signed in? Send people to where they belong. Otherwise show the sign-in card.
+  auth.getState().then((s) => {
+    if (s.status === 'signed-out') showView('signin');
+    else location.replace(pathFor(s.status));
+  }).catch(() => showView('signin'));
+</script>
