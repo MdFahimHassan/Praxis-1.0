@@ -1,0 +1,12 @@
+---
+// One tapering bark branch. Put <BarkDefs /> once in the same svg.
+import { ribbon, type Pts } from '../lib/branch';
+const { p, w, pw = 1, n = 18, capStart = false, capEnd = true } = Astro.props as { p: Pts; w: [number, number]; pw?: number; n?: number; capStart?: boolean; capEnd?: boolean };
+const segs = ribbon(p, w, pw, n, capStart, capEnd);
+---
+{segs.map((s) => (
+  <g transform={s.tf}>
+    <path d={s.d} fill={`url(#bark-${s.q})`} stroke={`url(#bark-${s.q})`} stroke-width=".7" stroke-linejoin="round" />
+    {s.caps.map((c) => <circle cx={c.cx} cy={c.cy} r={c.r} fill={`url(#bark-${c.q})`} />)}
+  </g>
+))}

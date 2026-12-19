@@ -1,0 +1,8 @@
+---
+// Bark fills, one per branch thickness (2 to 32 units), all cut from the same image the sprint branch uses.
+// Written as a raw string because Astro rewrites <image> to <img> inside expressions, and <img> breaks out of an svg.
+const defs = Array.from({ length: 31 }, (_, i) => i + 2).map((q) =>
+  `<pattern id="bark-${q}" patternUnits="userSpaceOnUse" width="480" height="14" patternTransform="translate(0 ${-q / 2}) scale(${(q / 14).toFixed(4)})"><image href="/wood-h.svg" width="480" height="14" preserveAspectRatio="none"/></pattern>`
+).join('');
+---
+<defs set:html={defs} />
