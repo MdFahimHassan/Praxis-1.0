@@ -154,7 +154,7 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
     background: radial-gradient(circle, var(--mist) 0 86%, #FBE3B0 93%, rgb(242 165 32 / 0) 100%); }
 
   .cx-title { inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(10px, 2.4vh, 20px); text-align: center; pointer-events: none; will-change: transform, opacity; }
-  .cx-org { margin: 0; display: flex; font: 400 clamp(2rem, .4rem + 8.6vw, 6.6rem)/1 var(--display); letter-spacing: .1em; color: var(--mist); padding-left: .1em; white-space: nowrap; }
+  .cx-org { margin: 0; display: flex; font: 400 clamp(2rem, .4rem + 8.6vw, 6.6rem)/1 var(--display); font-variant-numeric: lining-nums; letter-spacing: .1em; color: var(--mist); padding-left: .1em; white-space: nowrap; }
   .cx-ch { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
   .cx-ch.sp { width: .32em; }
   .cx-ch.hot { color: var(--marigold); text-shadow: 0 0 28px rgb(242 165 32 / .35); }
@@ -170,7 +170,7 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
   .cx-sparks .sp0 { fill: var(--shimul); } .cx-sparks .sp1 { fill: var(--marigold); } .cx-sparks .sp2 { fill: var(--blossom); }
   .k-dark { fill: var(--forest); } .k-green { fill: var(--leaf); } .k-red { fill: var(--shimul); } .k-od { fill: #DC8C1A; } .k-ol { fill: var(--marigold); }
   .cx-brand { display: grid; justify-items: center; gap: 6px; }
-  .cx-word { margin: 0; display: flex; align-items: center; gap: .32em; font: 400 clamp(2.1rem, 1.3rem + 3.6vw, 3.6rem)/1.05 var(--display); letter-spacing: -.01em; color: var(--forest); }
+  .cx-word { margin: 0; display: flex; align-items: center; gap: .32em; font: 400 clamp(2.1rem, 1.3rem + 3.6vw, 3.6rem)/1.05 var(--display); font-variant-numeric: lining-nums; letter-spacing: -.01em; color: var(--forest); }
   .cx-wl { display: block; overflow: hidden; padding: .06em .08em .12em; margin: -.06em -.08em -.12em; }
   .cx-wi { display: block; opacity: 0; } /* the script slides them up from below their mask */
   .cx-v { font-size: .34em; line-height: 1; letter-spacing: 0; color: var(--mist); background: var(--shimul-deep); padding: .22em .46em .26em; border-radius: 999px 999px 999px 8px; rotate: 6deg; margin-top: .1em; }

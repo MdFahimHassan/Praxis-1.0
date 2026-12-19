@@ -67,13 +67,13 @@ const flies = Array.from({ length: 22 }, (_, i) => {
   .slot li.end { padding: 0; min-height: 0; background: none; }
   .slot li.end::before { top: auto; bottom: -6px; }
   .slot li.end::after { top: auto; bottom: -6px; }
-  .mins { font: 400 clamp(2.8rem, 2rem + 3vw, 4.4rem)/1 var(--display); }
+  .mins { font: 400 clamp(2.8rem, 2rem + 3vw, 4.4rem)/1 var(--display); font-variant-numeric: lining-nums; }
   .mins small { font: 600 1rem var(--body); }
   .slot h4 { margin-bottom: 2px; }
   .judged { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; }
   .judged li { display: flex; gap: 18px; align-items: center; background: rgb(251 252 245 / .62); border-radius: 26px; padding: 14px 22px 14px 16px; }
   .judged svg { width: 64px; flex: none; overflow: visible; }
-  h4 { margin: 0; font: 400 1.32rem/1.2 var(--display); }
+  h4 { margin: 0; font: 400 1.32rem/1.2 var(--display); font-variant-numeric: lining-nums; }
   .judged p { margin-top: 3px; }
   @media (max-width: 860px) {
     .inner { grid-template-columns: 1fr; grid-template-areas: "head" "slot" "judged"; }

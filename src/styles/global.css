@@ -38,7 +38,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--display); font-variant-numeric: lining-nums; font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
 h2 { font-size: clamp(2.1rem, 1.2rem + 3.8vw, 4rem); letter-spacing: -.015em; }
 h3 { font-size: clamp(1.4rem, 1.2rem + .9vw, 1.95rem); }
 p { margin: 0; text-wrap: pretty; }

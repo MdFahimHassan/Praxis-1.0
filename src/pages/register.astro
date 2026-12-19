@@ -78,7 +78,8 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
           </div>
           <div class="field" data-field="department">
             <label class="lab" for="f-department">{t.fields.department.label}</label>
-            <input class="input" id="f-department" name="department" type="text" autocomplete="off" placeholder={t.fields.department.placeholder} required aria-describedby="e-department" />
+            <p class="hint" id="h-department">{t.fields.department.hint}</p>
+            <input class="input" id="f-department" name="department" type="text" autocomplete="off" placeholder={t.fields.department.placeholder} required aria-describedby="h-department e-department" />
             <p class="err" id="e-department" aria-live="polite"></p>
           </div>
         </div>

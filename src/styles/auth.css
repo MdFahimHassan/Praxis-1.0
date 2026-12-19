@@ -43,12 +43,17 @@
 /* form */
 .auth form { display: grid; gap: 30px; }
 .auth fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 18px; }
-.auth legend { padding: 0; margin-bottom: 4px; display: flex; align-items: center; gap: 12px; font: 400 clamp(1.35rem, 1.15rem + .8vw, 1.7rem)/1.1 var(--display); float: left; width: 100%; }
+.auth legend { padding: 0; margin-bottom: 4px; display: flex; align-items: center; gap: 12px; font: 400 clamp(1.35rem, 1.15rem + .8vw, 1.7rem)/1.1 var(--display); font-variant-numeric: lining-nums; float: left; width: 100%; }
 .auth legend + * { clear: both; }
 .auth .mark { width: 34px; height: 21px; flex: none; color: #B4C79F; rotate: -40deg; transition: rotate 600ms var(--spring), color 250ms ease; }
 .auth fieldset[data-done] .mark { color: var(--leaf); rotate: 20deg; }
 .auth .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .auth .field { display: grid; gap: 6px; align-content: start; }
+/* side-by-side fields share their label / hint / input / error rows, so the inputs line up even if one hint wraps */
+@media (min-width: 561px) { @supports (grid-template-rows: subgrid) {
+  .auth .two { row-gap: 0; }
+  .auth .two > .field { grid-row: span 4; grid-template-rows: subgrid; row-gap: 6px; }
+} }
 .auth label.lab, .auth .lab { font-weight: 600; font-size: 1rem; line-height: 1.3; }
 .auth .hint { font-size: .92rem; line-height: 1.4; color: var(--ink-soft); }
 .auth .err { font-size: .93rem; line-height: 1.35; font-weight: 600; color: var(--err); min-height: 0; }
@@ -120,7 +125,7 @@
 .auth .vine li:last-child { padding-bottom: 0; }
 .auth .vine li:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 46px; bottom: 0; width: 4px; border-radius: 4px; background: rgb(23 53 31 / .22); }
 .auth .vine li.done:not(:last-child)::before { background: var(--leaf); }
-.auth .vine .node { position: absolute; left: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 400 1.3rem/1 var(--display); background: var(--paper); border: 3px solid rgb(23 53 31 / .35); color: var(--forest); box-shadow: 0 0 0 5px var(--paper); }
+.auth .vine .node { position: absolute; left: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 400 1.3rem/1 var(--display); font-variant-numeric: lining-nums; background: var(--paper); border: 3px solid rgb(23 53 31 / .35); color: var(--forest); box-shadow: 0 0 0 5px var(--paper); }
 .auth .vine li.done .node { background: var(--forest); border-color: var(--forest); color: var(--mist); }
 .auth .vine li.now .node { background: var(--marigold); border-color: var(--forest); box-shadow: 0 0 0 5px var(--paper), 0 0 0 9px rgb(242 165 31 / .3); }
 .auth .vine h3 { font-size: 1.3rem; padding-top: 8px; }

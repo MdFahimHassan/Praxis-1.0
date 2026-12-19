@@ -57,7 +57,7 @@ const { title, description, current, stage = 0, caption = '', art = 'plant' } = 
   .panel { min-width: 0; outline: none; }
 
   @media (max-width: 900px) {
-    .auth { grid-template-columns: 1fr; gap: 14px; padding-top: 86px; }
+    .auth { grid-template-columns: 1fr; gap: 14px; padding-top: 86px; min-height: 0; align-content: start; }
     .scene { position: relative; top: 0; height: 168px; min-height: 0; max-height: none; border-radius: 26px; }
     .sun { width: 46%; bottom: 8%; }
     .plant-slot { width: auto; height: 156px; bottom: 4%; }

@@ -32,7 +32,7 @@ import d from '../data/landing.json';
   .path { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 14px; }
   .path li:not(:last-child)::before { content: ''; position: absolute; left: 25px; top: 54px; bottom: -14px; width: 4px; border-radius: 4px; background: var(--leaf); }
   .path li { position: relative; padding: 4px 0 26px 78px; display: grid; gap: 4px; }
-  .node { position: absolute; left: 0; top: 0; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--forest); color: var(--mist); font: 400 1.5rem/1 var(--display); box-shadow: 0 0 0 6px var(--mist); }
+  .node { position: absolute; left: 0; top: 0; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--forest); color: var(--mist); font: 400 1.5rem/1 var(--display); font-variant-numeric: lining-nums; box-shadow: 0 0 0 6px var(--mist); }
   .path li.last .node { background: var(--marigold); color: var(--forest); }
   .path h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); padding-top: 8px; }
   .path p { max-width: 44ch; font-size: 1.08rem; }
