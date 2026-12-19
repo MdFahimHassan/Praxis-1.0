@@ -14,7 +14,7 @@ const KEY = 'gust';
 const A_MS = 900, B_MS = 1000;
 const U_COVER = 1.3, U_END = 3.25;
 const F_FRAC = .3; // mist feather, as a share of the screen width
-const PEAK = .97; // mist alpha when fully covered
+const PEAK = 1; // mist alpha when fully covered: opaque, so nothing of the page shows through
 const html = document.documentElement;
 
 /* ---------------------------------------------------------------- helpers */
