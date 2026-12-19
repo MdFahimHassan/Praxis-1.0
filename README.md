@@ -54,7 +54,3 @@ When the site opens, a ~7.5 second intro plays: "BUCC R&D presents" in a dark fo
 - The words come from `hero.presents` and `hero.tagline` in `landing.json`.
 - To make it faster or slower, change the `SLOW` value at the top of `run()` in `src/scripts/intro.ts` (1 is normal, 1.3 is 30% slower).
 - It uses only transforms, opacity and one clip-path, so it stays light on cheap phones.
-
-## Share image
-
-`public/og-image.png` (1200x630) is the link preview. Its address is built from `site` in `astro.config.mjs` (currently `https://bucc-praxis-1.vercel.app`). If the domain ever changes, update `site` there.
