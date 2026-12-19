@@ -1,0 +1,53 @@
+---
+// Login scene: a garden gate in a blossoming hedge, with the sunrise behind it.
+// data-stage on the svg: 0 gate closed, 1 gate open (script sets it when the Google button is pressed).
+const { stage = 0 } = Astro.props;
+---
+<svg class="gate" data-stage={stage} viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="gate-glow"><stop offset="0" stop-color="#FFE3A0" stop-opacity=".95"/><stop offset="1" stop-color="#FFE3A0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g class="rig">
+    <!-- hedge on both sides of the gate -->
+    <rect x="-400" y="252" width="545" height="110" fill="#4C8C3F"/>
+    <rect x="255" y="252" width="545" height="110" fill="#4C8C3F"/>
+    <circle cx="-215" cy="242" r="37" fill="#68A650"/><circle cx="-174" cy="245" r="34" fill="#4C8C3F"/><circle cx="-133" cy="248" r="31" fill="#5A9A47"/><circle cx="-92" cy="251" r="36" fill="#3F7A36"/><circle cx="-51" cy="254" r="33" fill="#68A650"/><circle cx="-10" cy="236" r="30" fill="#4C8C3F"/><circle cx="40" cy="239" r="35" fill="#5A9A47"/><circle cx="81" cy="242" r="32" fill="#3F7A36"/><circle cx="122" cy="245" r="37" fill="#68A650"/><circle cx="286" cy="236" r="33" fill="#68A650"/><circle cx="327" cy="239" r="30" fill="#4C8C3F"/><circle cx="368" cy="242" r="35" fill="#5A9A47"/><circle cx="418" cy="245" r="32" fill="#3F7A36"/><circle cx="459" cy="248" r="37" fill="#68A650"/><circle cx="500" cy="251" r="34" fill="#4C8C3F"/><circle cx="541" cy="254" r="31" fill="#5A9A47"/><circle cx="582" cy="236" r="36" fill="#3F7A36"/><circle cx="623" cy="239" r="33" fill="#68A650"/>
+    <circle cx="30" cy="246" r="4.2" fill="#F4B6C2"/><circle cx="30" cy="246" r="1.5" fill="#F2A51F"/><circle cx="62" cy="232" r="4.2" fill="#F4B6C2"/><circle cx="62" cy="232" r="1.5" fill="#F2A51F"/><circle cx="98" cy="244" r="4.2" fill="#F4B6C2"/><circle cx="98" cy="244" r="1.5" fill="#F2A51F"/><circle cx="120" cy="258" r="4.2" fill="#F4B6C2"/><circle cx="120" cy="258" r="1.5" fill="#F2A51F"/><circle cx="22" cy="272" r="4.2" fill="#F4B6C2"/><circle cx="22" cy="272" r="1.5" fill="#F2A51F"/><circle cx="80" cy="268" r="4.2" fill="#F4B6C2"/><circle cx="80" cy="268" r="1.5" fill="#F2A51F"/><circle cx="270" cy="250" r="4.2" fill="#F4B6C2"/><circle cx="270" cy="250" r="1.5" fill="#F2A51F"/><circle cx="305" cy="236" r="4.2" fill="#F4B6C2"/><circle cx="305" cy="236" r="1.5" fill="#F2A51F"/><circle cx="338" cy="248" r="4.2" fill="#F4B6C2"/><circle cx="338" cy="248" r="1.5" fill="#F2A51F"/><circle cx="372" cy="240" r="4.2" fill="#F4B6C2"/><circle cx="372" cy="240" r="1.5" fill="#F2A51F"/><circle cx="392" cy="262" r="4.2" fill="#F4B6C2"/><circle cx="392" cy="262" r="1.5" fill="#F2A51F"/><circle cx="318" cy="270" r="4.2" fill="#F4B6C2"/><circle cx="318" cy="270" r="1.5" fill="#F2A51F"/><circle cx="284" cy="268" r="4.2" fill="#F4B6C2"/><circle cx="284" cy="268" r="1.5" fill="#F2A51F"/><circle cx="-30" cy="250" r="4.2" fill="#F4B6C2"/><circle cx="-30" cy="250" r="1.5" fill="#F2A51F"/><circle cx="430" cy="252" r="4.2" fill="#F4B6C2"/><circle cx="430" cy="252" r="1.5" fill="#F2A51F"/>
+    <use href="#k-bloom" x="58" y="212" width="44" height="44"/>
+    <use href="#k-bloom" x="300" y="218" width="40" height="40"/>
+
+    <!-- the path beyond the gate and the light that spills through -->
+    <path d="M186 336C189 306 195 282 198 258L204 258C207 282 213 306 216 336Z" fill="#EBD9B0"/>
+    <ellipse class="glow" cx="200" cy="270" rx="52" ry="78" fill="url(#gate-glow)"/>
+
+    <!-- the door swings away from its hinge on the left post -->
+    <g class="door">
+      <path d="M160 300L240 236" stroke="#A07E50" stroke-width="7" stroke-linecap="round"/>
+      <path d="M160 228L166 216L172 228V322H160Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/><path d="M177 232L183 222L189 232V322H177Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/><path d="M194 228L200 216L206 228V322H194Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/><path d="M211 232L217 222L223 232V322H211Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/><path d="M228 228L234 216L240 228V322H228Z" fill="#D8B987" stroke="#A07E50" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="160" y="232" width="80" height="12" rx="2" fill="#A07E50"/>
+      <rect x="160" y="290" width="80" height="12" rx="2" fill="#A07E50"/>
+      <circle cx="231" cy="266" r="4" fill="#5E4528"/>
+    </g>
+
+    <!-- posts, with blooms on top -->
+    <rect x="140" y="178" width="20" height="162" rx="3" fill="#8A6A43"/>
+    <rect x="240" y="178" width="20" height="162" rx="3" fill="#8A6A43"/>
+    <rect x="136" y="170" width="28" height="14" rx="5" fill="#A07E50"/>
+    <rect x="236" y="170" width="28" height="14" rx="5" fill="#A07E50"/>
+    <g fill="#fff" opacity=".18"><rect x="143" y="186" width="4" height="150" rx="2"/><rect x="243" y="186" width="4" height="150" rx="2"/></g>
+    <use href="#k-bloom" x="130" y="148" width="40" height="40"/>
+    <g transform="translate(252 176) rotate(-40)"><use href="#k-leaf" y="-12" width="40" height="24"/></g>
+    <g transform="translate(148 176) rotate(-140)"><use href="#k-leaf" y="-12" width="36" height="21.6"/></g>
+  </g>
+</svg>
+<style>
+  .gate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .rig { transform-origin: 200px 336px; transform: scale(1.12); }
+  .door { transform-origin: 160px 270px; transition: transform 1s cubic-bezier(.5, 0, .2, 1) .25s; }
+  .glow { opacity: 0; transition: opacity 900ms ease .3s; }
+  .gate[data-stage="1"] .door { transform: scaleX(.2) skewY(-6deg); }
+  .gate[data-stage="1"] .glow { opacity: 1; }
+  /* on phones the strip is short and the caption sits top left, so the gate moves right and down */
+  @media (max-width: 900px) { .rig { transform: translate(78px, 46px); } }
+  @media (prefers-reduced-motion: reduce) { .door, .glow { transition: none; } }
+</style>

@@ -12,7 +12,7 @@ const mail = `mailto:${d.contact}?subject=${encodeURIComponent('Praxis 1.0 regis
 // The script needs the copy for messages and the registration window.
 const client = { errors: t.errors, progress: t.progress, captions: t.captions, invalid: t.invalidSummary, invalidOne: t.invalidSummaryOne, serverError: t.serverError, submit: t.submit, submitting: t.submitting, preview: a.preview, open: d.launch.regOpen, close: d.launch.regClose, forceOpen: !!d.launch.forceOpen };
 ---
-<Auth title="Register | Praxis 1.0" description="Register for Praxis 1.0, the four-week online bootcamp by BUCC R&D." current="register" stage={0} caption={t.captions[0]}>
+<Auth title="Register | Praxis 1.0" description="Register for Praxis 1.0, the four-week online bootcamp by BUCC R&D." current="register" art="nest" stage={0} caption={t.captions[0]}>
   <div class="card" data-view="loading" aria-busy="true">
     <div class="skel" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="p"></i><i class="b"></i></div>
     <span class="vh">Loading registration</span>
@@ -232,7 +232,7 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
   }
   const check = (k: string) => { const ok = valid[k](); setError(k, ok ? '' : copy.errors[k]); return ok; };
 
-  /* ---------- progress: each finished part grows the plant ---------- */
+  /* ---------- progress: each finished part adds an egg to the nest, the last one hatches ---------- */
   function progress() {
     let done = 0;
     for (const [p, keys] of Object.entries(parts)) {

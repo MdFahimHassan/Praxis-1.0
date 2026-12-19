@@ -1,13 +1,16 @@
 ---
 // Shell for every account page: nav, a calm garden scene on the left (with a plant that the page can grow), the page's card on the right.
-// The plant is controlled from script: set data-stage (0-4) on `.scene .plant` and the caption in `[data-caption]`.
+// The art is controlled from script: set data-stage on the `.scene [data-stage]` element and the caption in `[data-caption]`.
+// `art` picks the picture: the growing plant (default), the nest with three eggs (register) or the garden gate (login).
 import Base from './Base.astro';
 import Kit from '../components/Kit.astro';
 import Nav from '../components/Nav.astro';
 import Plant from '../components/Plant.astro';
+import Nest from '../components/Nest.astro';
+import Gate from '../components/Gate.astro';
 import '../styles/auth.css';
-const { title, description, current, stage = 0, caption = '' } = Astro.props as {
-  title: string; description: string; current: 'login' | 'register' | 'waiting'; stage?: number; caption?: string;
+const { title, description, current, stage = 0, caption = '', art = 'plant' } = Astro.props as {
+  title: string; description: string; current: 'login' | 'register' | 'waiting'; stage?: number; caption?: string; art?: 'plant' | 'nest' | 'gate';
 };
 ---
 <Base title={title} description={description} noindex>
@@ -23,7 +26,9 @@ const { title, description, current, stage = 0, caption = '' } = Astro.props as 
       </div>
       <svg class="hill h1" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 150C220 40 420 50 640 130C880 220 1140 30 1440 96V260H0Z" fill="#DDE9C9"/></svg>
       <svg class="hill h2" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 92C260 170 480 160 720 98C980 32 1220 40 1440 140V220H0Z" fill="#B9D29A"/></svg>
-      <div class="plant-slot"><Plant grow stage={stage} /></div>
+      {art === 'plant' && <div class="plant-slot"><Plant grow stage={stage} /></div>}
+      {art === 'nest' && <div class="art-slot"><Nest stage={stage} /></div>}
+      {art === 'gate' && <div class="art-slot"><Gate stage={stage} /></div>}
       <svg class="hill h3" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 64C300 10 540 20 760 58C1010 100 1230 96 1440 40V150H0Z" fill="#8DBA6E"/></svg>
       <p class="caption hand" data-caption>{caption}</p>
     </aside>
@@ -46,6 +51,7 @@ const { title, description, current, stage = 0, caption = '' } = Astro.props as 
   .h2 { bottom: 0; height: 24%; z-index: -1; }
   .h3 { bottom: 0; height: 13%; z-index: 2; pointer-events: none; }
   .plant-slot { position: absolute; z-index: 1; left: 50%; translate: -50% 0; bottom: 6%; width: min(62%, 320px); filter: drop-shadow(0 12px 10px rgb(122 86 52 / .22)); }
+  .art-slot { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .caption { position: absolute; z-index: 3; left: 0; right: 0; top: 7%; text-align: center; font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem); color: var(--shimul-deep); rotate: -2deg; padding-inline: 24px; transition: opacity 200ms ease; }
 
   .petals { position: absolute; inset: 0; z-index: -1; pointer-events: none; }

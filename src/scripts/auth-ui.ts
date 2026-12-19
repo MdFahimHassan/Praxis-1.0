@@ -9,9 +9,9 @@ export function showView(name: string) {
   $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== name; });
 }
 
-/** Grow the scene's plant to a stage (0 seed ... 4 bloom) and change the handwritten caption beside it. */
+/** Move the scene's art to a stage (plant 0 seed ... 4 bloom, nest 0 to 4 eggs/hatch, gate 0 closed / 1 open) and change the handwritten caption. */
 export function setPlant(stage: number, caption?: string) {
-  $('.scene .plant')?.setAttribute('data-stage', String(Math.max(0, Math.min(4, stage))));
+  $('.scene [data-stage]')?.setAttribute('data-stage', String(Math.max(0, Math.min(4, stage))));
   const c = $('[data-caption]');
   if (c && caption !== undefined && c.textContent !== caption) c.textContent = caption;
 }
@@ -22,7 +22,7 @@ export const fill = (s: string, vars: Record<string, string | number>) => s.repl
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Wire every Google button on the page. Disables itself while the sign-in is in flight. */
-export function wireGoogle() {
+export function wireGoogle(onStart?: () => void, onFail?: () => void) {
   $$<HTMLButtonElement>('[data-google]').forEach((b) =>
     b.addEventListener('click', async () => {
       if (b.getAttribute('aria-busy') === 'true') return;
@@ -30,12 +30,14 @@ export function wireGoogle() {
       const before = label.textContent;
       b.setAttribute('aria-busy', 'true');
       label.textContent = 'Opening Google';
+      onStart?.();
       try {
         // in preview mode keep ?preview=... so a reviewer lands back on the same screen
         await auth.signInWithGoogle((b.dataset.next || '/login') + (auth.mode === 'mock' ? location.search : ''));
       } catch {
         b.removeAttribute('aria-busy');
         label.textContent = before;
+        onFail?.();
         const err = $('[data-google-error]');
         if (err) { err.hidden = false; err.textContent = 'Google sign-in did not open. Check your connection and try again.'; }
       }

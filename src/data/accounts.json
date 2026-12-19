@@ -5,7 +5,8 @@
     "button": "Continue with Google",
     "newHere": "New here?",
     "newLink": "Register for Praxis 1.0",
-    "caption": "Good to see you again."
+    "caption": "Good to see you again.",
+    "opening": "Come on in."
   },
   "register": {
     "signinTitle": "Plant your seed",
@@ -29,14 +30,38 @@
       "send": "Before you send"
     },
     "fields": {
-      "name": { "label": "Full name", "hint": "As it appears on your student ID." },
-      "studentId": { "label": "University ID", "hint": "Letters and numbers only." },
-      "department": { "label": "Department", "placeholder": "e.g. CSE" },
-      "batch": { "label": "Batch or intake", "placeholder": "e.g. Spring 2025" },
-      "github": { "label": "GitHub username", "hint": "Your commits show what you contributed. No account yet? Make one at github.com first." },
-      "role": { "label": "Preferred role", "hint": "You can change your mind later. Admins balance teams after registration closes." },
-      "skill": { "label": "How much have you built?", "hint": "Pick the one that fits best. Nobody is graded on this." },
-      "slots": { "label": "When can you usually work?", "hint": "Praxis is three 2-hour sprints a week. Pick every slot that works, in Bangladesh time." }
+      "name": {
+        "label": "Full name",
+        "hint": "As it appears on your student ID."
+      },
+      "studentId": {
+        "label": "University ID",
+        "hint": "Letters and numbers only."
+      },
+      "department": {
+        "label": "Department",
+        "placeholder": "e.g. CSE"
+      },
+      "batch": {
+        "label": "Batch or intake",
+        "placeholder": "e.g. Spring 2025"
+      },
+      "github": {
+        "label": "GitHub username",
+        "hint": "Your commits show what you contributed. No account yet? Make one at github.com first."
+      },
+      "role": {
+        "label": "Preferred role",
+        "hint": "You can change your mind later. Admins balance teams after registration closes."
+      },
+      "skill": {
+        "label": "How much have you built?",
+        "hint": "Pick the one that fits best. Nobody is graded on this."
+      },
+      "slots": {
+        "label": "When can you usually work?",
+        "hint": "Praxis is three 2-hour sprints a week. Pick every slot that works, in Bangladesh time."
+      }
     },
     "roleHints": {
       "leaf": "Screens, buttons and the first impression",
@@ -45,17 +70,48 @@
       "any": "Put me wherever the team needs me"
     },
     "skills": [
-      { "value": 1, "title": "Brand new", "text": "I have not built anything yet." },
-      { "value": 2, "title": "Learning the basics", "text": "I have followed tutorials or finished a course." },
-      { "value": 3, "title": "Built small things", "text": "I have made a few small projects." },
-      { "value": 4, "title": "Confident", "text": "I have shipped something other people could use." }
+      {
+        "value": 1,
+        "title": "Brand new",
+        "text": "I have not built anything yet."
+      },
+      {
+        "value": 2,
+        "title": "Learning the basics",
+        "text": "I have followed tutorials or finished a course."
+      },
+      {
+        "value": 3,
+        "title": "Built small things",
+        "text": "I have made a few small projects."
+      },
+      {
+        "value": 4,
+        "title": "Confident",
+        "text": "I have shipped something other people could use."
+      }
     ],
     "slots": [
-      { "value": "weekday-morning", "label": "Weekday mornings" },
-      { "value": "weekday-afternoon", "label": "Weekday afternoons" },
-      { "value": "weekday-evening", "label": "Weekday evenings" },
-      { "value": "late-night", "label": "Late nights" },
-      { "value": "weekend", "label": "Weekends" }
+      {
+        "value": "weekday-morning",
+        "label": "Weekday mornings"
+      },
+      {
+        "value": "weekday-afternoon",
+        "label": "Weekday afternoons"
+      },
+      {
+        "value": "weekday-evening",
+        "label": "Weekday evenings"
+      },
+      {
+        "value": "late-night",
+        "label": "Late nights"
+      },
+      {
+        "value": "weekend",
+        "label": "Weekends"
+      }
     ],
     "consent": {
       "label": "I agree to share these details with BUCC R&D for Praxis 1.0.",
@@ -67,7 +123,13 @@
       "some": "{n} of 4 parts done",
       "all": "All 4 parts done. Ready to send."
     },
-    "captions": ["A seed, waiting.", "Roots come first.", "A shoot appears.", "Buds are forming.", "Ready to bloom."],
+    "captions": [
+      "An empty nest, waiting.",
+      "One egg. Welcome.",
+      "Two eggs.",
+      "Three eggs, a team.",
+      "Something is hatching."
+    ],
     "submit": "Send my registration",
     "submitting": "Sending",
     "invalidSummary": "{n} to fix before you can send.",
@@ -107,10 +169,26 @@
       "button": "Go to dashboard"
     },
     "steps": [
-      { "id": "sent", "title": "Registration sent", "text": "We have your answers." },
-      { "id": "approved", "title": "Approval", "text": "An admin checks you against the member list." },
-      { "id": "team", "title": "Team announced", "text": "Teams of three, balanced by role and skill." },
-      { "id": "week1", "title": "Week 1 begins", "text": "Setup, Git and your first deploy." }
+      {
+        "id": "sent",
+        "title": "Registration sent",
+        "text": "We have your answers."
+      },
+      {
+        "id": "approved",
+        "title": "Approval",
+        "text": "An admin checks you against the member list."
+      },
+      {
+        "id": "team",
+        "title": "Team announced",
+        "text": "Teams of three, balanced by role and skill."
+      },
+      {
+        "id": "week1",
+        "title": "Week 1 begins",
+        "text": "Setup, Git and your first deploy."
+      }
     ],
     "check": "Check again",
     "checking": "Checking",
