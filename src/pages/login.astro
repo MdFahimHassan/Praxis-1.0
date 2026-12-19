@@ -30,15 +30,33 @@ const t = a.login;
 </Auth>
 <script>
   import { auth, pathFor } from '../lib/auth';
-  import { showView, wireGoogle, showPreviewNote, setPlant } from '../scripts/auth-ui';
+  import { showView, wireGoogle, showPreviewNote, setPlant, reduced } from '../scripts/auth-ui';
   import a from '../data/accounts.json';
+
+  const FLAG = 'praxis.gate-open';
+  const gate = document.querySelector('.scene [data-stage]');
+  let comingIn = false;
+  try { comingIn = sessionStorage.getItem(FLAG) === '1'; } catch { /* ignore */ }
+  // Just back from Google: show the gate already open so it does not shut and open again.
+  if (comingIn) { gate?.classList.add('snap'); setPlant(1, a.login.opening); }
 
   showPreviewNote(a.preview);
   // The gate opens while Google loads, and closes again if sign-in fails.
-  wireGoogle(() => setPlant(1, a.login.opening), () => setPlant(0, a.login.caption));
-  // Already signed in? Send people to where they belong. Otherwise show the sign-in card.
-  auth.getState().then((s) => {
-    if (s.status === 'signed-out') showView('signin');
-    else location.replace(pathFor(s.status));
+  wireGoogle(
+    () => { try { sessionStorage.setItem(FLAG, '1'); } catch { /* ignore */ } setPlant(1, a.login.opening); },
+    () => { try { sessionStorage.removeItem(FLAG); } catch { /* ignore */ } setPlant(0, a.login.caption); },
+  );
+
+  // Already signed in? Let the gate open, then send people to where they belong. Otherwise show the sign-in card.
+  auth.getState().then(async (s) => {
+    try { sessionStorage.removeItem(FLAG); } catch { /* ignore */ }
+    if (s.status === 'signed-out') {
+      gate?.classList.remove('snap');
+      setPlant(0, a.login.caption);
+      return showView('signin');
+    }
+    if (!comingIn) setPlant(1, a.login.opening);
+    await new Promise((r) => setTimeout(r, reduced() ? 0 : comingIn ? 500 : 1100));
+    location.replace(pathFor(s.status));
   }).catch(() => showView('signin'));
 </script>

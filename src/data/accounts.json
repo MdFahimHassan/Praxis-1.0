@@ -151,7 +151,7 @@
     "pending": {
       "title": "Registration received",
       "text": "An admin is checking your email against the R&D member list. You will be approved before teams are announced on {teams}.",
-      "caption": "Roots are growing underground."
+      "caption": "Something is changing inside."
     },
     "notListed": {
       "title": "This email is not on the member list",
@@ -165,7 +165,7 @@
     "approved": {
       "title": "You are in, {first}",
       "text": "Your account is approved. Your team and mentor appear on your dashboard once teams are announced on {teams}.",
-      "caption": "The first shoot is up.",
+      "caption": "Ready to fly.",
       "button": "Go to dashboard"
     },
     "steps": [

@@ -1,0 +1,77 @@
+---
+// Waiting scene: a chrysalis hanging from a branch in front of the sunrise.
+// data-stage on the svg: 1 waiting for approval (the chrysalis sways gently), 2 approved (it opens and a butterfly flies out).
+const { stage = 1 } = Astro.props;
+---
+<svg class="chry" data-stage={stage} viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <g id="cw-wing">
+      <path d="M-1 -1C-6 -16-20 -14-18 -4C-17 2-8 3-1 1Z" fill="#F2A51F"/>
+      <path d="M-1 2C-9 3-16 8-12 13C-8 17-2 11-1 4Z" fill="#E8792A"/>
+      <circle cx="-11" cy="-6" r="2.2" fill="#D9402B"/>
+      <path d="M-4 -2C-8 -9-14 -10-16 -5" fill="none" stroke="#17351F" stroke-width=".6" opacity=".5"/>
+    </g>
+  </defs>
+  <g class="rig">
+    <!-- branch -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M580 130C480 150 340 188 262 206C232 213 206 214 180 224" stroke="#7A5634" stroke-width="13"/>
+      <path d="M580 126C480 146 340 184 262 202C232 209 206 210 180 220" stroke="#9A7249" stroke-width="3.2" opacity=".55"/>
+      <path d="M330 184C338 200 336 212 328 222" stroke="#7A5634" stroke-width="5"/>
+      <path d="M180 224C166 228 154 236 146 246" stroke="#7A5634" stroke-width="5"/>
+    </g>
+    <g transform="translate(300 195) rotate(-70)"><use href="#k-leaf" y="-13.8" width="46" height="27.6"/></g>
+    <g transform="translate(272 205) rotate(60)"><use href="#k-leaf" y="-13.8" width="40" height="24"/></g>
+    <g transform="translate(178 224) rotate(-130)"><use href="#k-leaf" y="-13.8" width="38" height="22.8"/></g>
+    <use href="#k-bloom" x="395" y="140" width="40" height="40"/>
+
+    <!-- silk thread and chrysalis, swinging from the branch -->
+    <g class="swing">
+      <path d="M232 211V262" stroke="#B9C79A" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <g class="shell">
+        <path d="M232 262C214 262 208 284 210 304C212 326 224 344 232 352C240 344 252 326 254 304C256 284 250 262 232 262Z" fill="#9BCB7E" stroke="#4C8C3F" stroke-width="1.6"/>
+        <path d="M218 276C216 292 218 308 224 322" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".4"/>
+        <path d="M212 276C224 281 240 281 252 276" fill="none" stroke="#17351F" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M211 284C224 289 240 289 253 284" fill="none" stroke="#F2A51F" stroke-width="2.2" stroke-linecap="round"/>
+        <g fill="#F2A51F"><circle cx="222" cy="306" r="2.3"/><circle cx="232" cy="300" r="2.3"/><circle cx="242" cy="306" r="2.3"/><circle cx="226" cy="321" r="2.3"/><circle cx="238" cy="321" r="2.3"/><circle cx="232" cy="336" r="2"/></g>
+        <path class="crack" d="M232 284L227 296L236 306L229 320L235 336" fill="none" stroke="#17351F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+
+    <!-- the butterfly that comes out once approved -->
+    <g class="bfp"><g class="bob"><g transform="scale(3.1)">
+      <g class="wl"><use href="#cw-wing"/></g>
+      <g class="wr"><g transform="scale(-1 1)"><use href="#cw-wing"/></g></g>
+      <ellipse cx="0" cy="1" rx="1.6" ry="8" fill="#17351F"/>
+      <path d="M0 -6C-1 -11-4 -13-6 -13M0 -6C1 -11 4 -13 6 -13" fill="none" stroke="#17351F" stroke-width=".9" stroke-linecap="round"/>
+    </g></g></g>
+  </g>
+</svg>
+<style>
+  .chry { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .rig { transform-origin: 232px 300px; transform: scale(1.15); }
+  .swing { transform-origin: 232px 211px; animation: swing 4.5s ease-in-out infinite alternate; }
+  @keyframes swing { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
+  .shell { transition: opacity 900ms ease .4s; }
+  .crack { opacity: 0; transition: opacity 500ms ease; }
+  .chry[data-stage="2"] .swing { animation-duration: 6s; }
+  .chry[data-stage="2"] .shell { opacity: .3; }
+  .chry[data-stage="2"] .crack { opacity: 1; }
+
+  .bfp { transform: translate(236px, 318px) scale(.12) rotate(0deg); opacity: 0; transition: transform 1.6s cubic-bezier(.3, 1.3, .5, 1) .3s, opacity 500ms ease .3s; }
+  .chry[data-stage="2"] .bfp { transform: translate(298px, 316px) scale(.9) rotate(10deg); opacity: 1; }
+  .bob { animation: bob 3.2s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+  .wl, .wr { transform-box: fill-box; animation: flap .55s ease-in-out infinite alternate; animation-play-state: paused; }
+  .wl { transform-origin: 100% 50%; }
+  .wr { transform-origin: 0% 50%; }
+  .chry[data-stage="2"] .wl, .chry[data-stage="2"] .wr { animation-play-state: running; }
+  @keyframes flap { to { transform: scaleX(.3); } }
+
+  /* phones: the strip is short and the caption sits top left, so the scene moves right */
+  @media (max-width: 900px) { .rig { transform: translate(36px, 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .swing, .bob, .wl, .wr { animation: none; }
+    .shell, .crack, .bfp { transition: none; }
+  }
+</style>

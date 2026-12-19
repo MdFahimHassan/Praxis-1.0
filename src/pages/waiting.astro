@@ -10,7 +10,7 @@ const teamsDay = day(teamsIso), weekDay = day(weekIso);
 const dates: Record<string, string> = { team: teamsDay, week1: weekDay };
 const client = { pending: t.pending, notListed: t.notListed, approved: t.approved, check: t.check, checking: t.checking, stillPending: t.stillPending, teams: teamsDay, contact: d.contact, preview: a.preview };
 ---
-<Auth title="Your registration | Praxis 1.0" description="Check the status of your Praxis 1.0 registration." current="waiting" stage={1} caption={t.pending.caption}>
+<Auth title="Your registration | Praxis 1.0" description="Check the status of your Praxis 1.0 registration." current="waiting" art="waiting" stage={1} caption={t.pending.caption}>
   <div class="card" data-view="loading" aria-busy="true">
     <div class="skel" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="p"></i><i class="b"></i></div>
     <span class="vh">Loading your registration</span>
@@ -67,7 +67,7 @@ const client = { pending: t.pending, notListed: t.notListed, approved: t.approve
 </Auth>
 <script>
   import { auth, pathFor, type Status } from '../lib/auth';
-  import { $, $$, showView, setPlant, fill, showPreviewNote, signOutAndGo } from '../scripts/auth-ui';
+  import { $, $$, showView, setArt, fill, showPreviewNote, signOutAndGo } from '../scripts/auth-ui';
 
   const c = JSON.parse(document.getElementById('wait-copy')!.textContent!);
   showPreviewNote(c.preview);
@@ -91,7 +91,7 @@ const client = { pending: t.pending, notListed: t.notListed, approved: t.approve
       $('[data-nl-text]')!.textContent = fill(c.notListed.text, { email });
       const body = fill(c.notListed.mailBody, { email });
       $<HTMLAnchorElement>('[data-mail]')!.href = `mailto:${c.contact}?subject=${encodeURIComponent(c.notListed.mailSubject)}&body=${encodeURIComponent(body)}`;
-      setPlant(0, c.notListed.caption);
+      setArt('gate', 0, c.notListed.caption);
       return showView('not-listed');
     }
     const approved = status === 'approved';
@@ -101,7 +101,7 @@ const client = { pending: t.pending, notListed: t.notListed, approved: t.approve
     $('[data-for="pending"]')!.hidden = approved;
     $('[data-for="approved"]')!.hidden = !approved;
     steps(approved ? 'approved' : 'pending');
-    setPlant(approved ? 2 : 1, copy.caption);
+    setArt('chrysalis', approved ? 2 : 1, copy.caption);
     showView('status');
   }
 

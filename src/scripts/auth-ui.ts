@@ -16,6 +16,14 @@ export function setPlant(stage: number, caption?: string) {
   if (c && caption !== undefined && c.textContent !== caption) c.textContent = caption;
 }
 
+/** For scenes with several pictures (waiting): show one layer, set its stage and the caption. */
+export function setArt(kind: string, stage: number, caption?: string) {
+  $$('.scene [data-art]').forEach((l) => { l.hidden = l.dataset.art !== kind; });
+  $(`.scene [data-art="${kind}"] [data-stage]`)?.setAttribute('data-stage', String(stage));
+  const c = $('[data-caption]');
+  if (c && caption !== undefined && c.textContent !== caption) c.textContent = caption;
+}
+
 /** Fill {tokens} in a copy string. */
 export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 
