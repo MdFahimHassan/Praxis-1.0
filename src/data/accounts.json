@@ -197,7 +197,15 @@
     ],
     "check": "Check again",
     "checking": "Checking",
-    "stillPending": "Still waiting for approval. Checked at {time}.",
+    "stillPending": "Still waiting for approval.",
+    "checkedLabel": "Last checked",
+    "todo": {
+      "title": "While you wait",
+      "items": [
+        { "title": "Make a GitHub account", "text": "You will need it in Week 1. Takes two minutes.", "cta": "Sign up on GitHub", "href": "https://github.com/signup", "external": true },
+        { "title": "See the dates", "text": "Teams, Week 1 and Demo Day, all in one place.", "cta": "Open the dates", "href": "/#dates", "external": false }
+      ]
+    },
     "signOut": "Sign out"
   },
   "preview": "Preview mode: Google sign-in is simulated until the backend is connected."
