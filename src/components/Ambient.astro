@@ -29,7 +29,8 @@
   const svg = vine.querySelector('svg')!;
   const hero = document.querySelector('.hero')!;
   const ctx = canvas.getContext('2d')!;
-  type Petal = { x: number; y: number; s: number; v: number; a: number; c: number };
+  type Petal = { x: number; y: number; s: number; v: number; a: number; c: number; f: number };
+  type Box = { x0: number; y0: number; x1: number; y1: number };
   // two petal sprites painted once: a notched, heart-shaped sakura petal, deeper pink at the base
   const sprites = ['#FFC9D6', '#F7A8BD'].map((tip) => {
     const c = document.createElement('canvas');
@@ -67,12 +68,32 @@
       petals.push({
         x: Math.random() * w, y: Math.random() * pageH,
         s: 7 + Math.random() * 7, v: 22 + Math.random() * 30,
-        a: Math.random() * 6.3, c: petals.length % 4 ? 1 : 0,
+        a: Math.random() * 6.3, c: petals.length % 4 ? 1 : 0, f: 1,
       });
     }
     if (petals.length > want) petals.length = want;
     for (const p of petals) if (p.y > pageH) p.y = Math.random() * pageH;
   };
+
+  // every line of text below the hero, in page coordinates: petals fade to almost nothing while they are over one
+  let lines: Box[] = [];
+  const measure = () => {
+    lines = [];
+    const root = document.querySelector('main') ?? document.body;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement;
+      if (!el || !n.nodeValue?.trim() || el.closest('.hero, [aria-hidden="true"], script, style, canvas')) continue;
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) {
+        if (r.width < 6 || r.height < 6) continue;
+        lines.push({ x0: r.left - 14, x1: r.right + 14, y0: r.top + scrollY - 8, y1: r.bottom + scrollY + 8 });
+      }
+    }
+  };
+  let measureTimer = 0;
+  const remeasure = () => { clearTimeout(measureTimer); measureTimer = window.setTimeout(measure, 150); };
 
   let stem: SVGPathElement, hi: SVGPathElement, leafEls: SVGGElement[] = [], leafAt: number[] = [];
   let spine: Pt[] = [], shape: Limb = { b: [0, 0, 0, 0, 0, 0, 0, 0], w0: 4.6, w1: 2.2 };
@@ -153,11 +174,14 @@
       const sy = p.y - scrollY;
       if (sy < top || sy > h + 20) continue;
       const tilt = Math.cos(p.a * 1.4), sz = p.s * 1.15;
+      let over = false; // is the petal on top of a line of text?
+      for (const b of lines) if (p.x + sz > b.x0 && p.x - sz < b.x1 && p.y + sz > b.y0 && p.y - sz < b.y1) { over = true; break; }
+      p.f += ((over ? .08 : 1) - p.f) * (1 - Math.exp(-dt * 7));
       ctx.save();
       ctx.translate(p.x, sy);
       ctx.rotate(Math.sin(p.a * .8) * .9 + p.a * .15); // tumbles slowly as it drifts
       ctx.scale(.35 + Math.abs(tilt) * .65, 1); // turning edge-on, like a real petal
-      ctx.globalAlpha = .55 + Math.abs(tilt) * .3; // the back of a petal catches less light
+      ctx.globalAlpha = (.55 + Math.abs(tilt) * .3) * p.f; // the back of a petal catches less light
       ctx.drawImage(sprites[p.c], -sz, -sz, sz * 2, sz * 2);
       ctx.restore();
     }
@@ -165,10 +189,12 @@
     requestAnimationFrame(fall);
   };
 
-  addEventListener('resize', resize);
+  addEventListener('resize', () => { resize(); remeasure(); });
   addEventListener('scroll', grow, { passive: true });
-  addEventListener('load', () => { fill(); grow(); });
-  new ResizeObserver(fill).observe(document.body);
+  addEventListener('load', () => { fill(); grow(); measure(); });
+  document.fonts?.ready.then(measure);
+  new ResizeObserver(() => { fill(); remeasure(); }).observe(document.body);
   resize();
+  measure();
   if (!calm) requestAnimationFrame(fall);
 </script>

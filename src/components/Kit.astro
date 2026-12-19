@@ -28,6 +28,26 @@ const veins2 = [16, 28, 40, 52, 64, 75].flatMap((x) => [1, -1].map((s) => vein(x
     <linearGradient id="kg-pal-b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B8420F"/><stop offset="1" stop-color="#F58A38"/></linearGradient>
     <linearGradient id="kg-pal-c" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8E1F12"/><stop offset=".55" stop-color="#D9402B"/><stop offset="1" stop-color="#F26A40"/></linearGradient>
     <linearGradient id="kg-calyx-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3A2C"/><stop offset="1" stop-color="#1F1712"/></linearGradient>
+    <!-- hills and sun -->
+    <linearGradient id="kg-hill-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0B2A12" stop-opacity=".13"/></linearGradient>
+    <linearGradient id="kg-hill-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B2A12" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#0B2A12" stop-opacity=".14"/></linearGradient>
+    <radialGradient id="kg-hill-lit"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kg-hill-dim"><stop offset="0" stop-color="#2F5E2A" stop-opacity=".12"/><stop offset="1" stop-color="#0B2A12" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kg-sun-glow"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".8"/><stop offset=".48" stop-color="#F6B93A" stop-opacity=".38"/><stop offset="1" stop-color="#F2A51F" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kg-sun" cx=".4" cy=".36" r=".78"><stop offset="0" stop-color="#FFEBA6"/><stop offset=".55" stop-color="#F7B52E"/><stop offset="1" stop-color="#E0870F"/></radialGradient>
+    <!-- wood, snail, birdhouse, bee -->
+    <linearGradient id="kg-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A3C20"/><stop offset=".38" stop-color="#A98350"/><stop offset="1" stop-color="#6A4A2A"/></linearGradient>
+    <linearGradient id="kg-snail-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE09A"/><stop offset=".5" stop-color="#8DBA6E"/><stop offset="1" stop-color="#5A8F47"/></linearGradient>
+    <radialGradient id="kg-snail-shell" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#FFDF85"/><stop offset=".55" stop-color="#F2A51F"/><stop offset="1" stop-color="#B8650C"/></radialGradient>
+    <linearGradient id="kg-bh-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F1DC"/><stop offset="1" stop-color="#D9C9A0"/></linearGradient>
+    <linearGradient id="kg-bh-eave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2412" stop-opacity=".38"/><stop offset="1" stop-color="#3A2412" stop-opacity="0"/></linearGradient>
+    <linearGradient id="kg-bh-roofl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F26A40"/><stop offset="1" stop-color="#D0382A"/></linearGradient>
+    <linearGradient id="kg-bh-roofr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6301F"/><stop offset="1" stop-color="#8E1A10"/></linearGradient>
+    <radialGradient id="kg-bh-hole" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#05100A"/><stop offset="1" stop-color="#33281A"/></radialGradient>
+    <linearGradient id="kg-bee-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD36A"/><stop offset=".5" stop-color="#F2A51F"/><stop offset="1" stop-color="#B8650C"/></linearGradient>
+    <radialGradient id="kg-bee-head" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#5A4632"/><stop offset=".6" stop-color="#2A2218"/><stop offset="1" stop-color="#17351F"/></radialGradient>
+    <linearGradient id="kg-bee-wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#D3E7F0" stop-opacity=".7"/></linearGradient>
+    <clipPath id="kg-bee-clip"><ellipse cx="-2" cy="1.5" rx="10" ry="7"/></clipPath>
     <symbol id="k-leaf" viewBox="0 -30 100 60" overflow="visible">
       <path d={leaf} fill="currentColor"/>
       <path d={leaf} fill="url(#kg-leaf-sheen)"/>
@@ -65,23 +85,56 @@ const veins2 = [16, 28, 40, 52, 64, 75].flatMap((x) => [1, -1].map((s) => vein(x
       <path d="M2 -30C12 -12 14 8 8 26" fill="none" stroke="#35210F" stroke-opacity=".25" stroke-width="1.2" stroke-linecap="round"/>
     </symbol>
     <symbol id="k-birdhouse" viewBox="0 0 64 64">
-      <rect x="30" y="44" width="4" height="18" rx="1.5" fill="#7A5634"/>
-      <rect x="13" y="24" width="38" height="22" rx="3" fill="#E9DEC3" stroke="#7A5634" stroke-width="3"/>
-      <path d="M5 27 32 6l27 21Z" fill="#D9402B" stroke="#D9402B" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="32" cy="34" r="5" fill="#17351F"/>
-      <path d="M26 46h12" stroke="#7A5634" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="32" cy="62" rx="9" ry="1.6" fill="#17351F" fill-opacity=".2"/>
+      <rect x="30" y="44" width="4" height="18" rx="1.5" fill="url(#kg-wood)" stroke="#43270F" stroke-opacity=".45" stroke-width=".8"/>
+      <path d="M31.2 47V60.5" stroke="#E0C092" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/>
+      <rect x="13" y="24" width="38" height="22" rx="3" fill="url(#kg-bh-wall)" stroke="#7A5634" stroke-width="2.6"/>
+      <path d="M22.5 28V44M32 28V44M41.5 28V44" stroke="#7A5634" stroke-opacity=".2" stroke-width=".9"/>
+      <rect x="14.3" y="25.3" width="35.4" height="19.4" rx="2" fill="url(#kg-leaf-base)"/>
+      <path d="M14.5 27H49.5V35H14.5Z" fill="url(#kg-bh-eave)"/>
+      <circle cx="32" cy="34" r="5.8" fill="#7A5634"/>
+      <circle cx="32" cy="34" r="4.7" fill="url(#kg-bh-hole)"/>
+      <path d="M28.2 36.8C29.8 38.8 34.2 38.8 35.8 36.8" fill="none" stroke="#FFF3D0" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M26 46h12" stroke="#6A4A2A" stroke-width="3" stroke-linecap="round"/>
+      <path d="M27.5 45.2h9" stroke="#D9B98A" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M5 27 32 6V27Z" fill="url(#kg-bh-roofl)"/>
+      <path d="M32 6 59 27H32Z" fill="url(#kg-bh-roofr)"/>
+      <path d="M9.5 24H54.5M16 19H48M22.5 14H41.5" stroke="#5E0F09" stroke-opacity=".28" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M5 27 32 6l27 21Z" fill="none" stroke="#C6301F" stroke-opacity=".9" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M32 6V27" stroke="#4E0D07" stroke-opacity=".35" stroke-width=".9"/>
+      <path d="M8.5 25.4 30.5 8.6" fill="none" stroke="#FFC4A0" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/>
     </symbol>
     <symbol id="k-snail" viewBox="0 0 64 64">
-      <path d="M4 54C12 54 14 50 22 50H44C47 50 46 34 52 34C59 34 60 40 59 46C58 54 52 58 44 58H10C6 58 4 56 4 54Z" fill="#8DBA6E"/>
-      <path d="M50 36 47 24M56 36 60 25" stroke="#8DBA6E" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="47" cy="23" r="3" fill="#17351F"/><circle cx="60" cy="24" r="3" fill="#17351F"/>
-      <circle cx="27" cy="34" r="19" fill="#F2A51F"/>
+      <ellipse cx="32" cy="58.6" rx="28" ry="2.8" fill="#17351F" fill-opacity=".18"/>
+      <path d="M50 36 47 24M56 36 60 25" fill="none" stroke="#2F5E2A" stroke-opacity=".55" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M50 36 47 24M56 36 60 25" fill="none" stroke="#8DBA6E" stroke-width="3" stroke-linecap="round"/>
+      <path d="M49.3 33 47.8 26.5M55.4 33.5 58.6 27" fill="none" stroke="#E4F4C8" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M4 54C12 54 14 50 22 50H44C47 50 46 34 52 34C59 34 60 40 59 46C58 54 52 58 44 58H10C6 58 4 56 4 54Z" fill="url(#kg-snail-body)" stroke="#2F5E2A" stroke-opacity=".5" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M6 55.6C10 57 20 57.8 44 57.8C52 57.8 58 54 59 46C56 52 50 54.6 44 54.6H10C8 54.6 6.4 55 6 55.6Z" fill="#2F5E2A" fill-opacity=".28"/>
+      <path d="M24 51.8C30 51 40 51.2 44 51.4" fill="none" stroke="#E4F4C8" stroke-opacity=".5" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M51.5 36.4C54.6 35.2 57.6 37 58.4 41" fill="none" stroke="#E4F4C8" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M10 54.5 11 55.5M17 53 18 54M30 53.5 31 54.5M38 53 39 54M54 49 55 50M52 42 53 43" fill="none" stroke="#2F5E2A" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cx="47" cy="23" r="3.2" fill="url(#kg-bee-head)"/><circle cx="60" cy="24" r="3.2" fill="url(#kg-bee-head)"/>
+      <circle cx="46.1" cy="22" r=".95" fill="#fff" fill-opacity=".85"/><circle cx="59.1" cy="23" r=".95" fill="#fff" fill-opacity=".85"/>
+      <path d="M52 45q2 2 4 0" fill="none" stroke="#17351F" stroke-opacity=".8" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="27" cy="34" r="19" fill="url(#kg-snail-shell)" stroke="#8A4B0C" stroke-opacity=".5" stroke-width=".9"/>
+      <circle cx="27" cy="34" r="19" fill="url(#kg-leaf-sheen)"/>
+      <path d="M27 34c4 0 4 6-1 6-7 0-9-12 1-13 11-1 14 15 2 20-9 3-18-3-18-13" fill="none" stroke="#43270F" stroke-opacity=".45" stroke-width="3.8" stroke-linecap="round" transform="translate(.8 .9)"/>
       <path d="M27 34c4 0 4 6-1 6-7 0-9-12 1-13 11-1 14 15 2 20-9 3-18-3-18-13" fill="none" stroke="#7A5634" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M52 45q2 2 4 0" fill="none" stroke="#17351F" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M27 34c4 0 4 6-1 6-7 0-9-12 1-13 11-1 14 15 2 20-9 3-18-3-18-13" fill="none" stroke="#E9C79A" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round" transform="translate(-.9 -1)"/>
+      <path d="M13.6 28C15.6 21 21.6 16.6 29 16" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>
     </symbol>
     <symbol id="k-umbrella" viewBox="0 0 64 64">
+      <path d="M32 31v19a6 6 0 0 1-12 0M32 8V3" fill="none" stroke="#43270F" stroke-opacity=".5" stroke-width="5.4" stroke-linecap="round"/>
+      <path d="M32 31v19a6 6 0 0 1-12 0M32 8V3" fill="none" stroke="#7A5634" stroke-width="4" stroke-linecap="round"/>
+      <path d="M33.2 32v17.5" fill="none" stroke="#D9B98A" stroke-opacity=".55" stroke-width="1" stroke-linecap="round"/>
       <path d="M32 8C16 8 5 20 4 34c6-6 13-6 19 0 6-6 12-6 18 0 6-6 13-6 19 0C59 20 48 8 32 8Z" fill="currentColor"/>
-      <path d="M32 31v19a6 6 0 0 1-12 0M32 8V3" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M32 8C16 8 5 20 4 34c6-6 13-6 19 0 6-6 12-6 18 0 6-6 13-6 19 0C59 20 48 8 32 8Z" fill="url(#kg-leaf-sheen)"/>
+      <path d="M32 8C16 8 5 20 4 34c6-6 13-6 19 0 6-6 12-6 18 0 6-6 13-6 19 0C59 20 48 8 32 8Z" fill="url(#kg-leaf-base)"/>
+      <path d="M32 8C27 16 24 26 23 34M32 8C37 16 40 26 41 34" fill="none" stroke="#4E0D07" stroke-opacity=".22" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M33 9C28 17 25 26 24 33M38 17C39.5 22 40.5 28 41 32" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".7" stroke-linecap="round"/>
+      <path d="M13 22C17 15 23 11.5 29.5 10.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M32 8C16 8 5 20 4 34c6-6 13-6 19 0 6-6 12-6 18 0 6-6 13-6 19 0C59 20 48 8 32 8Z" fill="none" stroke="#4E0D07" stroke-opacity=".3" stroke-width=".9" stroke-linejoin="round"/>
     </symbol>
   </defs>
 </svg>

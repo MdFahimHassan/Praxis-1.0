@@ -9,6 +9,7 @@ import Plant from '../components/Plant.astro';
 import Nest from '../components/Nest.astro';
 import Gate from '../components/Gate.astro';
 import Chrysalis from '../components/Chrysalis.astro';
+import HillArt from '../components/HillArt.astro';
 import '../styles/auth.css';
 const { title, description, current, stage = 0, caption = '', art = 'plant' } = Astro.props as {
   title: string; description: string; current: 'login' | 'register' | 'waiting'; stage?: number; caption?: string; art?: 'plant' | 'nest' | 'gate' | 'waiting';
@@ -21,14 +22,14 @@ const { title, description, current, stage = 0, caption = '', art = 'plant' } = 
   <main class="auth wrap">
     <aside class="scene" aria-hidden="true">
       <div class="sky"></div>
-      <svg class="sun" viewBox="-100 -100 200 200"><circle r="96" fill="#F2A51F" fill-opacity=".16"/><circle r="70" fill="#F2A51F" fill-opacity=".28"/><circle r="47" fill="#F2A51F"/></svg>
-      <svg class="hill h1" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 150C220 40 420 50 640 130C880 220 1140 30 1440 96V260H0Z" fill="#DDE9C9"/></svg>
-      <svg class="hill h2" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 92C260 170 480 160 720 98C980 32 1220 40 1440 140V220H0Z" fill="#B9D29A"/></svg>
+      <svg class="sun" viewBox="-100 -100 200 200"><circle r="98" fill="url(#kg-sun-glow)"/><circle r="47" fill="url(#kg-sun)"/><circle r="47" fill="url(#kg-leaf-sheen)"/><path d="M-30 -22C-24 -34-12 -41-1 -42" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/></svg>
+      <svg class="hill h1" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"><HillArt n={1} /></svg>
+      <svg class="hill h2" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><HillArt n={2} /></svg>
       {art === 'plant' && <div class="plant-slot"><Plant grow stage={stage} /></div>}
       {art === 'nest' && <div class="art-slot"><Nest stage={stage} /></div>}
       {art === 'gate' && <div class="art-slot"><Gate stage={stage} /></div>}
       {art === 'waiting' && <div class="art-slot"><div class="art-layer" data-art="chrysalis"><Chrysalis stage={stage} /></div><div class="art-layer" data-art="gate" hidden><Gate stage={0} /></div></div>}
-      <svg class="hill h3" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 64C300 10 540 20 760 58C1010 100 1230 96 1440 40V150H0Z" fill="#8DBA6E"/></svg>
+      <svg class="hill h3" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><HillArt n={3} /></svg>
       <p class="caption hand" data-caption>{caption}</p>
     </aside>
     <div class="panel" id="panel" tabindex="-1">

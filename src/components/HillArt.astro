@@ -1,0 +1,33 @@
+---
+// The inside of one rolling-hill layer; the parent supplies the <svg class="hill hN" preserveAspectRatio="none">.
+// Shaded like the leaves and petals: base green, a top-lit sheen, soft patches of light and shade,
+// a thin outline, a rim of light on the ridge and (on the nearer hills) the faint shadow the ridge throws on the hill behind.
+// The gradients live in Kit.astro.
+const { n } = Astro.props as { n: 1 | 2 | 3 };
+const hills = {
+  1: { h: 260, fill: '#DDE9C9', ridge: 'M0 150C220 40 420 50 640 130C880 220 1140 30 1440 96',
+       lit: [[250, 130, 210, 52], [1000, 118, 250, 46]], dim: [[660, 215, 240, 54], [1260, 200, 200, 48]] },
+  2: { h: 220, fill: '#B9D29A', ridge: 'M0 92C260 170 480 160 720 98C980 32 1220 40 1440 140',
+       lit: [[380, 168, 220, 40], [1060, 104, 230, 38]], dim: [[760, 170, 240, 46], [100, 150, 170, 40]] },
+  3: { h: 150, fill: '#8DBA6E', ridge: 'M0 64C300 10 540 20 760 58C1010 100 1230 96 1440 40',
+       lit: [[330, 70, 230, 32], [1120, 84, 210, 30]], dim: [[740, 112, 250, 34], [30, 98, 150, 30]] },
+}[n];
+const body = `${hills.ridge}V${hills.h}H0Z`;
+---
+<clipPath id={`hc${n}`}><path d={body} /></clipPath>
+{n > 1 && (
+  <g fill="none" stroke="#17351F" stroke-linecap="round" stroke-linejoin="round">
+    <path d={hills.ridge} stroke-opacity=".03" stroke-width="22" vector-effect="non-scaling-stroke" />
+    <path d={hills.ridge} stroke-opacity=".045" stroke-width="12" vector-effect="non-scaling-stroke" />
+    <path d={hills.ridge} stroke-opacity=".07" stroke-width="5" vector-effect="non-scaling-stroke" />
+  </g>
+)}
+<path d={body} fill={hills.fill} />
+<path d={body} fill="url(#kg-hill-sheen)" />
+<path d={body} fill="url(#kg-hill-side)" />
+<g clip-path={`url(#hc${n})`}>
+  {hills.lit.map(([cx, cy, rx, ry]) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#kg-hill-lit)" />)}
+  {hills.dim.map(([cx, cy, rx, ry]) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#kg-hill-dim)" />)}
+</g>
+<path d={hills.ridge} fill="none" stroke="#0B2A12" stroke-opacity=".16" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+<path d={hills.ridge} fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" transform="translate(0 2)" />

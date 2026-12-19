@@ -46,7 +46,7 @@ const flies = Array.from({ length: 22 }, (_, i) => {
 <style>
   .demo { background: linear-gradient(#FAF0D8 0%, #FBE2AE 45%, #F8CDA9 100%); overflow: hidden; isolation: isolate; }
   .bigsun { position: absolute; z-index: -1; width: min(880px, 130%); right: -18%; top: 22%; }
-  .dusk { position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; background: linear-gradient(rgb(120 88 140 / 0) 25%, rgb(108 80 138 / .3) 70%, rgb(70 56 112 / .38)); }
+  .dusk { position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; background: linear-gradient(rgb(242 165 31 / 0) 22%, rgb(238 148 66 / .26) 62%, rgb(190 86 40 / .4)); }
   .flies { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none; }
   .flies i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #FFF2A8; box-shadow: 0 0 6px 2px rgb(255 232 110 / .9), 0 0 16px 6px rgb(255 214 70 / .45); animation: roam var(--t) ease-in-out var(--d) infinite alternate, glow var(--g) ease-in-out var(--d) infinite; }
   @keyframes roam { 0% { transform: translate(0, 0); } 33% { transform: translate(28px, -22px); } 66% { transform: translate(-18px, -38px); } 100% { transform: translate(22px, -10px); } }

@@ -4,20 +4,41 @@ const { class: cls = '' } = Astro.props;
 ---
 <svg class={`bee ${cls}`} viewBox="-18 -14 36 28" aria-hidden="true">
   <g class="wings">
-    <ellipse class="wg w1" cx="-3" cy="-6" rx="5.5" ry="5" />
-    <ellipse class="wg w2" cx="3.5" cy="-6.5" rx="5" ry="4.5" />
+    <g class="wg w1">
+      <ellipse cx="-3" cy="-6" rx="5.5" ry="5" fill="url(#kg-bee-wing)" />
+      <path class="vn" d="M-3 -1.5C-4.6 -5-4.2 -8.4-1.8 -10.4M-3 -1.5C-6 -4-7.6 -6-8 -8" />
+      <ellipse class="wh" cx="-4.8" cy="-7.8" rx="1.5" ry="2.6" />
+    </g>
+    <g class="wg w2">
+      <ellipse cx="3.5" cy="-6.5" rx="5" ry="4.5" fill="url(#kg-bee-wing)" />
+      <path class="vn" d="M3.5 -2C2.2 -5 2.6 -8.2 4.8 -10M3.5 -2C6.4 -4.2 7.8 -6.2 8.2 -8" />
+      <ellipse class="wh" cx="2" cy="-8" rx="1.4" ry="2.4" />
+    </g>
+  </g>
+  <g stroke="#17351F" stroke-width=".8" stroke-linecap="round" fill="none">
+    <path d="M-6 7.6 -7.2 10.6M-2 8.4 -2.6 11.6M2.4 7.8 3.8 10.6" />
   </g>
   <path d="M-12 1 -16 0 -12 -2Z" fill="#17351F" />
-  <ellipse cx="-2" cy="1.5" rx="10" ry="7" fill="#F2A51F" />
-  <path d="M-6 -4.8V7.6M0 -5.3V8.1" stroke="#17351F" stroke-width="2.6" stroke-linecap="round" />
-  <circle cx="9" cy="1" r="4.6" fill="#17351F" />
-  <circle cx="10.4" cy="-.2" r="1.2" fill="#FBFCF5" />
+  <g clip-path="url(#kg-bee-clip)">
+    <ellipse cx="-2" cy="1.5" rx="10" ry="7" fill="url(#kg-bee-body)" />
+    <path d="M-6.2 -6V9M-.2 -6V9.5" stroke="#2A1A0E" stroke-width="3" />
+    <ellipse cx="-2" cy="1.5" rx="10" ry="7" fill="url(#kg-leaf-sheen)" />
+    <path d="M-12 4.5C-6 8.5 4 8.5 8 3" fill="none" stroke="#5A2E08" stroke-opacity=".28" stroke-width="2" />
+  </g>
+  <ellipse cx="-2" cy="1.5" rx="10" ry="7" fill="none" stroke="#7A3B0A" stroke-opacity=".5" stroke-width=".5" />
+  <path d="M-9.4 -.6C-6.6 -4.2-1.4 -4.9 3.2 -3.6" fill="none" stroke="#FFF2C0" stroke-opacity=".7" stroke-width="1.1" stroke-linecap="round" />
+  <path d="M12.2 -2.6C13.4 -5 14.8 -5.8 16.6 -5.4M13 -1C15.2 -2.4 17 -2.2 18 -1.2" fill="none" stroke="#17351F" stroke-width=".6" stroke-linecap="round" />
+  <circle cx="9" cy="1" r="4.6" fill="url(#kg-bee-head)" />
+  <circle cx="10.4" cy="-.2" r="1.2" fill="#FBFCF5" fill-opacity=".9" />
+  <circle cx="7.6" cy="-1.4" r=".7" fill="#fff" fill-opacity=".45" />
 </svg>
 <style>
   .bee { display: block; width: 34px; height: auto; overflow: visible; }
   .bee.fly { animation: bzz 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  .wg { fill: rgb(251 252 245 / .85); stroke: #8DBA6E; stroke-width: .8; transform-box: fill-box; transform-origin: 50% 100%; animation: flap .14s ease-in-out infinite alternate; }
+  .wg { fill: url(#kg-bee-wing); stroke: #5E9248; stroke-opacity: .7; stroke-width: .6; transform-box: fill-box; transform-origin: 50% 100%; animation: flap .14s ease-in-out infinite alternate; }
   .w2 { animation-delay: -.07s; }
+  .vn { fill: none; stroke: #5E9248; stroke-opacity: .45; stroke-width: .35; }
+  .wh { fill: #fff; fill-opacity: .75; stroke: none; }
   @keyframes flap { to { transform: scaleY(.3); } }
   @keyframes bzz {
     0%, 100% { transform: translate(0, 0) rotate(-3deg); }

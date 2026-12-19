@@ -100,7 +100,7 @@ const H = vine(12, false), V = vine(9, true);
   .sprints li:nth-child(2) .lf { color: #6FA354; }
   .sprints li:nth-child(3) .lf { color: var(--leaf-light); }
   .hrs { font-weight: 600; color: var(--shimul-deep); }
-  .gate { display: flex; gap: 22px; align-items: center; background: var(--forest); color: var(--mist); border-radius: 999px; padding: 24px clamp(26px, 4vw, 48px); margin-top: 28px; }
+  .gate { display: flex; gap: 22px; align-items: center; background: var(--forest); color: var(--mist); border-radius: 28px; padding: 24px clamp(26px, 4vw, 48px); margin-top: 28px; }
   .gate svg { width: 70px; flex: none; }
   .gate p { margin-top: 6px; max-width: 68ch; }
   .safety { margin-top: clamp(64px, 8vw, 110px); }
@@ -113,7 +113,7 @@ const H = vine(12, false), V = vine(9, true);
   .plate :global(.ic) { width: 62px; height: auto; }
   .nets h4 { margin: 0; font: 400 1.55rem/1.2 var(--display); font-variant-numeric: lining-nums; }
   .nets p { font-size: 1.05rem; }
-  .nets .tool { margin-top: auto; padding: 6px 14px; border-radius: 999px; background: var(--forest); color: var(--mist); font-size: .88rem; font-weight: 600; }
+  .nets .tool { margin-top: auto; padding: 6px 14px; border-radius: 999px; background: var(--forest); color: var(--mist); font-size: .94rem; font-weight: 600; }
   .nets li > p:nth-of-type(1) { margin-bottom: 14px; }
   .crawl { animation: crawl 7s ease-in-out infinite alternate; }
   @keyframes crawl { from { transform: translateX(-6px); } to { transform: translateX(4px); } }
@@ -127,9 +127,9 @@ const H = vine(12, false), V = vine(9, true);
     .tb, .tt { display: block; left: -20px; width: 56px; background-size: 56px auto; }
     .tb { top: calc(100% + 10px); height: 70px; background-image: url(/vine-tail-b.svg); }
     .tt { top: -54px; height: 44px; background-image: url(/vine-tail-t.svg); }
-    .sprints li { padding: 4px 0 0 80px; }
+    .sprints li { padding: 4px 0 0 98px; }
     .lf { left: 8px; top: calc(var(--wm) * -.3 + 12px); width: var(--wm); height: calc(var(--wm) * .6); }
-    .gate { border-radius: var(--r-card); flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 0; }
+    .gate { flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 0; }
     .gate svg { width: 56px; }
     .nets { grid-template-columns: 1fr; }
     .nets li { flex-direction: row; flex-wrap: wrap; column-gap: 18px; align-items: center; }

@@ -34,7 +34,7 @@ import d from '../data/landing.json';
   });
 </script>
 <style>
-  .dates { background: var(--paper); }
+  .dates { background: var(--paper); padding-block: clamp(60px, 8vw, 104px) clamp(44px, 5.5vw, 76px); }
   .tz { margin-top: 8px; }
   .track { --line: rgb(23 53 31 / .22); list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
   .track::before { content: ''; position: absolute; top: 11px; left: 11px; right: 0; height: 3px; border-radius: 3px; background: var(--line); }
@@ -46,8 +46,8 @@ import d from '../data/landing.json';
   .track li.next .mark { background: var(--marigold); border-color: var(--forest); box-shadow: 0 0 0 6px rgb(242 165 31 / .28); }
   strong { font: 400 clamp(1.9rem, 1.3rem + 1.6vw, 2.6rem)/1.05 var(--display); font-variant-numeric: lining-nums; }
   .what { font-weight: 600; }
-  small { font-size: .9rem; opacity: .75; }
-  .flag { justify-self: start; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: var(--forest); color: var(--mist); font: 600 .85rem/1.2 var(--body); font-style: normal; }
+  small { font-size: .94rem; opacity: .85; }
+  .flag { justify-self: start; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: var(--forest); color: var(--mist); font: 600 .94rem/1.2 var(--body); font-style: normal; }
   .track li.next strong { color: var(--forest); }
   @media (max-width: 760px) {
     .track { grid-template-columns: 1fr; margin-top: 36px; gap: 0; }
