@@ -106,3 +106,31 @@ html.gust-held body::after { display: none; } /* the canvas has drawn the title:
 .gust canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gust svg { position: absolute; left: 0; top: 0; overflow: visible; transform-origin: 100% 50%; will-change: transform; }
 h1[tabindex="-1"]:focus { outline: none; }
+
+/* ---------- the bee cursor (src/scripts/cursor.ts): a mouse only, never with reduced motion ---------- */
+html.bz-on, html.bz-on * { cursor: none !important; }
+html.bz-on :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="range"], [type="file"], [type="color"]), textarea, select, [contenteditable=""], [contenteditable="true"]) { cursor: auto !important; }
+html.bz-on.intro-on, html.bz-on.intro-on *, html.bz-on.gust-in, html.bz-on.gust-in *, html.bz-on:has(.gust), html.bz-on:has(.gust) * { cursor: auto !important; } /* the intro and the page transition keep the plain pointer */
+.bz-dot, .bz-bee { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity 220ms ease; will-change: transform; }
+html.bz-on:not(.bz-out) .bz-bee { opacity: 1; }
+html.bz-on:not(.bz-out):not(.bz-native) .bz-dot { opacity: 1; }
+html.bz-native .bz-bee { opacity: .4; }
+html.intro-on .bz-bee, html.intro-on .bz-dot, html.gust-in .bz-bee, html.gust-in .bz-dot, html:has(.gust) .bz-bee, html:has(.gust) .bz-dot { opacity: 0 !important; }
+.bz-bee { filter: drop-shadow(0 3px 3px rgb(23 53 31 / .25)); }
+.bz-flip { width: 40px; height: 40px; transition: transform 180ms var(--ease-out); }
+.bz-flip svg { display: block; overflow: visible; }
+.bz-bee .wg { transform-box: fill-box; transform-origin: 50% 100%; animation: bz-flap var(--flap, .14s) ease-in-out infinite alternate; }
+.bz-bee .w2 { animation-delay: -.07s; }
+@keyframes bz-flap { to { transform: scaleY(.3); } }
+.bz-bee .bz-key { opacity: 0; transform-box: fill-box; transform-origin: 50% 0; transition: opacity 200ms ease; }
+.bz-bee.key .bz-key { opacity: 1; animation: bz-swing 1.6s ease-in-out infinite alternate; }
+@keyframes bz-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.bz-bee .bz-drip { opacity: 0; }
+.bz-bee.drip .bz-drip { animation: bz-drip 1.3s ease-in infinite; }
+@keyframes bz-drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+.bz-dot i { display: block; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--marigold); box-shadow: 0 0 0 2.5px rgb(255 255 255 / .9), 0 2px 8px rgb(23 53 31 / .35); transition: transform 220ms var(--spring), background-color 160ms ease, box-shadow 160ms ease; }
+.bz-dot.is-link i { transform: scale(2.6); background: rgb(242 165 31 / .18); box-shadow: 0 0 0 1.5px var(--marigold); }
+.bz-dot.is-down i { transform: scale(.7); }
+.bz-dot.is-link.is-down i { transform: scale(2); }
+.bz-puff { position: fixed; z-index: 2147483000; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #F6C945; pointer-events: none; animation: bz-puff 650ms var(--ease-out) forwards; }
+@keyframes bz-puff { from { transform: translate(0, 0) scale(1); opacity: .95; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }

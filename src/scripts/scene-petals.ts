@@ -2,8 +2,9 @@
  * Same sprite and motion as the landing page (see Ambient.astro): notched heart-shaped petals that drift left to right,
  * sway, tumble and turn edge-on. They live in a canvas that is clipped by the scene's rounded corners. */
 import { petalSprites } from './petal-sprites';
+import { blow, settle } from './breeze';
 
-type Petal = { x: number; y: number; s: number; v: number; a: number; c: number };
+type Petal = { x: number; y: number; s: number; v: number; a: number; c: number; bx: number; by: number };
 
 export function scenePetals(scene: HTMLElement) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // calm mode: no moving petals, like the landing page
@@ -19,7 +20,7 @@ export function scenePetals(scene: HTMLElement) {
   const spawn = (x: number): Petal => ({
     x, y: Math.random() * h,
     s: 4.5 + Math.random() * 4.5, v: 22 + Math.random() * 30,
-    a: Math.random() * 6.3, c: Math.random() < .25 ? 0 : 1,
+    a: Math.random() * 6.3, c: Math.random() < .25 ? 0 : 1, bx: 0, by: 0,
   });
 
   const resize = () => {
@@ -38,11 +39,15 @@ export function scenePetals(scene: HTMLElement) {
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     ctx.clearRect(0, 0, w, h);
+    const box = scene.getBoundingClientRect();
     for (const p of petals) {
       p.a += dt * .9;
       p.x += (p.v + Math.sin(p.a) * 10) * dt; // flows left to right
       p.y += Math.cos(p.a * .7) * 12 * dt; // gentle vertical sway
-      if (p.x > w + 20) { p.x = -20; p.y = Math.random() * h; }
+      blow(p, box.left + p.x, box.top + p.y, dt); // the cursor bee's wing wash
+      p.x += p.bx * dt; p.y += p.by * dt;
+      settle(p, dt);
+      if (p.x > w + 20 || p.x < -90) { p.x = -20; p.y = Math.random() * h; p.bx = p.by = 0; }
       if (p.y < -20) p.y = h + 10; else if (p.y > h + 20) p.y = -10;
       const tilt = Math.cos(p.a * 1.4), sz = p.s * 1.15;
       ctx.save();

@@ -23,13 +23,14 @@
 
 <script>
   import { ribbon, streak, type Pt, type Limb } from '../lib/organic';
+  import { blow, settle } from '../scripts/breeze';
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.querySelector<HTMLCanvasElement>('.sakura')!;
   const vine = document.querySelector<HTMLElement>('.sidevine')!;
   const svg = vine.querySelector('svg')!;
   const hero = document.querySelector('.hero')!;
   const ctx = canvas.getContext('2d')!;
-  type Petal = { x: number; y: number; s: number; v: number; a: number; c: number; f: number };
+  type Petal = { x: number; y: number; s: number; v: number; a: number; c: number; f: number; bx: number; by: number };
   type Box = { x0: number; y0: number; x1: number; y1: number };
   // two petal sprites painted once: a notched, heart-shaped sakura petal, deeper pink at the base
   const sprites = ['#FFC9D6', '#F7A8BD'].map((tip) => {
@@ -68,7 +69,7 @@
       petals.push({
         x: Math.random() * w, y: Math.random() * pageH,
         s: 7 + Math.random() * 7, v: 22 + Math.random() * 30,
-        a: Math.random() * 6.3, c: petals.length % 4 ? 1 : 0, f: 1,
+        a: Math.random() * 6.3, c: petals.length % 4 ? 1 : 0, f: 1, bx: 0, by: 0,
       });
     }
     if (petals.length > want) petals.length = want;
@@ -170,7 +171,10 @@
       p.a += dt * .9;
       p.x += (p.v + Math.sin(p.a) * 10) * dt; // flows left to right
       p.y += Math.cos(p.a * .7) * 12 * dt; // gentle vertical sway only
-      if (p.x > w + 20) { p.x = -20; p.y = Math.random() * pageH; }
+      blow(p, p.x, p.y - scrollY, dt); // the cursor bee's wing wash
+      p.x += p.bx * dt; p.y = Math.min(pageH, Math.max(-10, p.y + p.by * dt));
+      settle(p, dt);
+      if (p.x > w + 20 || p.x < -120) { p.x = -20; p.y = Math.random() * pageH; p.bx = p.by = 0; }
       const sy = p.y - scrollY;
       if (sy < top || sy > h + 20) continue;
       const tilt = Math.cos(p.a * 1.4), sz = p.s * 1.15;

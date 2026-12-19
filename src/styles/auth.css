@@ -164,6 +164,11 @@
 .auth .vine .node { position: absolute; left: 0; top: 0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 400 1.3rem/1 var(--display); font-variant-numeric: lining-nums; background: var(--paper); border: 3px solid rgb(23 53 31 / .35); color: var(--forest); box-shadow: 0 0 0 5px var(--paper); }
 .auth .vine li.done .node { background: var(--forest); border-color: var(--forest); color: var(--mist); }
 .auth .vine li.now .node { background: var(--marigold); border-color: var(--forest); box-shadow: 0 0 0 5px var(--paper), 0 0 0 9px rgb(242 165 31 / .3); }
+.auth .vine .node { transition: transform 500ms var(--spring), box-shadow 250ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .auth .vine li:hover .node { transform: scale(1.1); box-shadow: 0 0 0 5px var(--paper), 0 0 0 10px rgb(242 165 31 / .38); }
+  .auth .vine li.done:hover:not(:last-child)::before { box-shadow: 0 0 10px 1px rgb(141 186 110 / .75); }
+}
 .auth .vine h3 { font-size: 1.3rem; padding-top: 8px; }
 .auth .vine p { font-size: .98rem; color: var(--ink-soft); }
 .auth .checked { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; padding: 12px 16px; border-radius: 16px; background: var(--leaf-pale); color: var(--forest); font-size: 1.05rem; line-height: 1.35; }
