@@ -59,7 +59,7 @@
     g.stroke();
     return c;
   });
-  let w = 0, h = 0, pageH = 0, petals: Petal[] = [];
+  let w = 0, h = 0, R = 1, pageH = 0, petals: Petal[] = [];
 
   // petals live in page coordinates, so they scroll with the page instead of following the viewport
   const fill = () => {
@@ -77,9 +77,11 @@
   };
 
   // every line of text below the hero, in page coordinates: petals fade to almost nothing while they are over one
-  let lines: Box[] = [];
+  const BAND = 120;
+  let bands = new Map<number, Box[]>(); // the lines grouped by page height, so a petal only checks the few lines near it
+  let heroBottom = 0; // page coordinate where the hero ends, measured here so the frame loop never forces a layout
   const measure = () => {
-    lines = [];
+    const lines: Box[] = [];
     const root = document.querySelector('main') ?? document.body;
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
@@ -92,6 +94,9 @@
         lines.push({ x0: r.left - 14, x1: r.right + 14, y0: r.top + scrollY - 8, y1: r.bottom + scrollY + 8 });
       }
     }
+    bands = new Map();
+    for (const b of lines) for (let k = Math.floor(b.y0 / BAND); k <= Math.floor(b.y1 / BAND); k++) { const a = bands.get(k); if (a) a.push(b); else bands.set(k, [b]); }
+    heroBottom = hero.getBoundingClientRect().bottom + scrollY;
   };
   let measureTimer = 0;
   const remeasure = () => { clearTimeout(measureTimer); measureTimer = window.setTimeout(measure, 150); };
@@ -126,7 +131,7 @@
 
   const resize = () => {
     w = innerWidth; h = innerHeight;
-    const r = Math.min(devicePixelRatio || 1, 2);
+    const r = R = Math.min(devicePixelRatio || 1, 2);
     canvas.width = w * r; canvas.height = h * r;
     ctx.setTransform(r, 0, 0, r, 0, 0);
     fill();
@@ -157,12 +162,19 @@
     if (!raf && shown !== goal) { then = performance.now(); raf = requestAnimationFrame(step); }
   };
 
+  /* Petals live in page coordinates but are drawn on a fixed canvas by the main thread, while the browser scrolls the page on its own
+     thread. Drawn straight from scrollY the petals stall for a frame and then jump whenever the main thread is busy. So the petals follow
+     a smoothed scroll position instead: it eases toward scrollY every frame, which turns any stall into a soft glide. */
+  let view = scrollY;
   let last = performance.now();
   const fall = (now: number) => {
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
+    const diff = scrollY - view;
+    view = Math.abs(diff) > h * 2 || Math.abs(diff) < .05 ? scrollY : view + diff * (1 - Math.exp(-dt * 11));
+    ctx.setTransform(R, 0, 0, R, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const top = hero.getBoundingClientRect().bottom; // the hero has its own petals
+    const top = heroBottom - view; // the hero has its own petals
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, Math.max(0, top), w, h); // never paint into the hero's area
@@ -171,25 +183,29 @@
       p.a += dt * .9;
       p.x += (p.v + Math.sin(p.a) * 10) * dt; // flows left to right
       p.y += Math.cos(p.a * .7) * 12 * dt; // gentle vertical sway only
-      blow(p, p.x, p.y - scrollY, dt); // the cursor bee's wing wash
+      blow(p, p.x, p.y - view, dt); // the cursor bee's wing wash
       p.x += p.bx * dt; p.y = Math.min(pageH, Math.max(-10, p.y + p.by * dt));
       settle(p, dt);
       if (p.x > w + 20 || p.x < -120) { p.x = -20; p.y = Math.random() * pageH; p.bx = p.by = 0; }
-      const sy = p.y - scrollY;
+      const sy = p.y - view;
       if (sy < top || sy > h + 20) continue;
       const tilt = Math.cos(p.a * 1.4), sz = p.s * 1.15;
-      let over = false; // is the petal on top of a line of text?
-      for (const b of lines) if (p.x + sz > b.x0 && p.x - sz < b.x1 && p.y + sz > b.y0 && p.y - sz < b.y1) { over = true; break; }
+      // is the petal on top of a line of text? (the text sits at its real scroll position, not the smoothed one)
+      const py = sy + scrollY;
+      let over = false;
+      for (let k = Math.floor((py - sz) / BAND); k <= Math.floor((py + sz) / BAND) && !over; k++) {
+        const near = bands.get(k);
+        if (near) for (const b of near) if (p.x + sz > b.x0 && p.x - sz < b.x1 && py + sz > b.y0 && py - sz < b.y1) { over = true; break; }
+      }
       p.f += ((over ? .08 : 1) - p.f) * (1 - Math.exp(-dt * 7));
-      ctx.save();
-      ctx.translate(p.x, sy);
-      ctx.rotate(Math.sin(p.a * .8) * .9 + p.a * .15); // tumbles slowly as it drifts
-      ctx.scale(.35 + Math.abs(tilt) * .65, 1); // turning edge-on, like a real petal
+      const rot = Math.sin(p.a * .8) * .9 + p.a * .15, sx = .35 + Math.abs(tilt) * .65; // tumbles, and turns edge-on like a real petal
+      const c = Math.cos(rot), sn = Math.sin(rot);
+      ctx.setTransform(c * sx * R, sn * sx * R, -sn * R, c * R, p.x * R, sy * R);
       ctx.globalAlpha = (.55 + Math.abs(tilt) * .3) * p.f; // the back of a petal catches less light
       ctx.drawImage(sprites[p.c], -sz, -sz, sz * 2, sz * 2);
-      ctx.restore();
     }
     ctx.restore();
+    ctx.globalAlpha = 1;
     requestAnimationFrame(fall);
   };
 

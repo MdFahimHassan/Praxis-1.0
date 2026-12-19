@@ -84,7 +84,7 @@ function boot() {
   addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     dotEl.classList.add('is-down');
-    wind.vy += 240; // the bee dips, then springs back up
+    wind.vy += 90; // the bee dips, then springs back up
     if (!native) puff(e.clientX, e.clientY);
     sceneDown(e);
   }, { passive: true });
@@ -102,6 +102,7 @@ function boot() {
   }
 
   /* ------------------------------------------------------------ the flight */
+  const SPRING = 7, DRAG = 4.2; // lower SPRING = slower to catch up (it was 60 / 10)
   let dir = 1, flapFast = false, hasKey = false;
   let raf = 0, last = 0, t0 = performance.now();
   const hold = () => html.classList.contains('intro-on') || html.classList.contains('gust-in') || !!document.querySelector('.gust');
@@ -122,17 +123,17 @@ function boot() {
     else { tx = px + 16 + Math.sin(t * 2.1) * 5; ty = py - 20 + Math.sin(t * 4.2) * 3.5; }
     if (!seen) { tx = wind.x; ty = wind.y; }
 
-    // spring, a touch underdamped so it overshoots like a bee
-    wind.vx += ((tx - wind.x) * 60 - wind.vx * 10) * dt;
-    wind.vy += ((ty - wind.y) * 60 - wind.vy * 10) * dt;
+    // a soft spring: the bee drifts after the pointer and takes a moment to catch up, with a little float at the end
+    wind.vx += ((tx - wind.x) * SPRING - wind.vx * DRAG) * dt;
+    wind.vy += ((ty - wind.y) * SPRING - wind.vy * DRAG) * dt;
     wind.x += wind.vx * dt; wind.y += wind.vy * dt;
     wind.on = seen && !out && !native && !hold();
 
-    if (wind.vx > 50) dir = 1; else if (wind.vx < -50) dir = -1;
-    const tilt = clamp(wind.vy * .025, -28, 28) * dir;
+    if (wind.vx > 25) dir = 1; else if (wind.vx < -25) dir = -1;
+    const tilt = clamp(wind.vy * .05, -28, 28) * dir;
     beeEl.style.transform = `translate3d(${(wind.x - 20).toFixed(1)}px,${(wind.y - 16).toFixed(1)}px,0) rotate(${tilt.toFixed(1)}deg)`;
     flip.style.transform = dir < 0 ? 'scaleX(-1)' : '';
-    const fast = Math.hypot(wind.vx, wind.vy) > 260;
+    const fast = Math.hypot(wind.vx, wind.vy) > 140;
     if (fast !== flapFast) { flapFast = fast; beeEl.style.setProperty('--flap', fast ? '.08s' : '.14s'); }
 
     sceneFrame(dt);
