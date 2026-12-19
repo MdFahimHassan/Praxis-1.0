@@ -138,8 +138,12 @@ class Stage {
     }
   }
 
+  pf = 1; // petal opacity, so petals are gone at the page swap and fade back in after it (see draw)
+  pulse = 1; // slow breathing of the glow while waiting for a slow page
+
   private petals(list: Petal[], u: number) {
     const { ctx, W, R } = this;
+    if (this.pf <= .01) return;
     for (const p of list) {
       const x = u * W * p.k - p.off;
       if (x < -p.h * 1.5 || x > W + p.h * 1.5) continue;
@@ -147,7 +151,7 @@ class Stage {
       const rot = p.r + u * p.spin, c = Math.cos(rot), s = Math.sin(rot);
       const sx = .35 + .65 * Math.abs(Math.cos(p.ph2 + u * p.spin * 1.7)); // turning edge-on
       ctx.setTransform(c * sx * R, s * sx * R, -s * R, c * R, x * R, y * R);
-      ctx.globalAlpha = p.al;
+      ctx.globalAlpha = p.al * this.pf;
       ctx.drawImage(p.img, -p.h, -p.h, p.h * 2, p.h * 2);
     }
     ctx.globalAlpha = 1;
@@ -164,6 +168,9 @@ class Stage {
     ctx.setTransform(R, 0, 0, R, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const xL = u * W, xT = reveal ? (u - U_COVER) * W - F : -F;
+    // The page swap is a blank moment we cannot paint through, so no petal may be on screen across it: they thin out over the
+    // last stretch of phase A and come back over the first stretch of phase B. Title and glow are identical on both sides (see the gust-in CSS).
+    this.pf = reveal ? smooth((u - U_COVER) / .2) : 1 - smooth((u - 1.1) / .2);
     this.petals(this.groups[0], u);
 
     // mist: transparent at both edges, peak between; if the band is narrower than two feathers it never reaches the peak
@@ -179,7 +186,7 @@ class Stage {
       if (mid > 0) { // warm marigold glow in the middle while covered
         const [gr0, gg, gb] = this.glow, rad = Math.max(W, H) * .5;
         const rg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, rad);
-        rg.addColorStop(0, `rgba(${gr0},${gg},${gb},${.34 * mid})`); rg.addColorStop(1, `rgba(${gr0},${gg},${gb},0)`);
+        rg.addColorStop(0, `rgba(${gr0},${gg},${gb},${.34 * mid * this.pulse})`); rg.addColorStop(1, `rgba(${gr0},${gg},${gb},0)`);
         ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
       }
     }
@@ -238,7 +245,7 @@ function teardown() {
   clearTimeout(hardStop);
   stage?.destroy(); stage = null;
   busy = false; leaving = false;
-  html.classList.remove('gust-in');
+  html.classList.remove('gust-in', 'gust-held');
   store.del();
 }
 
@@ -263,7 +270,7 @@ function start(url: string, title: string, replace: boolean) {
     el += dt;
     let u: number;
     if (el < A_MS) u = U_COVER * ease(el / A_MS);
-    else u = U_COVER + (el - A_MS) / 1000 * .07; // waiting for a slow load: keep drifting
+    else { u = U_COVER + (el - A_MS) / 1000 * .07; s.pulse = 1 + .06 * Math.sin((el - A_MS) / 400); } // waiting for a slow load: keep drifting, the glow breathes
     s.draw(u, false);
     if (el >= A_MS && !sent) {
       sent = true; leaving = true;
@@ -282,10 +289,11 @@ async function reveal(title: string) {
   await Promise.race([fontP(), new Promise((r) => setTimeout(r, 700))]); // the title needs Young Serif before it is drawn
   if (stage !== s) return; // cancelled while waiting
   s.scatter();
-  s.draw(U_COVER, true); // the held state: the plain cover from <head> is already up, so this joins it seamlessly
+  s.draw(U_COVER, true); // the held state: the pink cover from <head> is already up, so this joins it seamlessly
+  html.classList.add('gust-held'); // same frame: the CSS title steps aside for the one on the canvas
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   if (stage !== s) return;
-  html.classList.remove('gust-in'); // our canvas now carries the cover
+  html.classList.remove('gust-in', 'gust-held'); // our canvas now carries the cover
   let el = 0;
   play((dt) => {
     el += dt;
@@ -351,7 +359,7 @@ document.addEventListener('visibilitychange', () => {
   const nav = performance.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined;
   const fresh = !!d && typeof d.t === 'number' && Date.now() - d.t < 8000 && Date.now() - d.t >= 0;
   if (!fresh || !covered || calm() || introPlaying() || nav?.type === 'back_forward') { // the intro already covers the page; back/forward never plays a reveal
-    html.classList.remove('gust-in'); store.del(); return;
+    html.classList.remove('gust-in', 'gust-held'); store.del(); return;
   }
   reveal(d!.title || '').catch(() => teardown());
 })();

@@ -97,7 +97,11 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .sway, .breathe { animation: none; } }
 
 /* gust page transition (src/scripts/gust.ts). gust-in: plain pink cover that paints before anything else on the page we arrive at. */
-html.gust-in body::before { content: ''; position: fixed; inset: 0; z-index: 49; background: var(--gust-mist); pointer-events: none; }
+html.gust-in body::before { content: ''; position: fixed; inset: 0; z-index: 49; pointer-events: none;
+  background: radial-gradient(circle calc(max(100vw, 100vh) * .5) at 50% 50%, color-mix(in srgb, var(--marigold) 34%, transparent), transparent), var(--gust-mist); } /* mist + the marigold glow, as drawn on the canvas */
+html.gust-in body::after { content: var(--gust-title, ''); position: fixed; inset: 0; z-index: 49; display: flex; align-items: center; justify-content: center; padding: 0 8vw; text-align: center; pointer-events: none;
+  font: 400 clamp(34px, 6vw, 84px)/1.15 var(--display); color: var(--forest); transform: translateY(-.105em); } /* the title, so the first paint of the new page already matches the old page's last frame */
+html.gust-held body::after { display: none; } /* the canvas has drawn the title: no double text */
 .gust { position: fixed; inset: 0; z-index: var(--z-gust); pointer-events: none; overflow: hidden; }
 .gust canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gust svg { position: absolute; left: 0; top: 0; overflow: visible; transform-origin: 100% 50%; will-change: transform; }

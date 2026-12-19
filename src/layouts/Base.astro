@@ -36,6 +36,7 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : '/og-im
           if (!raw) return;
           var d = JSON.parse(raw), age = Date.now() - d.t, n = performance.getEntriesByType('navigation')[0];
           if (!(age >= 0 && age < 8000) || (n && n.type === 'back_forward') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { s.removeItem('gust'); return; }
+          h.style.setProperty('--gust-title', '"' + String(d.title || '').replace(/["\\\n]/g, '') + '"'); // the cover shows the title from the first paint
           h.classList.add('gust-in');
           window.setTimeout(function () { h.classList.remove('gust-in'); try { s.removeItem('gust'); } catch (e) {} }, 3000);
         } catch (e) {}
