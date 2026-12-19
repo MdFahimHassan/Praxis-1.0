@@ -335,6 +335,12 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
     const w = windowState();
     if (w !== 'open') return showView(w);
     if (s.status === 'signed-out') return showView('signin');
+    // Already signed in, so "Sign in" in the navbar would only bounce back here. Offer Sign out instead.
+    const navAction = document.querySelector<HTMLAnchorElement>('[data-nav-action]');
+    if (navAction) {
+      navAction.textContent = 'Sign out';
+      navAction.addEventListener('click', (e) => { e.preventDefault(); signOutAndGo('/login'); });
+    }
     $('[data-email]')!.textContent = s.profile!.email;
     restoreDraft(s.profile!.name);
     progress();

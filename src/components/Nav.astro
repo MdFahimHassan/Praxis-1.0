@@ -16,7 +16,7 @@ const action = current === 'register' ? { label: 'Sign in', href: '/login' } : c
       {d.nav.map((l) => <a href={link(l.href)}>{l.label}</a>)}
     </nav>
     {!current && <a class="shelter" data-cta data-nav href="#dates">Register</a>}
-    {action && <a class="shelter" href={action.href}>{action.label}</a>}
+    {action && <a class="shelter" data-nav-action href={action.href}>{action.label}</a>}
     <button class="menu" aria-expanded="false" aria-controls="drawer">Menu</button>
   </div>
   <nav id="drawer" class="drawer" aria-label="Mobile" hidden>

@@ -69,6 +69,13 @@ a { color: inherit; }
   border: 2px solid var(--marigold);
   animation: ripple 800ms var(--ease-out) forwards;
 }
+/* The navbar Register button is not a .btn: keep its ripple inside the pill so it cannot resize the button. */
+.shelter { position: relative; overflow: hidden; isolation: isolate; }
+.shelter .ripple {
+  position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: rgb(255 255 255 / .55);
+  animation: ripple 700ms var(--ease-out) forwards;
+}
 @keyframes ripple { from { transform: scale(0); opacity: .9; } to { transform: scale(1); opacity: 0; } }
 
 .section { position: relative; padding-block: clamp(80px, 11vw, 150px); }
