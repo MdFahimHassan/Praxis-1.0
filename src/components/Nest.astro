@@ -5,29 +5,29 @@ const { stage = 0 } = Astro.props;
 ---
 <svg class="nest" data-stage={stage} viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <g transform="translate(0 -50)">
-    <!-- branch and twigs -->
-    <g fill="none" stroke-linecap="round">
-      <path d="M430 200C360 240 300 305 215 338C150 362 90 362 34 388" stroke="#7A5634" stroke-width="15"/>
-      <path d="M430 196C360 236 300 301 215 334C150 358 90 358 34 384" stroke="#9A7249" stroke-width="3.5" opacity=".55"/>
-      <path d="M300 290C320 262 336 250 352 222" stroke="#7A5634" stroke-width="6"/>
-      <path d="M338 262C352 268 372 262 388 250" stroke="#7A5634" stroke-width="5"/>
-      <path d="M120 360C104 336 96 322 70 304" stroke="#7A5634" stroke-width="5"/>
-      <path d="M82 372C70 388 58 394 42 396" stroke="#7A5634" stroke-width="4"/>
+    <!-- two limbs meet in a fork and the nest sits in the V. The wood is the same bark image the sprint branch uses -->
+    <defs>
+      <pattern id="nw-wood" patternUnits="userSpaceOnUse" width="480" height="14" patternTransform="translate(0 -10) scale(1.4286)"><image href="/wood-h.svg" width="480" height="14" preserveAspectRatio="none"/></pattern>
+      <pattern id="nw-twig" patternUnits="userSpaceOnUse" width="480" height="14" patternTransform="translate(0 -4) scale(.5714)"><image href="/wood-h.svg" width="480" height="14" preserveAspectRatio="none"/></pattern>
+    </defs>
+    <g class="wood">
+      <g transform="translate(205 392) scale(-1 1) rotate(-14)"><rect y="-10" width="250" height="20" rx="10" fill="url(#nw-wood)"/></g>
+      <g transform="translate(205 392) rotate(-36)"><rect y="-10" width="340" height="20" rx="10" fill="url(#nw-wood)"/></g>
+      <!-- twigs growing out of the limbs; every leaf and bloom is on the end of one -->
+      <g transform="translate(302 321) rotate(-100)"><rect y="-4" width="52" height="8" rx="4" fill="url(#nw-twig)"/></g>
+      <g transform="translate(352 284) rotate(-114)"><rect y="-4" width="44" height="8" rx="4" fill="url(#nw-twig)"/></g>
+      <g transform="translate(60 356) rotate(-92)"><rect y="-4" width="44" height="8" rx="4" fill="url(#nw-twig)"/></g>
     </g>
-    <!-- leaves -->
-    <g>
-      <g transform="translate(318 268) rotate(-62)"><use href="#k-leaf" y="-13.8" width="46" height="27.6"/></g>
-      <g transform="translate(332 250) rotate(-18)"><use href="#k-leaf" y="-13.8" width="40" height="24"/></g>
-      <g transform="translate(372 258) rotate(-30)"><use href="#k-leaf" y="-13.8" width="38" height="22.8"/></g>
-      <g transform="translate(112 346) rotate(-112)"><use href="#k-leaf" y="-13.8" width="44" height="26.4"/></g>
-      <g transform="translate(92 328) rotate(-150)"><use href="#k-leaf" y="-13.8" width="38" height="22.8"/></g>
-      <g transform="translate(66 380) rotate(120)"><use href="#k-leaf" y="-13.8" width="40" height="24"/></g>
-      <g transform="translate(250 322) rotate(50)"><use href="#k-leaf" y="-13.8" width="38" height="22.8"/></g>
-    </g>
-    <!-- Shimul blooms -->
-    <use href="#k-bloom" x="318" y="190" width="68" height="68"/>
-    <use class="b-left" href="#k-bloom" x="44" y="278" width="52" height="52"/>
-    <use href="#k-bloom" x="360" y="160" width="44" height="44"/>
+    <g transform="translate(298 296) rotate(-40)"><use href="#k-leaf" y="-12" width="38" height="22.8"/></g>
+    <g transform="translate(297 300) rotate(-150)"><use href="#k-leaf" y="-11" width="34" height="20.4"/></g>
+    <g transform="translate(345 263) rotate(-25)"><use href="#k-leaf" y="-11" width="34" height="20.4"/></g>
+    <g transform="translate(349 272) rotate(-165)"><use href="#k-leaf" y="-10" width="30" height="18"/></g>
+    <g transform="translate(59 336) rotate(-150)"><use href="#k-leaf" y="-11" width="34" height="20.4"/></g>
+    <g transform="translate(60 346) rotate(-25)"><use href="#k-leaf" y="-10" width="30" height="18"/></g>
+    <g transform="translate(250 355) rotate(35)"><use href="#k-leaf" y="-10" width="30" height="18"/></g>
+    <use href="#k-bloom" x="275" y="244" width="36" height="36"/>
+    <use href="#k-bloom" x="318" y="225" width="32" height="32"/>
+    <use class="b-left" href="#k-bloom" x="43" y="292" width="30" height="30"/>
 
     <!-- the nest: back of the bowl, eggs, then the woven front -->
     <path d="M128 318C128 366 168 384 205 384C242 384 282 366 282 318Z" fill="#8A6A43"/>
@@ -72,6 +72,7 @@ const { stage = 0 } = Astro.props;
   </g>
 </svg>
 <style>
+  .wood { filter: drop-shadow(0 4px 3px rgb(40 22 10 / .35)); }
   .nest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .egg, .chick, .cap { transform-box: fill-box; }
   .egg { transform-origin: 50% 100%; opacity: 0; transform: translateY(-20px) scale(.7); transition: opacity 260ms ease, transform 700ms var(--spring); }

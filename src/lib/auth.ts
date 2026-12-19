@@ -100,7 +100,7 @@ const mock: AuthClient = {
   },
 
   async signInWithGoogle(returnTo) {
-    await wait(700);
+    await wait(1500); // long enough for the login gate to finish opening before the page changes
     write({ ...read(), signedIn: true });
     location.assign(returnTo);
     return new Promise<void>(() => {}); // the page is leaving, like the real redirect

@@ -13,21 +13,25 @@ const { stage = 1 } = Astro.props;
     </g>
   </defs>
   <g class="rig">
-    <!-- branch -->
-    <g fill="none" stroke-linecap="round">
-      <path d="M580 130C480 150 340 188 262 206C232 213 206 214 180 224" stroke="#7A5634" stroke-width="13"/>
-      <path d="M580 126C480 146 340 184 262 202C232 209 206 210 180 220" stroke="#9A7249" stroke-width="3.2" opacity=".55"/>
-      <path d="M330 184C338 200 336 212 328 222" stroke="#7A5634" stroke-width="5"/>
-      <path d="M180 224C166 228 154 236 146 246" stroke="#7A5634" stroke-width="5"/>
+    <!-- branch: the same bark image the sprint branch uses, with twigs that carry the leaves and the bloom -->
+    <defs>
+      <pattern id="cw-wood" patternUnits="userSpaceOnUse" width="480" height="14" patternTransform="translate(0 -10) scale(1.4286)"><image href="/wood-h.svg" width="480" height="14" preserveAspectRatio="none"/></pattern>
+      <pattern id="cw-twig" patternUnits="userSpaceOnUse" width="480" height="14" patternTransform="translate(0 -4) scale(.5714)"><image href="/wood-h.svg" width="480" height="14" preserveAspectRatio="none"/></pattern>
+    </defs>
+    <g class="wood">
+      <g transform="translate(176 226) rotate(-13.2)"><rect y="-10" width="470" height="20" rx="10" fill="url(#cw-wood)"/></g>
+      <g transform="translate(293 199) rotate(-80)"><rect y="-4" width="44" height="8" rx="4" fill="url(#cw-twig)"/></g>
+      <g transform="translate(340 187) rotate(-106)"><rect y="-4" width="34" height="8" rx="4" fill="url(#cw-twig)"/></g>
     </g>
-    <g transform="translate(300 195) rotate(-70)"><use href="#k-leaf" y="-13.8" width="46" height="27.6"/></g>
-    <g transform="translate(272 205) rotate(60)"><use href="#k-leaf" y="-13.8" width="40" height="24"/></g>
-    <g transform="translate(178 224) rotate(-130)"><use href="#k-leaf" y="-13.8" width="38" height="22.8"/></g>
-    <use href="#k-bloom" x="395" y="140" width="40" height="40"/>
+    <g transform="translate(297 179) rotate(-45)"><use href="#k-leaf" y="-12" width="38" height="22.8"/></g>
+    <g transform="translate(299 186) rotate(-140)"><use href="#k-leaf" y="-11" width="34" height="20.4"/></g>
+    <g transform="translate(336 170) rotate(-30)"><use href="#k-leaf" y="-10" width="30" height="18"/></g>
+    <use href="#k-bloom" x="283" y="137" width="32" height="32"/>
+    <use href="#k-bloom" x="311" y="138" width="28" height="28"/>
 
     <!-- silk thread and chrysalis, swinging from the branch -->
     <g class="swing">
-      <path d="M232 211V262" stroke="#B9C79A" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M232 222V262" stroke="#B9C79A" stroke-width="2" stroke-linecap="round" fill="none"/>
       <g class="shell">
         <path d="M232 262C214 262 208 284 210 304C212 326 224 344 232 352C240 344 252 326 254 304C256 284 250 262 232 262Z" fill="#9BCB7E" stroke="#4C8C3F" stroke-width="1.6"/>
         <path d="M218 276C216 292 218 308 224 322" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".4"/>
@@ -48,9 +52,10 @@ const { stage = 1 } = Astro.props;
   </g>
 </svg>
 <style>
+  .wood { filter: drop-shadow(0 4px 3px rgb(40 22 10 / .35)); }
   .chry { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .rig { transform-origin: 232px 300px; transform: scale(1.15); }
-  .swing { transform-origin: 232px 211px; animation: swing 4.5s ease-in-out infinite alternate; }
+  .swing { transform-origin: 232px 222px; animation: swing 4.5s ease-in-out infinite alternate; }
   @keyframes swing { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
   .shell { transition: opacity 900ms ease .4s; }
   .crack { opacity: 0; transition: opacity 500ms ease; }
