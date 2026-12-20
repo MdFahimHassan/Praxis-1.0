@@ -134,3 +134,8 @@ Routes (`groupOf` in `gust.ts`): public = landing and anything else not listed, 
 - [ ] Test access rules as student, mentor and admin
 - [ ] Check free-tier limits of every service recommended to students
 - [x] Favicon, touch icon and 1200x630 share image rebuilt from the new logo (`site` is set in astro.config.mjs so the share image URL is absolute)
+## Dashboard and account pages (frontend, mock data)
+
+Done: `/dashboard` (plant, this week, gate form, progress, mentor note, team, all states), `/account`, portal shell and nav, data seam in `src/lib/portal.ts`. See `DASHBOARD.md` for the file list and how to connect the backend.
+Checked: ticks save and survive reload, gate validation and send, account save, sign-out, route guard, 360 px width with no sideways scroll, keyboard focus kept after re-render.
+Next: `/mentor`, `/week/n`, `/journey`, then Library, Shelter, Garden, Demo Day, Help.

@@ -1,0 +1,67 @@
+---
+// Navbar for the signed-in pages. Same pill shape as Nav.astro; links come from dashboard.json.
+// Shelter is the blossom button from the plan (always one tap away). The account circle shows the member's initial once script knows it.
+import d from '../data/dashboard.json';
+const { current } = Astro.props as { current?: 'dashboard' | 'account' };
+const here = (href: string) => (current === 'dashboard' && href === '/dashboard' ? 'page' : undefined);
+---
+<header class="pnav">
+  <div class="bar wrap">
+    <a class="logo" href="/dashboard" aria-label="Praxis 1.0 dashboard">
+      <img src="/praxis-logo.svg" width="32" height="40" alt="" />
+      <span>Praxis <small>1.0</small></span>
+    </a>
+    <nav class="links" aria-label="Main">
+      {d.nav.map((l) => <a href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
+    </nav>
+    <a class="shelter" href="/shelter">Shelter</a>
+    <a class="me" href="/account" aria-label="Your account" aria-current={current === 'account' ? 'page' : undefined} data-me><span data-me-initial aria-hidden="true"></span></a>
+    <button class="menu" aria-expanded="false" aria-controls="pdrawer">Menu</button>
+  </div>
+  <nav id="pdrawer" class="drawer" aria-label="Mobile" hidden>
+    {d.nav.map((l) => <a href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
+    <a href="/account" aria-current={current === 'account' ? 'page' : undefined}>Account</a>
+  </nav>
+</header>
+<script>
+  import { auth } from '../lib/auth';
+  const b = document.querySelector<HTMLButtonElement>('.pnav .menu')!, m = document.getElementById('pdrawer')!;
+  const set = (open: boolean) => { m.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Close' : 'Menu'; };
+  b.addEventListener('click', () => set(m.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
+  m.addEventListener('click', () => set(false));
+  auth.getState().then((s) => {
+    const n = s.profile?.name.trim();
+    if (n) document.querySelector('[data-me-initial]')!.textContent = n[0].toUpperCase();
+  }).catch(() => {});
+</script>
+<style>
+  .pnav { position: fixed; inset: 12px 0 auto; z-index: var(--z-nav); }
+  .bar { display: flex; align-items: center; gap: 8px; height: 58px; padding: 0 7px 0 16px; border-radius: 999px;
+    background: rgb(251 252 245 / .93); border: 1px solid rgb(23 53 31 / .1); box-shadow: 0 10px 30px -20px rgb(23 53 31 / .5);
+    width: min(var(--wrap), 100% - 24px); }
+  .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; font: 400 1.3rem/1 var(--display); font-variant-numeric: lining-nums; min-height: 44px; }
+  .logo small { font: 600 .875rem/1 var(--body); background: var(--leaf-pale); padding: 4px 7px; border-radius: 999px; vertical-align: 3px; }
+  .links { display: flex; gap: 2px; margin-left: auto; }
+  .links a { text-decoration: none; font-weight: 500; font-size: .97rem; padding: 11px 14px; border-radius: 999px; transition: background-color 180ms ease; }
+  .links a[aria-current] { background: var(--leaf-pale); font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) { .links a:hover { background: var(--leaf-pale); } }
+  .shelter { display: inline-flex; align-items: center; min-height: 44px; padding: 0 17px; border-radius: 999px; background: var(--blossom); text-decoration: none; font-weight: 600; font-size: .97rem; transition: transform 160ms var(--ease-out); }
+  .shelter:active { transform: scale(.97); }
+  .me { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--forest); color: var(--mist); text-decoration: none; font: 400 1.15rem/1 var(--display); transition: transform 160ms var(--ease-out), box-shadow 200ms ease; }
+  .me:active { transform: scale(.94); }
+  .me[aria-current] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--leaf); }
+  .menu { display: none; }
+  .drawer { display: none; }
+  @media (max-width: 900px) {
+    .links { display: none; }
+    .shelter { margin-left: auto; padding: 0 14px; }
+    .me { display: none; }
+    .menu { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 66px; border: 1px solid rgb(23 53 31 / .2); background: transparent; border-radius: 999px; font: 600 .95rem var(--body); color: inherit; }
+    .drawer:not([hidden]) { display: grid; margin: 8px 12px 0; padding: 8px; border-radius: var(--r-card); background: var(--paper); border: 1px solid rgb(23 53 31 / .1); box-shadow: 0 20px 40px -24px rgb(23 53 31 / .5); }
+    .drawer a { padding: 14px; text-decoration: none; font-weight: 500; border-radius: 14px; }
+    .drawer a[aria-current] { background: var(--leaf-pale); font-weight: 600; }
+    .drawer a:active { background: var(--leaf-pale); }
+  }
+  @media (max-width: 400px) { .logo small { display: none; } .bar { gap: 6px; padding-left: 12px; } }
+</style>

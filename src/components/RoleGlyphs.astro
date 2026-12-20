@@ -1,0 +1,11 @@
+---
+// The three role pictures (same drawings as the register form), kept in a <template> so scripts can clone them into rows they build.
+// Use: template#role-glyphs holds svg[data-role="leaf"|"root"|"vine"|"team"].
+import Limb from './Limb.astro';
+---
+<template id="role-glyphs">
+  <svg data-role="leaf" viewBox="0 0 44 36"><g transform="rotate(-22 22 18)"><use href="#k-leaf" x="1" y="4" width="42" height="28" color="#4C8C3F"/></g></svg>
+  <svg data-role="root" viewBox="0 0 44 36"><g><Limb kind="root" b={[22, 1, 20, 12, 27, 20, 15, 34]} w0={5} w1={1} wobble={1} seed={4}/><Limb kind="root" b={[21, 11, 14, 14, 9, 22, 4, 29]} w0={3} w1={.7} wobble={1} seed={7}/><Limb kind="root" b={[24, 18, 30, 21, 35, 27, 40, 32]} w0={2.6} w1={.7} wobble={.8} seed={2}/></g></svg>
+  <svg data-role="vine" viewBox="0 0 44 36"><g><Limb b={[3, 30, 11, 6, 25, 38, 41, 8]} w0={3.2} w1={1.2} wobble={.8} seed={5}/><g transform="translate(19 22) rotate(-50)"><use href="#k-leaf" y="-6" width="16" height="12" color="#6FA354"/></g><g transform="translate(31 20) rotate(40)"><use href="#k-leaf" y="-5" width="13" height="10" color="#4C8C3F"/></g></g></svg>
+  <svg data-role="team" viewBox="0 0 44 36"><g transform="rotate(-30 14 20)"><use href="#k-leaf" x="0" y="12" width="26" height="17" color="#6FA354"/></g><g transform="rotate(25 30 20)"><use href="#k-leaf" x="18" y="10" width="24" height="16" color="#4C8C3F"/></g><path d="M22 34V22" stroke="#386A31" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+</template>

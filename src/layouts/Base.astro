@@ -3,7 +3,7 @@ import '@fontsource/young-serif/latin-400.css';
 import '@fontsource-variable/figtree/wght.css';
 import '@fontsource-variable/shantell-sans/wght.css';
 import '../styles/global.css';
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 // Absolute share-image URL once `site` is set in astro.config.mjs (after the domain is chosen); relative until then.
 const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : '/og-image.png';
 ---
@@ -23,6 +23,7 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : '/og-im
     <meta property="og:image:alt" content="Praxis 1.0 by BUCC R&D: a seed growing into the letter P with a red bloom" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#F3F6EA" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

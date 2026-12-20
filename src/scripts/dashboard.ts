@@ -1,0 +1,387 @@
+/* /dashboard: loads everything from `portal`, paints six cards, handles ticks and the gate form.
+   All words live in src/data/dashboard.json. All data comes from src/lib/portal.ts (mock until the backend is connected). */
+import d from '../data/dashboard.json';
+import { auth, pathFor } from '../lib/auth';
+import { portal, type Dashboard, type GateStatus, type TaskRole, type WeekInfo } from '../lib/portal';
+import { $, $$, fill, showView, reduced } from './auth-ui';
+import { go } from './gust';
+
+type Proof = { id: string; label: string; hint: string; type: 'url' | 'prs' | 'text' | 'number' | 'check'; count?: number; max?: number };
+const proofs = d.gate.proofs as Record<string, Proof[]>;
+const roleName = (r: TaskRole) => d.roles[r as keyof typeof d.roles].name;
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const tz = 'Asia/Dhaka';
+const dayTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).format(new Date(iso)).replace(/\s?([ap])m$/, (_, x) => ' ' + x.toUpperCase() + 'M');
+const dayOnly = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: tz }).format(new Date(iso));
+const shortDay = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: tz }).format(new Date(iso));
+const when = (iso: string, now: string) => {
+  const mins = Math.round((+new Date(now) - +new Date(iso)) / 6e4);
+  if (mins < 2) return 'just now';
+  if (mins < 60) return `${mins} minutes ago`;
+  if (mins < 60 * 24) return `${Math.round(mins / 60)} hours ago`;
+  return dayTime(iso);
+};
+const left = (closes: string, now: string) => {
+  const ms = +new Date(closes) - +new Date(now);
+  if (ms < 0) return { text: d.week.left.over, over: true };
+  const days = Math.floor(ms / 864e5);
+  if (days >= 2) return { text: fill(d.week.left.days, { n: days }), over: false };
+  if (days === 1) return { text: d.week.left.day, over: false };
+  return { text: fill(d.week.left.hours, { n: Math.max(1, Math.ceil(ms / 36e5)) }), over: false };
+};
+const mins = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+
+const glyph = (role: TaskRole) => ($<HTMLTemplateElement>('#role-glyphs')!.content.querySelector(`[data-role="${role}"]`) as Element).outerHTML;
+const budSvg = '<svg viewBox="0 0 48 64" aria-hidden="true"><use href="#k-bud" x="0" y="0" width="48" height="64"/></svg>';
+const tickSvg = '<svg viewBox="0 0 15 11" aria-hidden="true"><path d="M1.5 5.5l4 4 8-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const arrow = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const leafBtn = '<svg viewBox="0 -30 100 60" aria-hidden="true"><path d="M0 0C20 -34 68 -34 100 0C68 34 20 34 0 0Z" fill="#8DBA6E"/></svg>';
+const statusIcon: Record<GateStatus, string> = {
+  'not-sent': '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.6"/></svg>',
+  'in-review': '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.5V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  'needs-fixes': '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l6.6 11.6H1.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 6.4v3.2M8 11.3v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  passed: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.4l3.3 3.2L13 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+const statusPill = (s: GateStatus) => {
+  const statuses = d.gate.statuses as Record<GateStatus, { name: string; text: string }>;
+  return `<span class="pill s-${s}">${statusIcon[s]}${esc(statuses[s].name)}</span>`;
+};
+const bar = (done: number, total: number, you = false) => `<span class="leafbar${you ? ' you' : ''}" aria-hidden="true"><i style="--p:${total ? (done / total).toFixed(3) : 0}"></i></span>`;
+
+let db: Dashboard;
+let formOpen = false;
+
+/* ------------------------------------------------------------------ cards */
+
+function hello() {
+  $('[data-hi]')!.textContent = fill(d.greeting.hello, { first: db.me.first });
+  const g = d.greeting;
+  const team = db.team?.name ?? '';
+  const wkTitle = db.current ? d.weeks[db.current - 1].title : '';
+  $('[data-lede]')!.textContent = db.phase === 'before-teams' ? fill(g.beforeTeams, { teams: dayOnly(db.dates.teams) })
+    : db.phase === 'before-launch' ? fill(g.beforeLaunch, { team, launch: dayOnly(db.dates.launch) })
+    : db.phase === 'finished' ? g.finished : fill(g.week, { team, weekTitle: wkTitle });
+}
+
+function lockedBlock(title: string, text: string) {
+  return `<div class="locked-note">${budSvg}<h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+}
+
+function week() {
+  const el = $('[data-week]')!;
+  const keep = { open: $<HTMLDetailsElement>('.tasks', el)?.open ?? false, focus: (document.activeElement as HTMLElement | null)?.id || '' };
+  const W = d.week;
+  let html = '';
+  if (db.phase === 'before-teams') {
+    html = `<div class="chead"><h2 id="week-h">${esc(W.label)}</h2><span class="pill s-locked">${esc(W.waiting)}</span></div>${lockedBlock(W.noTeam, fill(W.noTeamText, { teams: dayOnly(db.dates.teams) }))}`;
+  } else if (db.phase === 'finished') {
+    html = `<div class="chead"><h2 id="week-h">${esc(W.label)}</h2><span class="pill s-passed">${statusIcon.passed}${esc(W.finished)}</span></div><p>${esc(W.finishedText)}</p><div class="row"><a class="btn" href="/demo-day"><span>Demo Day</span>${leafBtn}</a></div>`;
+  } else {
+    const n = db.current ?? 1;
+    const info = d.weeks[n - 1];
+    const wk = db.weeks[n - 1];
+    if (wk.state === 'locked') {
+      const byDate = wk.lockedBy !== 'gate';
+      html = `<div class="chead"><h2 id="week-h">${esc(info.title)}</h2><span class="pill s-locked">${esc(byDate ? fill(W.locked.date, { date: shortDay(wk.opens) }) : W.locked.gate)}</span></div>
+        ${lockedBlock(byDate ? fill(W.locked.date, { date: dayOnly(wk.opens) }) : W.locked.gate, byDate ? fill(W.locked.dateText, { date: dayOnly(wk.opens) }) : fill(W.locked.gateText, { prev: d.weeks[n - 2].title }))}
+        <p class="sub">${esc(info.goal)}</p>`;
+    } else {
+      const lf = left(wk.closes, db.now);
+      const done = db.tasks.filter((t) => t.done).length, total = db.tasks.length;
+      const order = [...db.tasks].sort((a, b) => Number(a.kind === 'stretch') - Number(b.kind === 'stretch'));
+      const next = order.find((t) => !t.done);
+      const coreLeft = db.tasks.filter((t) => !t.done && t.kind === 'core').reduce((s, t) => s + t.minutes, 0);
+      html = `<div class="chead"><h2 id="week-h">${esc(info.title)}</h2>${statusPill(wk.gate.status)}</div>
+        <p class="when"><span>${esc(fill(W.deadline, { date: '' }).trim())} <strong class="nums">${esc(dayTime(wk.closes))}</strong></span><span class="left${lf.over ? ' over' : ''}">${esc(lf.text)}</span></p>
+        ${next ? `<div class="next">
+            <p class="k">${esc(W.next)}</p>
+            <h3 id="next-title">${esc(next.title)}</h3>
+            <div class="meta"><span class="tag">${esc(next.role === 'team' ? d.roles.team.name : roleName(next.role))}</span><span class="tag nums">${esc(mins(next.minutes))}</span><span class="tag ${next.kind}">${next.kind === 'core' ? 'Core' : 'Stretch'}</span></div>
+            <div class="row"><a class="btn" href="/week/${n}#${next.id}" aria-describedby="next-title"><span>${esc(W.continue)}</span>${leafBtn}</a><a class="link" href="/week/${n}">${esc(fill(W.seeWeek, { n }))}</a></div>
+          </div>`
+          : `<div class="next"><h3>${esc(W.allDone)}</h3><p>${esc(W.allDoneText)}</p><div class="row"><a class="link" href="/week/${n}">${esc(fill(W.seeWeek, { n }))}</a></div></div>`}
+        <div class="nums-row">
+          <div class="line"><span class="nums">${esc(fill(W.tasksDone, { done, total }))}</span><span class="nums">${coreLeft ? esc(`About ${mins(coreLeft)} of core work left`) : ''}</span></div>
+          ${bar(done, total)}
+        </div>
+        <details class="tasks"${keep.open ? ' open' : ''}><summary>All my tasks this week (${total})</summary>
+          <ul>${db.tasks.map((t) => `<li><label class="tick"><input type="checkbox" id="t-${t.id}" data-task="${t.id}"${t.done ? ' checked' : ''}><span class="sq">${tickSvg}</span><span class="tt"><b>${esc(t.title)}</b><small class="nums">${esc(t.role === 'team' ? d.roles.team.name : roleName(t.role))} · ${esc(mins(t.minutes))} · ${t.kind === 'core' ? 'Core' : 'Stretch'}</small></span></label></li>`).join('')}</ul>
+        </details>
+        <p class="alert" data-task-error role="alert" hidden></p>`;
+    }
+  }
+  el.innerHTML = html;
+  if (keep.focus) $<HTMLElement>(`#${CSS.escape(keep.focus)}`, el)?.focus({ preventScroll: true });
+}
+
+/* ---- gate ---- */
+function field(p: Proof, v: string) {
+  const id = `g-${p.id}`;
+  const base = `id="${id}" name="${p.id}" aria-describedby="h-${p.id} e-${p.id}" required`;
+  let ctl = '';
+  if (p.type === 'url') ctl = `<input class="input" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://" value="${esc(v)}" ${base}>`;
+  if (p.type === 'prs') ctl = `<textarea class="input" rows="4" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://github.com/..." ${base}>${esc(v)}</textarea>`;
+  if (p.type === 'text') ctl = `<textarea class="input" rows="2" maxlength="${(p.max ?? 160) + 40}" ${base}>${esc(v)}</textarea>`;
+  if (p.type === 'number') ctl = `<input class="input" style="max-width:140px" type="number" inputmode="numeric" min="0" step="1" value="${esc(v)}" ${base}>`;
+  if (p.type === 'check') {
+    return `<div class="field is-check" data-field="${p.id}"><label class="tick"><input type="checkbox" ${base.replace(' required', '')}${v === 'true' ? ' checked' : ''}><span class="sq">${tickSvg}</span><span><b class="lab">${esc(p.label)}</b></span></label><p class="hint" id="h-${p.id}">${esc(p.hint)}</p><p class="err" id="e-${p.id}" aria-live="polite"></p></div>`;
+  }
+  const count = p.type === 'prs' || p.type === 'text' ? `<span class="count" data-count="${p.id}" aria-hidden="true"></span>` : '';
+  return `<div class="field" data-field="${p.id}"><label class="lab" for="${id}"><span>${esc(p.label)}</span>${count}</label><p class="hint" id="h-${p.id}">${esc(p.hint)}</p>${ctl}<p class="err" id="e-${p.id}" aria-live="polite"></p></div>`;
+}
+
+const prLines = (v: string) => v.split(/\s*\n\s*/).map((x) => x.trim()).filter(Boolean);
+const PR = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+\/?$/i;
+function check(p: Proof, raw: string, checked: boolean): string {
+  const E = d.gate.errors, v = raw.trim();
+  if (p.type === 'url') { try { const u = new URL(v); return u.protocol === 'https:' && u.hostname.includes('.') ? '' : E.url; } catch { return E.url; } }
+  if (p.type === 'prs') { const l = prLines(v); return new Set(l).size >= (p.count ?? 3) && l.every((x) => PR.test(x)) ? '' : fill(E.prs, { n: p.count ?? 3 }); }
+  if (p.type === 'text') return !v ? E.text : v.length > (p.max ?? 160) ? fill(E.textLong, { n: p.max ?? 160 }) : '';
+  if (p.type === 'number') { const n = Number(v); return v !== '' && Number.isInteger(n) && n >= 0 && n <= (p.max ?? 99) ? '' : fill(E.number, { n: p.max ?? 3 }); }
+  return checked ? '' : E.check;
+}
+
+function summary(w: WeekInfo) {
+  const rows = proofs[w.n].map((p) => {
+    const v = w.gate.values[p.id] ?? '';
+    let dd = '';
+    if (p.type === 'url') dd = `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v.replace(/^https:\/\//, ''))}<span class="vh"> (opens in a new tab)</span></a>`;
+    else if (p.type === 'prs') dd = prLines(v).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https:\/\/github\.com\//, ''))}<span class="vh"> (opens in a new tab)</span></a>`).join('');
+    else if (p.type === 'check') dd = v === 'true' ? 'Yes' : 'No';
+    else dd = esc(v);
+    return `<div><dt>${esc(p.label)}</dt><dd>${dd}</dd></div>`;
+  }).join('');
+  return `<dl class="sum">${rows}</dl>${w.gate.sentAt ? `<p class="when sub">${esc(fill(d.gate.edited, { when: when(w.gate.sentAt, db.now) }))}</p>` : ''}`;
+}
+
+function gateCard() {
+  const el = $('[data-gate]')!;
+  const G = d.gate;
+  const n = db.current ?? (db.phase === 'finished' ? 4 : 1);
+  const info = d.weeks[n - 1], w = db.weeks[n - 1];
+  const head = (pill: string) => `<div class="chead"><div><h2 id="gate-h">${esc(G.label)}</h2><p class="sub">${esc(info.title)}</p></div>${pill}</div>`;
+  if (!db.team) {
+    el.innerHTML = `<div class="chead"><h2 id="gate-h">${esc(G.label)}</h2></div><div class="empty">${budSvg}<b>${esc(G.noTeamTitle)}</b><p>${esc(G.noTeamText)}</p></div>`;
+    return;
+  }
+  if (w.state === 'locked') {
+    el.innerHTML = `${head(`<span class="pill s-locked">${esc(d.week.locked.date.replace('{date}', shortDay(w.opens)))}</span>`)}<div class="empty">${budSvg}<b>${esc(G.lockedTitle)}</b><p>${esc(G.lockedText)}</p></div>`;
+    return;
+  }
+  const st = w.gate.status;
+  const showForm = st === 'not-sent' || st === 'needs-fixes' || (st === 'in-review' && formOpen);
+  const teamNote = `<p class="team-note">${esc(fill(G.teamNote, { team: db.team.name }))}</p>`;
+  let body = `<div class="status-line"><p>${esc(G.statuses[st].text)}</p>${st === 'needs-fixes' ? `<p><a class="link" href="#note">Read the mentor note</a></p>` : ''}</div>`;
+  if (showForm) {
+    const vals = w.gate.values;
+    body += `<form novalidate data-gate-form autocomplete="off">${proofs[n].map((p) => field(p, vals[p.id] ?? '')).join('')}
+      <div class="send"><p class="alert" data-form-error role="alert" hidden></p><div class="row"><button class="btn" type="submit"><span>${esc(st === 'needs-fixes' || formOpen ? G.resend : G.send)}</span>${leafBtn}</button>${formOpen ? `<button class="textbtn" type="button" data-cancel-edit>Cancel</button>` : ''}</div>${teamNote}</div></form>`;
+  } else {
+    body += summary(w);
+    if (st === 'in-review') body += `<div class="row"><button class="btn-quiet" type="button" data-edit-gate>${esc(G.edit)}</button></div>`;
+  }
+  el.innerHTML = head(statusPill(st)) + body;
+  wireForm(n);
+}
+
+function wireForm(n: number) {
+  const form = $<HTMLFormElement>('[data-gate-form]');
+  if (!form) return;
+  const list = proofs[n];
+  const read = (p: Proof) => {
+    const c = form.elements.namedItem(p.id) as HTMLInputElement;
+    return { v: p.type === 'check' ? String(c.checked) : c.value, checked: c.checked };
+  };
+  const counts = () => list.forEach((p) => {
+    const out = $(`[data-count="${p.id}"]`, form);
+    if (!out) return;
+    const v = read(p).v;
+    out.textContent = p.type === 'prs' ? `${Math.min(prLines(v).length, 99)} of ${p.count} links` : `${v.trim().length} of ${p.max}`;
+  });
+  const show = (p: Proof, msg: string) => {
+    const c = form.elements.namedItem(p.id) as HTMLElement;
+    $(`#e-${p.id}`, form)!.textContent = msg;
+    if (msg) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid');
+    return !msg;
+  };
+  counts();
+  form.addEventListener('input', (e) => {
+    counts();
+    // clear a shown error the moment the value becomes valid, so nothing shifts later when the person reaches for the button
+    const t = e.target as HTMLInputElement, p = list.find((x) => x.id === t.name);
+    if (p && t.getAttribute('aria-invalid') === 'true' && !check(p, t.value, t.checked)) show(p, '');
+  });
+  form.addEventListener('change', (e) => { const p = list.find((x) => x.id === (e.target as HTMLInputElement).name); if (p?.type === 'check') show(p, check(p, '', (e.target as HTMLInputElement).checked)); });
+  form.addEventListener('focusout', (e) => {
+    const t = e.target as HTMLInputElement;
+    const p = list.find((x) => x.id === t.name);
+    if ((e as FocusEvent).relatedTarget instanceof HTMLButtonElement) return; // heading for a button: let submit do the judging
+    if (p && p.type !== 'check' && t.value.trim()) show(p, check(p, t.value, false)); // only judge what has been typed, never scold an empty field on blur
+  });
+  $('[data-cancel-edit]', form)?.addEventListener('click', () => { formOpen = false; gateCard(); $<HTMLElement>('[data-edit-gate]')?.focus(); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $<HTMLButtonElement>('button[type="submit"]', form)!;
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    const bad = list.filter((p) => { const r = read(p); return !show(p, check(p, r.v, r.checked)); });
+    const box = $('[data-form-error]', form)!;
+    if (bad.length) {
+      box.hidden = false;
+      box.textContent = fill(bad.length === 1 ? d.gate.fix : d.gate.fixMany, { n: bad.length });
+      ($(`#g-${bad[0].id}`, form) as HTMLElement).focus();
+      return;
+    }
+    box.hidden = true;
+    const label = $('span', btn)!, before = label.textContent;
+    btn.setAttribute('aria-busy', 'true'); label.textContent = d.gate.sending;
+    const values: Record<string, string> = {};
+    list.forEach((p) => { const v = read(p).v; values[p.id] = p.type === 'prs' ? prLines(v).join('\n') : v.trim(); });
+    try {
+      const r = await portal.submitGate(n, values);
+      if (r.ok === false) {
+        btn.removeAttribute('aria-busy'); label.textContent = before;
+        const p = list.find((x) => x.id === r.field);
+        if (p) { show(p, r.message); ($(`#g-${p.id}`, form) as HTMLElement).focus(); } else { box.hidden = false; box.textContent = r.message; }
+        return;
+      }
+      db.weeks[n - 1].gate = r.gate;
+      formOpen = false;
+      week(); gateCard();
+      const line = document.createElement('p');
+      line.className = 'sent-ok'; line.setAttribute('role', 'status'); line.tabIndex = -1;
+      line.innerHTML = `${statusIcon.passed}<span>${esc(d.gate.sent)}</span>`;
+      $('[data-gate] .status-line')!.before(line);
+      line.focus({ preventScroll: false });
+    } catch {
+      btn.removeAttribute('aria-busy'); label.textContent = before;
+      box.hidden = false; box.textContent = d.gate.failed;
+    }
+  });
+}
+
+/* ---- progress, plant, note, team ---- */
+function progress() {
+  const el = $('[data-progress]')!;
+  const n = db.current;
+  $('[data-prog-sub]')!.textContent = n ? fill(d.progress.weekNote, { weekTitle: d.weeks[n - 1].title }) : '';
+  if (!db.progress.length) { el.innerHTML = `<p class="sub">${esc(d.progress.empty)}</p>`; return; }
+  const rows = db.progress.map((r) => {
+    const label = r.role === 'team'
+      ? `<b>Team Sync</b> <em>everyone</em>`
+      : `<b>${esc(roleName(r.role))}</b> <em>${esc(r.member ?? '')}${r.you ? ` (${esc(d.team.you)})` : ''}</em>`;
+    return `<li><span class="gl" aria-hidden="true">${glyph(r.role)}</span><span class="who">${label}</span><span class="n nums">${esc(fill(d.progress.of, { done: r.done, total: r.total }))}</span>${bar(r.done, r.total, !!r.you)}</li>`;
+  }).join('');
+  const done = db.progress.reduce((s, r) => s + r.done, 0), total = db.progress.reduce((s, r) => s + r.total, 0);
+  el.innerHTML = `<ul class="prog">${rows}<li class="total"><span>${esc(d.progress.teamTotal)}</span><span class="nums">${esc(fill(d.progress.of, { done, total }))}</span></li></ul>`;
+}
+
+function plant() {
+  const n = db.gatesPassed;
+  $('[data-cap]')!.textContent = d.plant.captions[n];
+  $('[data-stage-line]')!.textContent = `${d.stages[n]}. ${n} of 4 gates passed.`;
+  $('[data-pips]')!.innerHTML = db.weeks.map((w) => {
+    const cls = w.state === 'passed' ? 'done' : w.n === db.current ? 'now' : '';
+    const state = w.state === 'passed' ? 'passed' : w.n === db.current ? 'this week' : 'not open yet';
+    return `<li class="${cls}"><span class="dotp">${tickSvg}</span><span aria-hidden="true">W${w.n}</span><span class="vh">Week ${w.n}, ${state}</span></li>`;
+  }).join('');
+  const svg = $('.pp .plant')!;
+  if (reduced()) { svg.setAttribute('data-stage', String(n)); return; }
+  svg.setAttribute('data-stage', '0'); // grow from the seed to where you are, once, on arrival
+  setTimeout(() => svg.setAttribute('data-stage', String(n)), 380);
+}
+
+function note() {
+  const el = $('[data-note]')!, N = d.note;
+  if (!db.note) { el.innerHTML = `<div class="empty">${budSvg}<b>${esc(N.empty)}</b><p>${esc(N.emptyText)}</p></div>`; return; }
+  const n = db.note;
+  el.innerHTML = `<div class="notebox"><div class="chead"><span class="pill s-${n.verdict === 'comment' ? 'in-review' : n.verdict}">${n.verdict === 'comment' ? '' : statusIcon[n.verdict]}${esc(N.verdicts[n.verdict])}</span><span class="sub">${esc(d.weeks[n.week - 1].title)}</span></div>
+    <p class="say">${esc(n.text)}</p><p class="by">${esc(fill(N.from, { mentor: '' }).trim())} <strong>${esc(n.mentor)}</strong>, ${esc(when(n.at, db.now))}</p></div>`;
+}
+
+function team() {
+  const el = $('[data-team]')!, T = d.team;
+  const h = $('[data-team-h]')!;
+  if (!db.team) {
+    h.textContent = T.label;
+    el.innerHTML = `<div class="empty">${budSvg}<b>${esc(T.emptyTitle)}</b><p>${esc(fill(T.emptyText, { teams: dayOnly(db.dates.teams) }))}</p></div>`;
+    return;
+  }
+  const t = db.team;
+  h.textContent = t.name;
+  const links = [t.links.live && `<a class="btn-quiet" href="${esc(t.links.live)}" target="_blank" rel="noopener noreferrer">${esc(T.live)}<span class="vh"> (opens in a new tab)</span></a>`, t.links.repo && `<a class="btn-quiet" href="${esc(t.links.repo)}" target="_blank" rel="noopener noreferrer">${esc(T.repo)}<span class="vh"> (opens in a new tab)</span></a>`].filter(Boolean).join('');
+  el.innerHTML = `<ul class="mem">${t.members.map((m) => `<li><span class="gl" aria-hidden="true">${glyph(m.role)}</span><span class="nm">${esc(m.name)}${m.you ? `<em>${esc(T.you)}</em>` : ''}</span><span class="rl">${esc(roleName(m.role))}, <a href="https://github.com/${encodeURIComponent(m.github)}" target="_blank" rel="noopener noreferrer">@${esc(m.github)}<span class="vh"> (opens in a new tab)</span></a></span></li>`).join('')}</ul>
+    <p class="mentor"><span>${esc(T.mentor)}</span><b>${esc(t.mentor.name)}</b><a class="link" href="mailto:${esc(t.mentor.email)}?subject=${encodeURIComponent(t.name)}">${esc(T.message)}</a></p>
+    <div><p class="sub" style="margin-bottom:8px">${esc(T.links)}</p>${links ? `<div class="plinks">${links}</div>` : `<p class="sub">${esc(T.noLinks)}</p>`}</div>`;
+}
+
+function paint() { hello(); week(); gateCard(); progress(); plant(); note(); team(); }
+
+/* ---- ticks: save one, update at once, undo if the save fails ---- */
+document.addEventListener('change', async (e) => {
+  const box = e.target as HTMLInputElement;
+  const id = box.dataset?.task;
+  if (!id) return;
+  const t = db.tasks.find((x) => x.id === id)!;
+  const err = $('[data-task-error]')!;
+  err.hidden = true;
+  t.done = box.checked;
+  recount(); week(); progress();
+  try { await portal.setTask(id, t.done); } catch {
+    t.done = !t.done; recount(); week(); progress();
+    const e2 = $('[data-task-error]')!; e2.hidden = false; e2.textContent = 'We could not save that tick. Check your connection and try again.';
+  }
+});
+function recount() {
+  // keep the numbers on screen right until the next load: Team Sync row and your own row follow your ticks
+  for (const r of db.progress) {
+    if (r.role !== 'team' && !r.you) continue;
+    const mine = db.tasks.filter((t) => t.role === r.role);
+    r.done = mine.filter((t) => t.done).length; r.total = mine.length;
+  }
+}
+document.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  if (t.closest('[data-edit-gate]')) { formOpen = true; gateCard(); ($('[data-gate-form] .input') as HTMLElement | null)?.focus(); }
+});
+
+/* ------------------------------------------------------------------ boot */
+async function boot() {
+  showView('loading');
+  try {
+    const s = await auth.getState();
+    if (s.status !== 'approved') { const to = pathFor(s.status); return go(to, to === '/login' ? 'Welcome back' : 'Almost there', { replace: true }); }
+    db = await portal.getDashboard();
+  } catch { return showView('error'); }
+  paint();
+  showView('ready');
+  plantGrow();
+  if (portal.mode === 'mock') previewPanel();
+  if (!document.activeElement || document.activeElement === document.body) $('#main')?.focus({ preventScroll: true });
+}
+function plantGrow() { /* plant() already schedules the growth; kept as a hook for the Garden page */ }
+$('[data-retry]')?.addEventListener('click', boot);
+
+/* ------------------------------------------------------------------ preview controls (mock only) */
+function previewPanel() {
+  if ($('.pv')) return;
+  const q = new URLSearchParams(location.search), P = d.preview;
+  const opt = (list: string[][], cur: string) => list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  const el = document.createElement('details');
+  el.className = 'pv';
+  el.innerHTML = `<summary>${esc(P.open)}</summary><form class="box2"><div class="field"><label class="lab" for="pv-stage">${esc(P.stage)}</label><select class="input" id="pv-stage">${opt([['', 'Real date (today)'], ...P.stages], q.get('stage') || '')}</select></div>
+    <div class="field"><label class="lab" for="pv-gate">${esc(P.gate)}</label><select class="input" id="pv-gate">${opt(P.gates, q.get('gate') || '')}</select><p class="hint">Needs a week selected above.</p></div>
+    <button class="btn" type="submit"><span>${esc(P.apply)}</span>${leafBtn}</button><p class="small">${esc(P.note)}</p></form>`;
+  document.body.append(el);
+  $('form', el)!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const n = new URLSearchParams(location.search);
+    const stage = ($('#pv-stage', el) as HTMLSelectElement).value, gate = ($('#pv-gate', el) as HTMLSelectElement).value;
+    stage ? n.set('stage', stage) : n.delete('stage');
+    gate ? n.set('gate', gate) : n.delete('gate');
+    location.search = n.toString();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.open) { el.open = false; ($('summary', el) as HTMLElement).focus(); } });
+}
+
+boot();

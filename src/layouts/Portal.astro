@@ -1,0 +1,21 @@
+---
+// Shell for the signed-in pages (dashboard, account, and later journey, week pages, library ...).
+// It reuses the account-page styles (cards, inputs, chips) by carrying the `auth` class, and adds portal.css on top.
+import Base from './Base.astro';
+import Kit from '../components/Kit.astro';
+import PortalNav from '../components/PortalNav.astro';
+import RoleGlyphs from '../components/RoleGlyphs.astro';
+import '../styles/auth.css';
+import '../styles/portal.css';
+const { title, description, current } = Astro.props as { title: string; description: string; current: 'dashboard' | 'account' };
+---
+<Base title={title} description={description} noindex>
+  <a class="skip-link" href="#main">Skip to the page</a>
+  <Kit />
+  <PortalNav current={current} />
+  <main id="main" class="portal auth wrap" tabindex="-1">
+    <slot />
+  </main>
+  <RoleGlyphs />
+  <slot name="after" />
+</Base>

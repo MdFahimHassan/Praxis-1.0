@@ -46,6 +46,8 @@ export interface AuthClient {
   signInWithGoogle(returnTo: string): Promise<void>;
   signOut(): Promise<void>;
   submitRegistration(r: Registration): Promise<SubmitResult>;
+  /** Account page: members may change their GitHub username and availability themselves. Everything else goes through an admin. */
+  updateRegistration(patch: Partial<Pick<Registration, 'github' | 'availability'>>): Promise<SubmitResult>;
 }
 
 /** Where each status belongs. Approved goes to the dashboard once /dashboard exists. */
@@ -62,7 +64,7 @@ export function pathFor(status: Status): string {
 /* ------------------------------------------------------------------ mock */
 
 const KEY = 'praxis.mock.v1';
-interface Saved { signedIn: boolean; registration: Registration | null }
+interface Saved { signedIn: boolean; registration: Registration | null; approved?: boolean }
 let memory: Saved = { signedIn: false, registration: null };
 
 function read(): Saved {
@@ -92,10 +94,13 @@ const mock: AuthClient = {
     // Preview any screen: /waiting?state=pending | not-listed | approved, /register?state=new
     const forced = new URLSearchParams(location.search).get('state') as Status | null;
     if (forced && ['new', 'pending', 'not-listed', 'approved'].includes(forced)) {
-      return { status: forced, profile: fakeProfile, registration: forced === 'new' ? null : fakeReg };
+      // viewing ?state=approved once keeps you approved in this browser, so "Go to dashboard" and the portal pages work afterwards
+      if (forced === 'approved' && !read().approved) write({ signedIn: true, registration: read().registration ?? fakeReg, approved: true });
+      return { status: forced, profile: fakeProfile, registration: forced === 'new' ? null : { ...fakeReg, ...(read().registration ?? {}) } };
     }
     const s = read();
     if (!s.signedIn) return { status: 'signed-out', profile: null, registration: null };
+    if (s.approved && s.registration) return { status: 'approved', profile: fakeProfile, registration: s.registration };
     return { status: s.registration ? 'pending' : 'new', profile: fakeProfile, registration: s.registration };
   },
 
@@ -114,6 +119,12 @@ const mock: AuthClient = {
   async submitRegistration(r) {
     await wait(900);
     write({ ...read(), registration: r });
+    return { ok: true };
+  },
+
+  async updateRegistration(patch) {
+    await wait(500);
+    write({ ...read(), registration: { ...fakeReg, ...(read().registration ?? {}), ...patch } });
     return { ok: true };
   },
 };

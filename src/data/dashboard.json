@@ -1,0 +1,206 @@
+{
+  "nav": [
+    { "label": "Dashboard", "href": "/dashboard" },
+    { "label": "Journey", "href": "/journey" },
+    { "label": "Library", "href": "/library" },
+    { "label": "Garden", "href": "/garden" },
+    { "label": "Demo Day", "href": "/demo-day" }
+  ],
+  "weekLengthDays": 7,
+  "hoursPerWeek": 6,
+  "weeks": [
+    { "n": 1, "title": "Week 1: Setup", "short": "Setup", "goal": "Agree on a small idea, set up Git, write the data contract and deploy something on day one." },
+    { "n": 2, "title": "Week 2: Core Loop", "short": "Core Loop", "goal": "Make one feature work end to end: a click on the screen reaches the server and comes back." },
+    { "n": 3, "title": "Week 3: Polish", "short": "Polish", "goal": "Add one plug-in, fix the rough edges, then freeze features." },
+    { "n": 4, "title": "Week 4: Demo", "short": "Demo", "goal": "Squash the last bugs, rehearse the pitch and record a backup video." }
+  ],
+  "stages": ["Seed", "Roots", "Sprout", "Branches", "Bloom"],
+  "roles": {
+    "leaf": { "name": "Frontend", "metaphor": "Leaf" },
+    "root": { "name": "Backend", "metaphor": "Root" },
+    "vine": { "name": "Integration & Pitch", "metaphor": "Vine" },
+    "team": { "name": "Whole team", "metaphor": "Team" }
+  },
+  "greeting": {
+    "title": "Your garden",
+    "hello": "Hello, {first}.",
+    "beforeTeams": "Your registration is approved. Teams are announced on {teams}.",
+    "beforeLaunch": "You are on {team}. Week 1 opens on {launch}.",
+    "week": "{team}, {weekTitle}.",
+    "finished": "All four gates passed. Demo Day is next."
+  },
+  "plant": {
+    "captions": [
+      "A seed, waiting for week 1.",
+      "Roots are taking hold.",
+      "The sprout broke through.",
+      "Branches and buds.",
+      "Full bloom."
+    ],
+    "label": "Your plant",
+    "caption": "Your plant grows one stage each time a mentor passes your team's gate."
+  },
+  "week": {
+    "label": "This week",
+    "locked": {
+      "date": "Opens {date}",
+      "dateText": "Your first task appears here on {date}. Until then, read the Journey page and set up GitHub.",
+      "gate": "Waiting for last week's gate",
+      "gateText": "This week opens once a mentor passes {prev}. If that is stuck, ask a gardener."
+    },
+    "next": "Next task",
+    "continue": "Continue",
+    "allDone": "Every task for you this week is ticked.",
+    "allDoneText": "Send your gate when the team is ready.",
+    "deadline": "Gate closes {date}",
+    "left": { "days": "{n} days left", "day": "1 day left", "hours": "{n} hours left", "over": "Past the deadline" },
+    "budget": "{done} of {total} hours planned",
+    "tasksDone": "{done} of {total} tasks done",
+    "seeWeek": "See all of week {n}",
+    "finished": "Journey complete",
+    "finishedText": "All four gates are passed. Check the Demo Day page for the running order.",
+    "noTeam": "Your team shows up here",
+    "waiting": "Waiting for teams",
+    "noTeamText": "Admins build teams of three after registration closes. You will see your teammates, mentor and first task on {teams}."
+  },
+  "progress": {
+    "label": "Progress",
+    "you": "You",
+    "teamTotal": "Team total",
+    "of": "{done} of {total}",
+    "weekNote": "Tasks done in {weekTitle}",
+    "empty": "Progress starts when week 1 opens."
+  },
+  "gate": {
+    "label": "Gate",
+    "statuses": {
+      "not-sent": { "name": "Not sent", "text": "Send your links when the team is ready. One person can send them for everyone." },
+      "in-review": { "name": "In review", "text": "A mentor is looking at your links. You will see their answer here." },
+      "needs-fixes": { "name": "Needs fixes", "text": "Your mentor sent this back with a note. Fix it, then send the links again." },
+      "passed": { "name": "Passed", "text": "A mentor approved this gate. Your plant grew one stage." }
+    },
+    "send": "Send for review",
+    "resend": "Send again",
+    "sending": "Sending",
+    "sent": "Sent. A mentor will review it.",
+    "edit": "Edit and resend",
+    "edited": "Sent {when}",
+    "lockedTitle": "The gate opens with the week",
+    "lockedText": "You will submit your proof here once the week is open.",
+    "noTeamTitle": "Gates start after teams are announced",
+    "noTeamText": "One link set per team, sent from here.",
+    "teamNote": "Links belong to the whole team. Anyone on {team} can send or fix them.",
+    "failed": "We could not send this. Check your connection and try again.",
+    "fix": "Fix {n} field to send.",
+    "fixMany": "Fix {n} fields to send.",
+    "proofs": {
+      "1": [
+        { "id": "live", "label": "Live frontend URL", "hint": "The page your team deployed, for example https://your-app.vercel.app", "type": "url" },
+        { "id": "health", "label": "Server /health URL", "hint": "Opening it in a browser should show a short OK message.", "type": "url" },
+        { "id": "prs", "label": "Three merged pull requests", "hint": "One GitHub pull request link per line.", "type": "prs", "count": 3 },
+        { "id": "pitch", "label": "One-sentence pitch", "hint": "Who is it for, and what does it help them do?", "type": "text", "max": 160 }
+      ],
+      "2": [
+        { "id": "recording", "label": "45-second recording", "hint": "A link to the video. Show one click going from screen to server and back.", "type": "url" },
+        { "id": "prs", "label": "Three merged pull requests", "hint": "One GitHub pull request link per line.", "type": "prs", "count": 3 }
+      ],
+      "3": [
+        { "id": "live", "label": "Live URL", "hint": "The deployed product after your polish week.", "type": "url" },
+        { "id": "deck", "label": "Draft deck", "hint": "A shareable link to the slides.", "type": "url" },
+        { "id": "bugs", "label": "Critical bugs left", "hint": "Be honest. Three or fewer passes this gate.", "type": "number", "max": 3 }
+      ],
+      "4": [
+        { "id": "live", "label": "Working demo URL", "hint": "The version you will show on stage.", "type": "url" },
+        { "id": "deck", "label": "Final deck", "hint": "A shareable link to the slides.", "type": "url" },
+        { "id": "video", "label": "Backup video", "hint": "A link to the recording you will use if the wifi fails.", "type": "url" },
+        { "id": "rehearsal", "label": "We did one full rehearsal", "hint": "Tick this once the whole team has run the pitch start to finish.", "type": "check" }
+      ]
+    },
+    "errors": {
+      "url": "Paste a full link that starts with https://",
+      "prs": "Paste {n} GitHub pull request links, one per line. Each looks like https://github.com/name/repo/pull/12",
+      "text": "Write one sentence.",
+      "textLong": "Keep it under {n} characters.",
+      "number": "Enter a whole number from 0 to {n}. More than {n} does not pass this gate.",
+      "check": "Tick this when it is true."
+    }
+  },
+  "note": {
+    "label": "Mentor note",
+    "from": "From {mentor}",
+    "empty": "No note yet",
+    "emptyText": "Your gardener replies after you send a gate. Their feedback shows up here first.",
+    "verdicts": { "passed": "Passed", "needs-fixes": "Sent back", "comment": "Comment" }
+  },
+  "team": {
+    "label": "Your team",
+    "mentor": "Gardener",
+    "you": "you",
+    "links": "Project links",
+    "live": "Live site",
+    "repo": "Repository",
+    "noLinks": "Links appear here after your first gate.",
+    "emptyTitle": "No team yet",
+    "emptyText": "Teams of three are announced on {teams}. Role and skill are balanced.",
+    "message": "Message your gardener"
+  },
+  "states": {
+    "error": { "title": "We could not load your dashboard", "text": "Check your connection, then try again.", "retry": "Try again" },
+    "loading": "Loading your dashboard"
+  },
+  "preview": {
+    "label": "Preview",
+    "stage": "Time of the bootcamp",
+    "gate": "Gate status this week",
+    "stages": [
+      ["before-teams", "Before teams are announced"],
+      ["before-launch", "Teams announced, before week 1"],
+      ["w1", "Week 1"],
+      ["w2", "Week 2"],
+      ["w3", "Week 3"],
+      ["w4", "Week 4"],
+      ["done", "All gates passed"]
+    ],
+    "gates": [
+      ["", "As saved in this browser"],
+      ["not-sent", "Not sent"],
+      ["in-review", "In review"],
+      ["needs-fixes", "Needs fixes"],
+      ["passed", "Passed"]
+    ],
+    "apply": "Apply",
+    "open": "Preview controls",
+    "note": "Preview mode: this data is made up until the backend is connected."
+  },
+  "account": {
+    "title": "Your account",
+    "intro": "What Praxis knows about you. You can change your GitHub username and your availability. For anything else, ask an admin.",
+    "profile": "Signed in with Google",
+    "details": "Registration details",
+    "locked": "Only admins change this",
+    "editable": "Details you can change",
+    "fields": {
+      "name": "Full name",
+      "studentId": "University ID",
+      "department": "Department",
+      "batch": "Batch or intake",
+      "role": "Role",
+      "skill": "Skill level",
+      "github": "GitHub username",
+      "availability": "Availability"
+    },
+    "roleNote": "Admins set your role when they build teams.",
+    "save": "Save changes",
+    "saving": "Saving",
+    "saved": "Saved.",
+    "failed": "We could not save this. Check your connection and try again.",
+    "githubBad": "That does not look like a GitHub username. Use letters, numbers and single hyphens, up to 39 characters.",
+    "slotsBad": "Pick at least one time slot.",
+    "adminMailSubject": "Praxis 1.0: change to my details",
+    "adminMail": "Email an admin to change something else",
+    "privacy": "Who sees what",
+    "privacyText": "Admins and your assigned mentors see all of this. Your teammates see your name, role and GitHub username. Your team name and project links appear in the Garden for signed-in members.",
+    "signOut": "Sign out",
+    "signOutText": "You will need to use Google again next time."
+  }
+}

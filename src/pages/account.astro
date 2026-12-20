@@ -1,0 +1,147 @@
+---
+import Portal from '../layouts/Portal.astro';
+import a from '../data/accounts.json';
+import d from '../data/dashboard.json';
+import landing from '../data/landing.json';
+const t = d.account;
+const f = a.register;
+---
+<Portal title="Your account | Praxis 1.0" description="Your Praxis 1.0 registration details." current="account">
+  <div class="acct" data-view="loading" aria-busy="true">
+    <div class="card skel" style="min-height:140px" aria-hidden="true"><i class="t"></i><i class="p"></i></div>
+    <div class="card skel" style="min-height:320px" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="p"></i><i class="p"></i></div>
+    <span class="vh">Loading your account</span>
+  </div>
+
+  <div class="acct" data-view="ready" hidden>
+    <header class="hello">
+      <h1 id="acct-title" tabindex="-1">{t.title}</h1>
+      <p class="lede">{t.intro}</p>
+    </header>
+
+    <section class="card" style="--i:1" aria-labelledby="me-h">
+      <div class="me-card">
+        <span class="av" aria-hidden="true" data-av></span>
+        <h2 id="me-h" data-name></h2>
+        <p data-email></p>
+      </div>
+      <p class="small">{t.profile}.</p>
+    </section>
+
+    <section class="card" style="--i:2" aria-labelledby="det-h">
+      <h2 id="det-h">{t.details}</h2>
+      <dl class="dl">
+        <div><dt>{t.fields.name}</dt><dd data-v="name"></dd><span></span></div>
+        <div><dt>{t.fields.studentId}</dt><dd data-v="studentId"></dd></div>
+        <div><dt>{t.fields.department}</dt><dd data-v="department"></dd></div>
+        <div><dt>{t.fields.batch}</dt><dd data-v="batch"></dd></div>
+        <div><dt>{t.fields.role}</dt><dd><span data-v="role"></span><span class="lk">{t.roleNote}</span></dd></div>
+        <div><dt>{t.fields.skill}</dt><dd data-v="skill"></dd></div>
+      </dl>
+      <p class="small"><a class="link" data-admin-mail href={`mailto:${landing.contact}?subject=${encodeURIComponent(t.adminMailSubject)}`}>{t.adminMail}</a></p>
+    </section>
+
+    <section class="card" style="--i:3" aria-labelledby="edit-h">
+      <h2 id="edit-h">{t.editable}</h2>
+      <form id="acct-form" novalidate autocomplete="off">
+        <div class="field" data-field="github">
+          <label class="lab" for="a-github">{t.fields.github}</label>
+          <p class="hint" id="ah-github">{f.fields.github.hint}</p>
+          <input class="input" id="a-github" name="github" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required aria-describedby="ah-github ae-github" />
+          <p class="err" id="ae-github" aria-live="polite"></p>
+        </div>
+        <fieldset class="choices" data-field="slots" aria-describedby="ah-slots ae-slots">
+          <legend>{t.fields.availability}</legend>
+          <p class="hint" id="ah-slots">{f.fields.slots.hint}</p>
+          <div class="chips">
+            {f.slots.map((s) => (
+              <label class="chip"><input class="sr" type="checkbox" name="slots" value={s.value} /><span class="box">{s.label}</span></label>
+            ))}
+          </div>
+          <p class="err" id="ae-slots" aria-live="polite"></p>
+        </fieldset>
+        <div class="send">
+          <p class="alert" data-save-error role="alert" hidden></p>
+          <p class="sent-ok" data-saved role="status" hidden></p>
+          <button class="btn" type="submit"><span>{t.save}</span><svg viewBox="0 -30 100 60" aria-hidden="true"><path d="M0 0C20 -34 68 -34 100 0C68 34 20 34 0 0Z" fill="#8DBA6E"/></svg></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" style="--i:4" aria-labelledby="priv-h">
+      <h2 id="priv-h">{t.privacy}</h2>
+      <p>{t.privacyText}</p>
+    </section>
+
+    <section class="card signout" style="--i:5" aria-labelledby="out-h">
+      <h2 id="out-h">{t.signOut}</h2>
+      <p class="sub">{t.signOutText}</p>
+      <button class="btn-quiet" type="button" data-signout>{t.signOut}</button>
+      <p class="preview-note" data-preview hidden></p>
+    </section>
+  </div>
+  <noscript>
+    <div class="card"><h1>This page needs JavaScript</h1><p class="lede">Turn it on in your browser settings, then reload this page.</p></div>
+  </noscript>
+</Portal>
+<script>
+  import d from '../data/dashboard.json';
+  import a from '../data/accounts.json';
+  import { auth, pathFor } from '../lib/auth';
+  import { $, $$, showView, showPreviewNote, signOutAndGo } from '../scripts/auth-ui';
+  import { go } from '../scripts/gust';
+
+  const t = d.account;
+  const GH = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+  const cleanGithub = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '').replace(/\/+$/, '');
+  const form = $<HTMLFormElement>('#acct-form')!;
+  const gh = $<HTMLInputElement>('#a-github')!;
+
+  const flag = (el: HTMLElement, msg: string, errId: string) => { $(errId)!.textContent = msg; msg ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'); return !msg; };
+  const slots = () => $$<HTMLInputElement>('input[name="slots"]', form).filter((c) => c.checked).map((c) => c.value);
+
+  showPreviewNote(a.preview);
+  $('[data-signout]')!.addEventListener('click', () => signOutAndGo('/login'));
+
+  auth.getState().then((s) => {
+    if (s.status !== 'approved') return go(pathFor(s.status), s.status === 'signed-out' ? 'Welcome back' : 'Almost there', { replace: true });
+    const r = s.registration!, p = s.profile!;
+    $('[data-av]')!.textContent = p.name[0].toUpperCase();
+    $('[data-name]')!.textContent = p.name;
+    $('[data-email]')!.textContent = p.email;
+    const set = (k: string, v: string) => { $(`[data-v="${k}"]`)!.textContent = v; };
+    set('name', r.name); set('studentId', r.studentId); set('department', r.department); set('batch', r.batch);
+    set('role', r.role === 'any' ? 'No preference yet' : `${d.roles[r.role].name} (${d.roles[r.role].metaphor})`);
+    set('skill', a.register.skills.find((x) => x.value === r.skill)?.title ?? '');
+    gh.value = r.github;
+    $$<HTMLInputElement>('input[name="slots"]', form).forEach((c) => { c.checked = r.availability.includes(c.value); });
+    showView('ready');
+    $('#main')!.focus({ preventScroll: true });
+  }).catch(() => go('/login', 'Welcome back', { replace: true }));
+
+  gh.addEventListener('blur', (e) => { if (e.relatedTarget instanceof HTMLButtonElement) return; if (gh.value.trim()) flag(gh, GH.test(cleanGithub(gh.value)) ? '' : t.githubBad, '#ae-github'); });
+  form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'slots') flag($('[data-field="slots"]')!, slots().length ? '' : t.slotsBad, '#ae-slots'); $('[data-saved]')!.hidden = true; });
+  gh.addEventListener('input', () => { $('[data-saved]')!.hidden = true; if (gh.getAttribute('aria-invalid') === 'true' && GH.test(cleanGithub(gh.value))) flag(gh, '', '#ae-github'); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $<HTMLButtonElement>('button[type="submit"]', form)!;
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    const okGh = flag(gh, GH.test(cleanGithub(gh.value)) ? '' : t.githubBad, '#ae-github');
+    const okSl = flag($('[data-field="slots"]')!, slots().length ? '' : t.slotsBad, '#ae-slots');
+    if (!okGh) return gh.focus();
+    if (!okSl) return ($('input[name="slots"]', form) as HTMLElement).focus();
+    const label = $('span', btn)!;
+    btn.setAttribute('aria-busy', 'true'); label.textContent = t.saving;
+    $('[data-save-error]')!.hidden = true; $('[data-saved]')!.hidden = true;
+    try {
+      const r = await auth.updateRegistration({ github: cleanGithub(gh.value), availability: slots() });
+      if (!r.ok) throw new Error(r.message);
+      gh.value = cleanGithub(gh.value);
+      const ok = $('[data-saved]')!;
+      ok.hidden = false; ok.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.4l3.3 3.2L13 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t.saved}</span>`;
+    } catch {
+      const er = $('[data-save-error]')!; er.hidden = false; er.textContent = t.failed;
+    } finally { btn.removeAttribute('aria-busy'); label.textContent = t.save; }
+  });
+</script>
