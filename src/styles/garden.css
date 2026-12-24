@@ -1,13 +1,17 @@
 /* time of day: --dusk 0 (dawn) to 1 (golden evening) */
 .pscene { --dusk: 0; }
 .pond { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pond .water { fill: color-mix(in srgb, #7F86BD calc(var(--dusk) * 100%), #A9D8CF); transition: fill 1.6s; }
-.pad { --c: #4C8C3F; }
-.pad.root { --c: #8A6038; }
-.pad.vine { --c: #2F7F73; }
-.pad.team { --c: #D99116; }
-.pad path { fill: #fff; fill-opacity: .18; stroke: var(--c); stroke-width: 2; stroke-dasharray: 4 4; }
-.pad.on path { fill: var(--c); fill-opacity: 1; stroke: #fff; stroke-opacity: .5; stroke-dasharray: none; }
+.pond .dusk { opacity: var(--dusk); transition: opacity 1.6s; }
+.pad { color: #4C8C3F; }
+.pad.root { color: #96663A; }
+.pad.vine { color: #2C8577; }
+.pad.team { color: #DC9A1E; }
+.koi .tail { transform-box: fill-box; transform-origin: 100% 50%; animation: wag .7s ease-in-out infinite alternate; }
+@keyframes wag { from { rotate: -16deg; } to { rotate: 16deg; } }
+.shimmer { animation: shimmer 5s ease-in-out infinite alternate; }
+@keyframes shimmer { to { transform: translate(7px, 2px); opacity: .5; } }
+.fly { animation: hover 7s ease-in-out infinite; }
+@keyframes hover { 35% { transform: translate(34px, 10px) rotate(12deg); } 70% { transform: translate(12px, -14px) rotate(-10deg); } }
 .pad.fresh { animation: surface .8s var(--spring) var(--d) backwards; }
 .lotus { animation: surface 1s var(--spring) var(--d) backwards; }
 @keyframes surface { from { scale: .2; rotate: -60deg; opacity: 0; } }
@@ -33,9 +37,9 @@
 
 @media (max-width: 860px) {
   .dash .card.pcard { display: block; }
-  .card .pscene { height: 270px; min-height: 0; border-radius: var(--r-card) var(--r-card) 0 0; }
+  .card .pscene { height: 290px; min-height: 0; border-radius: var(--r-card) var(--r-card) 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pad.fresh, .lotus, .ripple i, .ripple i::after { animation: none; }
+  .pad.fresh, .lotus, .ripple i, .ripple i::after, .koi .tail, .shimmer, .fly { animation: none; }
 }
 .ready-list .tt { display: grid; }

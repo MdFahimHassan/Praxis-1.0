@@ -35,7 +35,6 @@ const SPOTS: Record<TaskRole, [number, number][]> = {
   team: [[128, 66], [180, 92], [232, 66]],
 };
 const LOTUS: [number, number][] = [[150, 140], [212, 148], [160, 192], [210, 198]];
-const petals = (n: number, ry: number, color: string) => Array.from({ length: n }, (_, i) => `<ellipse cy="${-ry}" rx="${ry * .42}" ry="${ry}" fill="${color}" stroke="#C9647C" stroke-width=".8" transform="rotate(${(360 / n) * i})"/>`).join('');
 const open = new Set<string>();
 
 /** One pad per task this week, open once ticked. One lotus per passed gate, kept for good. */
@@ -45,9 +44,9 @@ export function pond(db: Dashboard) {
     const id = `${r.role}${i}`, done = i < r.done;
     const fresh = done && !open.has(id);
     done ? open.add(id) : open.delete(id);
-    return `<g transform="translate(${x} ${y})"><g class="pad ${r.role}${done ? ' on' : ''}${fresh ? ' fresh' : ''}" style="--d:${first ? i * .15 : 0}s"><path d="M0 0L20 -13A24 24 0 1 1 6 -23Z"/></g></g>`;
+    return `<g transform="translate(${x} ${y}) scale(.95 .8) rotate(${(x * 7 + y * 3) % 360})"><g class="pad ${r.role}${done ? ' on' : ''}${fresh ? ' fresh' : ''}" style="--d:${first ? i * .15 : 0}s"><use href="#pd-${done ? 'pad' : 'ghost'}"/></g></g>`;
   })).join('');
-  $('[data-lotuses]')!.innerHTML = LOTUS.slice(0, db.gatesPassed).map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="lotus" style="--d:${.5 + i * .25}s">${petals(8, 14, '#F4B6C2')}${petals(6, 9, '#FBD9E0')}<circle r="5" fill="#F2A51F"/></g></g>`).join('');
+  $('[data-lotuses]')!.innerHTML = LOTUS.slice(0, db.gatesPassed).map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="lotus" style="--d:${.5 + i * .25}s"><use href="#pd-lotus"/></g></g>`).join('');
 
   const items = (['leaf', 'root', 'vine', 'team'] as TaskRole[]).map((role) => {
     const row = db.progress.find((r) => r.role === role);
