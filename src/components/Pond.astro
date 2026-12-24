@@ -67,7 +67,8 @@ const filler = ring.map((s, i) => {
   const p = onShore((s.at + next) / 2), out = between(5, 9);
   return pebble(p.x + p.nx * out, p.y + p.ny * out, between(8, 10.5), between(6.5, 8), p.ang + between(-.5, .5), (i + 2) % 4);
 });
-const stones = [...filler.sort((a, b) => a.cy - b.cy), ...ring.map((s) => s.main).sort((a, b) => a.cy - b.cy)];
+const behind = filler.sort((a, b) => a.cy - b.cy);
+const front = ring.map((s) => s.main).sort((a, b) => a.cy - b.cy);
 const rock = [['#D3C8B0', '#A89C84', '#6E6553'], ['#BDB9AC', '#8E8B7F', '#57564D'], ['#DDCDAE', '#B8A586', '#7A6A50'], ['#AEB2A2', '#7E8475', '#4C5246']];
 
 /* ---------- grass, bushes and reeds ---------- */
@@ -113,8 +114,28 @@ const clumps = [
 // short turf: one small tile of blades, repeated across the whole bank
 const turf = greens.slice(1).map(() => '');
 for (let i = 0; i < 150; i++) turf[i % 4] += blade(f(between(6, 134)), f(between(10, 136)), between(-.9, .9), between(4, 9), 1.5).d;
-// reeds and cattails on the right bank
-const reeds = [[-20, -.35, 62], [-9, -.08, 84], [4, .12, 70], [16, .42, 56], [-28, -.45, 38], [24, .75, 36]].map(([x, lean, len]) => blade(x, 4, lean, len, 5.5));
+// reeds, cattails and small tufts on the right side grow out of the gaps between the stones
+const reeds = [[-4, -.35, 62], [-2, -.08, 84], [1, .12, 70], [3, .42, 56], [-5, -.6, 38], [5, .75, 36]].map(([x, lean, len]) => blade(x, 4, lean, len, 5.5));
+/** The gap between two neighbouring stones on the right bank that lies closest to height `y`. */
+const gap = (y: number) => ring
+  .map((s, i) => onShore((s.at + (i + 1 < ring.length ? ring[i + 1].at : ring[0].at + total)) / 2))
+  .filter((p) => p.nx > .5)
+  .reduce((best, p) => (Math.abs(p.y - y) < Math.abs(best.y - y) ? p : best));
+const sprout = (y: number, size: number, v: number) => {
+  const p = gap(y);
+  return { x: f(p.x + p.nx * 3), y: f(p.y + p.ny * 3), size, v, reeds: size === 0, delay: f(-(y % 6)) };
+};
+// size 0 marks the reed bed; the rest are tufts
+const sprouts = [sprout(136, 0, 0), sprout(184, .55, 1), sprout(224, .5, 2)].sort((a, b) => a.y - b.y);
+// draw order: each sprout goes over the stones above it and under the stones below, which hide its roots
+const banked = [
+  ...front.filter((s) => s.cy <= sprouts[0].y).map((stone) => ({ stone, sprout: undefined })),
+  ...sprouts.flatMap((sp, i) => [
+    { stone: undefined, sprout: sp },
+    ...front.filter((s) => s.cy > sp.y && s.cy <= (sprouts[i + 1]?.y ?? Infinity)).map((stone) => ({ stone, sprout: undefined })),
+  ]),
+];
+const stones = [...behind.map((stone) => ({ stone, sprout: undefined })), ...banked];
 
 /* ---------- light on the water ---------- */
 // a net of wavy cells that repeats every 96 units, so it can drift for ever without a seam
@@ -257,7 +278,7 @@ const koi = [{ rx: 112, b: 0, body: '#F08A3C', spot: '#C7361F' }, { rx: 82, b: .
     <g transform={`translate(${x} ${y})`}><g class="bob" style={`--b:${-i * 1.3}s`}><g transform={`rotate(${a})`}><ellipse cx="2" cy="-2" rx="5" ry="3" fill="#06292B" opacity=".25"/><path d="M0 0C-6 -3 -6 -10 0 -11C2 -9 2 -9 4 -10C7 -5 5 -2 0 0Z" fill="url(#pd-pet1)"/></g></g></g>
   ))}
 
-  {stones.map((s) => (
+  {stones.map(({ stone: s, sprout: g }) => (s ? (
     <g>
       <path d={s.d} transform="translate(2 4)" fill="#0E2416" opacity=".34"/>
       <path d={s.d} fill={`url(#pd-rock${s.tone})`} stroke="#39362B" stroke-opacity=".45" stroke-width=".7"/>
@@ -265,7 +286,23 @@ const koi = [{ rx: 112, b: 0, body: '#F08A3C', spot: '#C7361F' }, { rx: 82, b: .
       {s.moss && <path d={`M${f(s.cx - s.rx * .55)} ${f(s.cy - s.ry * .2)}q${f(s.rx * .3)} ${f(-s.ry * .7)} ${f(s.rx * .9)} ${f(-s.ry * .45)}`} fill="none" stroke="#6A9F4A" stroke-opacity=".65" stroke-width="3.6" stroke-linecap="round" stroke-dasharray=".1 3.2"/>}
       <path d={`M${f(s.cx - s.rx * .48)} ${f(s.cy - s.ry * .42)}q${f(s.rx * .36)} ${f(-s.ry * .34)} ${f(s.rx * .76)} ${f(-s.ry * .06)}`} fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.2" stroke-linecap="round"/>
     </g>
-  ))}
+  ) : g!.reeds ? (
+    <g transform={`translate(${g!.x} ${g!.y})`}>
+    <g class="sway">
+      {reeds.map((b, i) => <><path d={b.d} fill={`url(#pd-blade${i % 3})`}/><path d={b.rib} fill="none" stroke="#EAF5C9" stroke-opacity=".35" stroke-width=".7"/></>)}
+      {[['M-2 2Q-5 -36 -12 -72', -10.5, -66, -9], ['M3 4Q10 -24 10 -55', 10.4, -48, 2]].map(([d, x, y, a]) => (
+        <g>
+          <path d={d as string} fill="none" stroke="#5C8A3A" stroke-width="2.2" stroke-linecap="round"/>
+          <g transform={`translate(${x} ${y}) rotate(${a})`}><rect x="-3.8" y="-11" width="7.6" height="22" rx="3.8" fill="url(#pd-cattail)"/><path d="M0 -11v-9" stroke="#8A7440" stroke-width="1.2" stroke-linecap="round"/></g>
+        </g>
+      ))}
+    </g>
+    </g>
+  ) : (
+    <g transform={`translate(${g!.x} ${g!.y}) scale(${g!.size})`}>
+      <g class="sway" style={`animation-delay:${g!.delay}s`}><use href={`#pd-tuft${g!.v}`}/></g>
+    </g>
+  )))}
 
   {bushes.map((b) => (
     <g transform={`translate(${b.x} ${b.y}) scale(${b.size})`}>
@@ -285,18 +322,6 @@ const koi = [{ rx: 112, b: 0, body: '#F08A3C', spot: '#C7361F' }, { rx: 82, b: .
       <g class="sway" style={`animation-delay:${c.delay}s`}><use href={`#pd-tuft${c.v}`}/></g>
     </g>
   ))}
-  <g transform="translate(346 92)">
-    <ellipse cx="2" cy="6" rx="24" ry="7" fill="#0E2416" opacity=".28"/>
-    <g class="sway">
-      {reeds.map((b, i) => <><path d={b.d} fill={`url(#pd-blade${i % 3})`}/><path d={b.rib} fill="none" stroke="#EAF5C9" stroke-opacity=".35" stroke-width=".7"/></>)}
-      {[['M-2 2Q-5 -36 -12 -72', -10.5, -66, -9], ['M8 4Q12 -24 10 -55', 10.4, -48, 2]].map(([d, x, y, a]) => (
-        <g>
-          <path d={d as string} fill="none" stroke="#5C8A3A" stroke-width="2.2" stroke-linecap="round"/>
-          <g transform={`translate(${x} ${y}) rotate(${a})`}><rect x="-3.8" y="-11" width="7.6" height="22" rx="3.8" fill="url(#pd-cattail)"/><path d="M0 -11v-9" stroke="#8A7440" stroke-width="1.2" stroke-linecap="round"/></g>
-        </g>
-      ))}
-    </g>
-  </g>
   <g transform="translate(58 58)"><g class="fly">
     <g class="wings" fill="#E8FAFF" fill-opacity=".7" stroke="#5F8FA0" stroke-width=".5">
       <ellipse cx="-2" cy="-10" rx="3.5" ry="11" transform="rotate(-18)"/><ellipse cx="-2" cy="10" rx="3.5" ry="11" transform="rotate(18)"/>
