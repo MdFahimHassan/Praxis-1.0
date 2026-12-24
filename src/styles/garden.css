@@ -8,8 +8,32 @@
 .pad.team { color: #DC9A1E; }
 .koi .tail { transform-box: fill-box; transform-origin: 100% 50%; animation: wag .7s ease-in-out infinite alternate; }
 @keyframes wag { from { rotate: -16deg; } to { rotate: 16deg; } }
-.shimmer { animation: shimmer 5s ease-in-out infinite alternate; }
-@keyframes shimmer { to { transform: translate(7px, 2px); opacity: .5; } }
+/* moving water: only transform and opacity change, so it stays cheap on small phones */
+.caustic.a { animation: drift-a 16s linear infinite; }
+.caustic.b { animation: drift-b 23s linear infinite; }
+@keyframes drift-a { to { transform: translate(96px, 96px); } }
+@keyframes drift-b { to { transform: translate(-96px, 96px); } }
+.gleam { animation: gleam 9s ease-in-out infinite alternate; }
+.gleam.b { animation-duration: 12s; animation-direction: alternate-reverse; }
+@keyframes gleam { from { transform: translate(-16px, -4px); opacity: .45; } to { transform: translate(20px, 7px); opacity: 1; } }
+.swell { animation: swell 4.5s ease-in-out infinite alternate; }
+.swell.b { animation-duration: 6s; animation-direction: alternate-reverse; }
+@keyframes swell { from { transform: translate(-6px, -1px); opacity: .2; } to { transform: translate(8px, 3px); opacity: 1; } }
+.drip { opacity: 0; animation: drip 6s cubic-bezier(.2, .6, .4, 1) infinite; }
+@keyframes drip { 0% { transform: scale(.04); opacity: 0; } 5% { opacity: .85; } 48%, 100% { transform: scale(1); opacity: 0; } }
+.glint { opacity: 0; animation: glint 5.2s ease-in-out infinite; }
+@keyframes glint { 0%, 70%, 100% { opacity: 0; transform: scale(.2); } 84% { opacity: .95; transform: scale(1) rotate(45deg); } }
+.wake { opacity: .4; animation: wake 1.4s ease-in-out infinite alternate; }
+.wake.late { animation-delay: -.9s; }
+@keyframes wake { from { opacity: .55; } to { opacity: .08; } }
+.bob { animation: bob 4.6s ease-in-out var(--b, 0s) infinite alternate; }
+@keyframes bob { from { translate: -1.2px -1.4px; rotate: -2deg; } to { translate: 1.2px 1.6px; rotate: 2deg; } }
+.lap { fill: none; stroke: #E8FFF6; stroke-width: 1.4; opacity: 0; animation: lap 4.6s ease-out var(--b, 0s) infinite; }
+@keyframes lap { 0% { transform: scale(.86); opacity: .6; } 75%, 100% { transform: scale(1.3); opacity: 0; } }
+.sway { animation: sway 4.8s ease-in-out infinite alternate; }
+@keyframes sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+.wings { animation: flutter .16s linear infinite alternate; }
+@keyframes flutter { to { opacity: .55; scale: 1 .8; } }
 .fly { animation: hover 7s ease-in-out infinite; }
 @keyframes hover { 35% { transform: translate(34px, 10px) rotate(12deg); } 70% { transform: translate(12px, -14px) rotate(-10deg); } }
 .pad.fresh { animation: surface .8s var(--spring) var(--d) backwards; }
@@ -40,6 +64,6 @@
   .card .pscene { height: 290px; min-height: 0; border-radius: var(--r-card) var(--r-card) 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pad.fresh, .lotus, .ripple i, .ripple i::after, .koi .tail, .shimmer, .fly { animation: none; }
+  .pad.fresh, .lotus, .ripple i, .ripple i::after, .koi .tail, .fly, .caustic, .gleam, .swell, .drip, .glint, .wake, .bob, .lap, .sway, .wings { animation: none; }
 }
 .ready-list .tt { display: grid; }

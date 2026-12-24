@@ -1,18 +1,135 @@
 ---
 // A pond seen from a little above, painted like the rest of the site: gradients, sheen, veins and soft shadows.
+// The water moves with CSS (garden.css): drifting light, rain rings, glints and koi wakes.
 // garden.ts adds one pad per task (open when ticked) and one lotus per passed gate.
 import { rng } from '../lib/organic';
+import { LEAF_PATH } from '../scripts/petal-sprites';
 const r = rng(41);
 const f = (n: number) => +n.toFixed(1);
-const water = 'M20 140C16 78 70 30 150 34C200 20 292 30 330 80C356 116 352 196 322 236C290 282 214 284 160 276C90 284 26 240 20 140Z';
-// stones ringing the water, back row first so the front ones overlap
-const stones = Array.from({ length: 30 }, (_, i) => {
-  const a = (i / 30) * Math.PI * 2;
-  return { x: f(180 + Math.cos(a) * (166 + r() * 8)), y: f(155 + Math.sin(a) * (128 + r() * 8)), rx: f(13 + r() * 9), ry: f(8 + r() * 5), rot: f(r() * 40 - 20), c: ['#A9A08C', '#8F8A7C', '#BBAE93', '#7F8274'][i % 4] };
-}).sort((a, b) => a.y - b.y);
-const tufts = [[14, 66], [344, 52], [10, 244], [348, 260], [70, 292], [292, 294], [38, 30], [322, 22]].map(([x, y]) => ({
-  x, y, blades: Array.from({ length: 7 }, (_, i) => `M0 0Q${f((i - 3) * 3)} ${f(-14 - r() * 8)} ${f((i - 3) * 7 + r() * 4)} ${f(-22 - r() * 16)}`),
+type P = [number, number];
+const between = (a: number, b: number) => a + r() * (b - a);
+
+/* ---------- the shoreline: one list of curves, used for both the water and the stones ---------- */
+const shore: [P, P, P, P][] = [
+  [[24, 146], [20, 84], [74, 40], [150, 44]],
+  [[150, 44], [200, 32], [288, 40], [324, 86]],
+  [[324, 86], [350, 120], [346, 192], [318, 228]],
+  [[318, 228], [286, 268], [214, 272], [162, 263]],
+  [[162, 263], [94, 271], [30, 236], [24, 146]],
+];
+const water = `M${shore[0][0]}` + shore.map(([, b, c, d]) => `C${b} ${c} ${d}`).join('') + 'Z';
+const line: P[] = shore.flatMap(([a, b, c, d]) => Array.from({ length: 60 }, (_, i): P => {
+  const t = i / 60, u = 1 - t;
+  return [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]) as P;
 }));
+const lens = line.reduce((acc, p, i) => [...acc, acc[i] + Math.hypot(line[(i + 1) % line.length][0] - p[0], line[(i + 1) % line.length][1] - p[1])], [0]);
+const total = lens[line.length];
+/** Point on the shore at distance `s`, with its direction and the way out of the water. */
+const onShore = (s: number) => {
+  s = ((s % total) + total) % total;
+  let i = 0;
+  while (lens[i + 1] < s) i++;
+  const a = line[i], b = line[(i + 1) % line.length], k = (s - lens[i]) / (lens[i + 1] - lens[i] || 1);
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  // the shore runs clockwise on screen, so "out" is a quarter turn back from the direction of travel
+  return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, ang, nx: Math.sin(ang), ny: -Math.cos(ang) };
+};
+
+/* ---------- stones: irregular pebbles that overlap their neighbours, so the ring never breaks ---------- */
+const smoothLoop = (p: P[]) => {
+  const mid = (a: P, b: P): P => [f((a[0] + b[0]) / 2), f((a[1] + b[1]) / 2)];
+  return `M${mid(p[p.length - 1], p[0])}` + p.map((q, i) => `Q${f(q[0])} ${f(q[1])} ${mid(q, p[(i + 1) % p.length])}`).join('') + 'Z';
+};
+// the turn is baked into the points, so the light on every stone still comes from the top left
+const pebble = (cx: number, cy: number, rx: number, ry: number, ang: number, tone: number) => {
+  const pts = Array.from({ length: 11 }, (_, i): P => {
+    const a = (i / 11) * Math.PI * 2, k = between(.91, 1.1);
+    const x = Math.cos(a) * rx * k * 1.04, y = Math.sin(a) * ry * k * 1.04;
+    return [cx + x * Math.cos(ang) - y * Math.sin(ang), cy + x * Math.sin(ang) + y * Math.cos(ang)];
+  });
+  const specks = Array.from({ length: 9 }, () => `M${f(cx + between(-.6, .6) * Math.min(rx, ry * 1.4))} ${f(cy + between(-.5, .5) * ry)}h.1`).join('');
+  return { cx, cy, rx, ry, tone, d: smoothLoop(pts), specks, moss: r() < .28 };
+};
+const sizes: number[] = [];
+let run = 0;
+while (run < total) { const s = between(10.5, 17); sizes.push(s); run += s * 1.55; }
+const fit = total / run;
+let walk = 0;
+const ring = sizes.map((size, i) => {
+  const at = walk + size * .775 * fit;
+  walk += size * 1.55 * fit;
+  const p = onShore(at), out = between(2, 5);
+  return { at, main: pebble(p.x + p.nx * out, p.y + p.ny * out, size * Math.max(1, fit), between(8.5, 12), p.ang + between(-.14, .14), i % 4) };
+});
+// small stones tucked behind each joint
+const filler = ring.map((s, i) => {
+  const next = i + 1 < ring.length ? ring[i + 1].at : ring[0].at + total;
+  const p = onShore((s.at + next) / 2), out = between(5, 9);
+  return pebble(p.x + p.nx * out, p.y + p.ny * out, between(8, 10.5), between(6.5, 8), p.ang + between(-.5, .5), (i + 2) % 4);
+});
+const stones = [...filler.sort((a, b) => a.cy - b.cy), ...ring.map((s) => s.main).sort((a, b) => a.cy - b.cy)];
+const rock = [['#D3C8B0', '#A89C84', '#6E6553'], ['#BDB9AC', '#8E8B7F', '#57564D'], ['#DDCDAE', '#B8A586', '#7A6A50'], ['#AEB2A2', '#7E8475', '#4C5246']];
+
+/* ---------- grass, bushes and reeds ---------- */
+/** One tapered blade from (x, y): it leans by `lean` and its tip droops under its own weight. */
+const blade = (x: number, y: number, lean: number, len: number, w: number) => {
+  const tx = x + Math.sin(lean) * len, ty = y - Math.cos(lean) * len * .9 + Math.abs(Math.sin(lean)) * len * .22;
+  const mx = x + Math.sin(lean) * len * .3, my = y - len * .72;
+  return {
+    d: `M${f(x - w / 2)} ${f(y)}Q${f(mx - w / 2)} ${f(my)} ${f(tx)} ${f(ty)}Q${f(mx + w / 2)} ${f(my + w * .5)} ${f(x + w / 2)} ${f(y)}Z`,
+    rib: `M${f(x)} ${f(y)}Q${f(mx)} ${f(my + w * .25)} ${f(tx)} ${f(ty)}`,
+  };
+};
+// four tufts and three shrubs are drawn once, then reused all over the bank (keeps the page small)
+const tufts = Array.from({ length: 4 }, () => Array.from({ length: 14 }, (_, i) => {
+  const k = i / 13 - .5;
+  const order = i < 5 ? 0 : i < 10 ? 1 : 2; // dark ones at the back
+  return { ...blade(between(-7, 7), between(-2, 3), k * 1.9 + between(-.2, .2), between(18, 38) * (1 - Math.abs(k) * .35), between(2.6, 4.6)), order: (order + i) % 3 === 0 ? 0 : order };
+}).sort((a, b) => a.order - b.order));
+const greens = ['#2F5E2A', '#3F7A35', '#56964A', '#7DAE57', '#A3C876'];
+/** A mound of the site's leaf: each points away from the middle, darkest low down, sunlit on the crown. */
+const shrub = () => Array.from({ length: 58 }, (_, i) => {
+  const layer = i < 18 ? 0 : i < 34 ? 1 : i < 48 ? 2 : 3;
+  const reach = [27, 21, 14, 7][layer], a = i * 2.4 + between(-.3, .3), d = Math.sqrt(r()) * reach;
+  const x = Math.cos(a) * d - layer * .8, y = Math.sin(a) * d * .72 - layer * 1.7;
+  const c = greens[Math.min(4, layer + (r() < .35 ? 1 : 0))];
+  return { t: `translate(${f(x)} ${f(y)}) rotate(${f(a * 180 / Math.PI + between(-35, 35))}) scale(${(between(11, 16) / 100).toFixed(3)})`, c };
+});
+const shrubs = [shrub(), shrub(), shrub()];
+const flower = (n: number) => Array.from({ length: n }, () => ({ x: f(between(-19, 14)), y: f(between(-24, 6)), s: f(between(.75, 1.1)) }));
+const bush = (x: number, y: number, size: number, v: number, flowers = 0) => ({ x, y, size, v, flowers: flower(flowers) });
+const bushes = [
+  bush(10, 30, 1.15, 0, 4), bush(354, 272, 1.25, 1, 3), bush(4, 282, 1.05, 2), bush(350, 20, .95, 2), bush(36, 8, .75, 1),
+  // only seen when the card is wider than the pond
+  bush(-52, 110, 1.3, 1, 2), bush(-70, 248, 1.5, 0), bush(418, 144, 1.4, 2, 3), bush(430, 36, 1.1, 0),
+  bush(-150, 40, 1.4, 2), bush(-190, 190, 1.6, 0, 2), bush(520, 250, 1.5, 1), bush(540, 80, 1.3, 2, 2), bush(-290, 100, 1.5, 1), bush(650, 170, 1.6, 0),
+];
+const clump = (x: number, y: number, size: number) => ({ x, y, size, v: Math.floor(r() * 4), delay: f(-r() * 6) });
+const clumps = [
+  clump(46, 44, .9), clump(0, 80, .8), clump(64, 292, .95), clump(30, 254, .85), clump(296, 294, 1), clump(330, 248, .85), clump(316, 34, .75),
+  clump(6, 190, .65), clump(200, 304, .7), clump(118, 300, .6), clump(186, 16, .55), clump(96, 20, .6), clump(268, 16, .65), clump(362, 190, .7),
+  ...Array.from({ length: 24 }, (_, i) => clump(f(i % 2 ? between(378, 700) : between(-340, -18)), f(between(30, 300)), between(.65, 1))),
+].sort((a, b) => a.y - b.y);
+// short turf: one small tile of blades, repeated across the whole bank
+const turf = greens.slice(1).map(() => '');
+for (let i = 0; i < 150; i++) turf[i % 4] += blade(f(between(6, 134)), f(between(10, 136)), between(-.9, .9), between(4, 9), 1.5).d;
+// reeds and cattails on the right bank
+const reeds = [[-20, -.35, 62], [-9, -.08, 84], [4, .12, 70], [16, .42, 56], [-28, -.45, 38], [24, .75, 36]].map(([x, lean, len]) => blade(x, 4, lean, len, 5.5));
+
+/* ---------- light on the water ---------- */
+// a net of wavy cells that repeats every 96 units, so it can drift for ever without a seam
+const jit = Array.from({ length: 16 }, () => [between(-8, 8), between(-8, 8), between(-7, 7), between(-7, 7)]);
+const node = (i: number, j: number) => { const k = jit[((i + 8) % 4) + ((j + 8) % 4) * 4]; return { x: i * 24 + (j & 1) * 12 + k[0], y: j * 24 + k[1], bx: k[2], by: k[3] }; };
+let caustic = '';
+for (let i = -2; i < 6; i++) for (let j = -1; j < 5; j++) {
+  const a = node(i, j);
+  for (const b of [node(i + 1, j), node(i - (j & 1 ? 0 : 1), j + 1), ...((i + j * 2) % 3 === 0 ? [node(i + (j & 1), j + 1)] : [])])
+    caustic += `M${f(a.x)} ${f(a.y)}Q${f((a.x + b.x) / 2 + a.bx)} ${f((a.y + b.y) / 2 + a.by)} ${f(b.x)} ${f(b.y)}`;
+}
+// pebbles seen through the shallows
+const bed = Array.from({ length: 44 }, () => { const p = onShore(r() * total), inw = between(9, 27); return { x: f(p.x - p.nx * inw), y: f(p.y - p.ny * inw), rx: f(between(2, 5.5)), ry: f(between(1.6, 3.8)), o: f(.42 - inw / 100) }; });
+const drips = [[118, 96, 0], [252, 190, -1.7], [96, 196, -3.4], [244, 82, -4.6], [176, 224, -2.5], [190, 128, -5.6]];
+const glints = [[92, 92], [146, 62], [232, 100], [112, 150], [272, 140], [196, 206], [78, 172], [258, 232], [168, 118]];
 // a lily pad: round, wavy edged, with one notch
 const rim = Array.from({ length: 25 }, (_, i) => { const a = -.45 + (i / 24) * (Math.PI * 2 - .55), k = 27 + (i % 2) * .9 + r() * .8; return `${f(Math.cos(a) * k)} ${f(Math.sin(a) * k)}`; });
 const pad = `M0 0L${rim.join('L')}Z`;
@@ -21,9 +138,38 @@ const petal = 'M0 0C-10 -7 -9 -20 0 -30C9 -20 10 -7 0 0Z';
 const rings = [{ n: 9, s: 1, a: 0, g: 'pd-pet1' }, { n: 7, s: .76, a: 24, g: 'pd-pet2' }, { n: 5, s: .52, a: 8, g: 'pd-pet1' }];
 const koi = [{ rx: 112, b: 0, body: '#F08A3C', spot: '#C7361F' }, { rx: 82, b: .5, body: '#F7F1E4', spot: '#E0592A' }];
 ---
-<svg class="pond" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<svg class="pond" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   <defs>
-    <radialGradient id="pd-bank" r=".75"><stop offset=".5" stop-color="#8DBA6E"/><stop offset="1" stop-color="#4F7F3C"/></radialGradient>
+    <radialGradient id="pd-bank" gradientUnits="userSpaceOnUse" cx="180" cy="130" r="300"><stop offset=".3" stop-color="#8FB96A"/><stop offset=".65" stop-color="#6C9C4C"/><stop offset="1" stop-color="#4F7F3C"/></radialGradient>
+    <clipPath id="pd-clip"><path d={water}/></clipPath>
+    {rock.map(([hi, mid, lo], i) => <radialGradient id={`pd-rock${i}`} cx=".36" cy=".28" r=".85"><stop offset="0" stop-color={hi}/><stop offset=".55" stop-color={mid}/><stop offset="1" stop-color={lo}/></radialGradient>)}
+    {['#24491F,#4C8C3F', '#2F5E2A,#8DBA6E', '#4C8C3F,#C3DC8F'].map((g, i) => <linearGradient id={`pd-blade${i}`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color={g.split(',')[0]}/><stop offset="1" stop-color={g.split(',')[1]}/></linearGradient>)}
+    <linearGradient id="pd-cattail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A2A12"/><stop offset=".38" stop-color="#A06A3C"/><stop offset="1" stop-color="#4A2A12"/></linearGradient>
+    <radialGradient id="pd-gleam"><stop offset="0" stop-color="#F4FFF9" stop-opacity=".55"/><stop offset="1" stop-color="#F4FFF9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pd-fade" gradientUnits="userSpaceOnUse" cx="160" cy="120" r="175"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></radialGradient>
+    <mask id="pd-lightmask" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="300"><rect width="360" height="300" fill="url(#pd-fade)"/></mask>
+    <pattern id="pd-caustic" width="96" height="96" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#E6FFF2" stroke-linecap="round"><path d={caustic} stroke-width="4" stroke-opacity=".22"/><path d={caustic} stroke-width="1.1" stroke-opacity=".75"/></g>
+    </pattern>
+    <pattern id="pd-turf" width="140" height="140" patternUnits="userSpaceOnUse">
+      {turf.map((d, i) => <path d={d} fill={greens[i + 1]} opacity=".8"/>)}
+    </pattern>
+    {tufts.map((blades, i) => (
+      <symbol id={`pd-tuft${i}`} overflow="visible">
+        {blades.map((b) => <><path d={b.d} fill={`url(#pd-blade${b.order})`}/><path d={b.rib} fill="none" stroke="#EAF5C9" stroke-opacity=".28" stroke-width=".6"/></>)}
+      </symbol>
+    ))}
+    {shrubs.map((leaves, i) => (
+      <symbol id={`pd-shrub${i}`} overflow="visible">
+        <ellipse rx="27" ry="19" fill="#2F5E2A"/>
+        {leaves.map((l) => <use href="#pd-leaf" transform={l.t} style={`color:${l.c}`}/>)}
+      </symbol>
+    ))}
+    <symbol id="pd-leaf" overflow="visible">
+      <path d={LEAF_PATH} fill="currentColor"/><path d={LEAF_PATH} fill="url(#pd-shade)"/>
+      <path d="M2 0C34 -6 66 -6 94 -1M24 -4L42 -18M24 -3L40 13M48 -5L68 -17M48 -4L66 11" fill="none" stroke="#EAF5C9" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+      <path d={LEAF_PATH} fill="none" stroke="#0B2A12" stroke-opacity=".3" stroke-width="2"/>
+    </symbol>
     <radialGradient id="pd-water" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#A8DACB"/><stop offset=".55" stop-color="#4F9C97"/><stop offset="1" stop-color="#1D5256"/></radialGradient>
     <linearGradient id="pd-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3470" stop-opacity=".75"/><stop offset=".6" stop-color="#8C5A86" stop-opacity=".45"/><stop offset="1" stop-color="#F59A55" stop-opacity=".6"/></linearGradient>
     <radialGradient id="pd-shade" cx=".38" cy=".32" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#06210C" stop-opacity=".42"/></radialGradient>
@@ -50,16 +196,43 @@ const koi = [{ rx: 112, b: 0, body: '#F08A3C', spot: '#C7361F' }, { rx: 82, b: .
     </symbol>
   </defs>
 
-  <rect width="360" height="300" fill="url(#pd-bank)"/>
-  <path d={water} fill="url(#pd-water)" stroke="#2E4A33" stroke-width="10" stroke-opacity=".45"/>
+  <rect x="-600" y="-200" width="1560" height="700" fill="url(#pd-bank)"/>
+  <rect x="-600" y="-200" width="1560" height="700" fill="url(#pd-turf)"/>
+
+  {/* wet earth under the stones */}
+  <path d={water} fill="none" stroke="#2C3A22" stroke-width="30" stroke-opacity=".3" stroke-linejoin="round"/>
+  <path d={water} fill="none" stroke="#3D3826" stroke-width="19" stroke-linejoin="round"/>
+
+  <g clip-path="url(#pd-clip)">
+    <path d={water} fill="url(#pd-water)"/>
+    {bed.map((p) => <ellipse cx={p.x} cy={p.y} rx={p.rx} ry={p.ry} fill="#D8CBA0" opacity={p.o}/>)}
+    {/* the bank shades the water just inside the stones */}
+    {[44, 32, 22].map((w) => <path d={water} fill="none" stroke="#082E31" stroke-width={w} stroke-opacity=".13"/>)}
+    <g mask="url(#pd-lightmask)">
+      <g opacity=".24"><rect class="caustic a" x="-200" y="-200" width="760" height="700" fill="url(#pd-caustic)"/></g>
+      <g opacity=".13" transform="scale(1.5)"><rect class="caustic b" x="-200" y="-200" width="640" height="600" fill="url(#pd-caustic)"/></g>
+    </g>
+    <g class="gleam a"><ellipse cx="118" cy="92" rx="78" ry="24" fill="url(#pd-gleam)"/></g>
+    <g class="gleam b"><ellipse cx="246" cy="190" rx="66" ry="17" fill="url(#pd-gleam)"/></g>
+  </g>
   <path class="dusk" d={water} fill="url(#pd-dusk)"/>
-  <g class="shimmer" fill="none" stroke="#E8FFF6" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round">
-    <path d="M62 78q16-8 34-2t30-3M232 66q20-6 40 4M108 122q12 6 26 1M222 188q18 8 38 0M70 248q22 8 46 2M196 258q16-6 32-1M300 160q8 6 18 3"/>
+  <g clip-path="url(#pd-clip)" fill="none" stroke="#E8FFF6" stroke-linecap="round">
+    <path class="swell a" d="M62 78q16-8 34-2t30-3M232 66q20-6 40 4M222 188q18 8 38 0M70 228q22 8 46 2" stroke-opacity=".4" stroke-width="1.3"/>
+    <path class="swell b" d="M108 122q12 6 26 1M196 244q16-6 32-1M294 160q8 6 18 3M44 150q10-7 24-3M150 70q14 6 30 1" stroke-opacity=".32" stroke-width="1.1"/>
+    {drips.map(([x, y, d]) => (
+      <g transform={`translate(${x} ${y}) scale(1 .62)`}>
+        {[0, .45, .9].map((lag, i) => <circle class="drip" r="30" stroke-width={2.2 - i * .5} vector-effect="non-scaling-stroke" style={`animation-delay:${d + lag}s`}/>)}
+      </g>
+    ))}
   </g>
 
   {koi.map((k) => (
     <g>
       <g class="koi">
+        <g fill="none" stroke="#E8FFF6" stroke-linecap="round" stroke-width="1.2">
+          <path class="wake" d="M-22 -9Q-34 -12 -44 -19M-22 9Q-34 12 -44 19"/>
+          <path class="wake late" d="M-36 -10Q-50 -14 -62 -23M-36 10Q-50 14 -62 23"/>
+        </g>
         <ellipse cx="2" cy="11" rx="17" ry="5" fill="#06292B" opacity=".3"/>
         <path class="tail" d="M-14 0C-22 -4 -27 -11 -32 -9C-28 -4 -28 4 -32 9C-27 11 -22 4 -14 0Z" fill={k.body} opacity=".85"/>
         <path d="M2 -5C-2 -12 -9 -12 -10 -9C-6 -8 -4 -6 -3 -4ZM2 5C-2 12 -9 12 -10 9C-6 8 -4 6 -3 4Z" fill={k.body} opacity=".7"/>
@@ -76,27 +249,56 @@ const koi = [{ rx: 112, b: 0, body: '#F08A3C', spot: '#C7361F' }, { rx: 82, b: .
   <g data-pads></g>
   <g data-lotuses></g>
 
-  {[[104, 66, 30], [262, 214, -50], [118, 198, 110], [248, 122, 70]].map(([x, y, a]) => (
-    <g transform={`translate(${x} ${y}) rotate(${a})`}><path d="M0 0C-6 -3 -6 -10 0 -11C2 -9 2 -9 4 -10C7 -5 5 -2 0 0Z" fill="url(#pd-pet1)"/></g>
+  <g fill="#fff">
+    {glints.map(([x, y], i) => <g transform={`translate(${x} ${y})`}><path class="glint" style={`animation-delay:${-i * .73}s`} d="M0 -6Q.7 -.7 6 0Q.7 .7 0 6Q-.7 .7 -6 0Q-.7 -.7 0 -6Z"/></g>)}
+  </g>
+
+  {[[104, 66, 30], [262, 214, -50], [118, 198, 110], [248, 122, 70]].map(([x, y, a], i) => (
+    <g transform={`translate(${x} ${y})`}><g class="bob" style={`--b:${-i * 1.3}s`}><g transform={`rotate(${a})`}><ellipse cx="2" cy="-2" rx="5" ry="3" fill="#06292B" opacity=".25"/><path d="M0 0C-6 -3 -6 -10 0 -11C2 -9 2 -9 4 -10C7 -5 5 -2 0 0Z" fill="url(#pd-pet1)"/></g></g></g>
   ))}
+
   {stones.map((s) => (
-    <g transform={`translate(${s.x} ${s.y}) rotate(${s.rot})`}>
-      <ellipse cx="2" cy="4" rx={s.rx} ry={s.ry} fill="#0E2416" opacity=".3"/>
-      <ellipse rx={s.rx} ry={s.ry} fill={s.c}/><ellipse rx={s.rx} ry={s.ry} fill="url(#pd-shade)"/>
-      <path d={`M${-s.rx * .5} ${-s.ry * .45}q${s.rx * .4} ${-s.ry * .35} ${s.rx * .8} 0`} fill="none" stroke="#fff" stroke-opacity=".4" stroke-linecap="round"/>
+    <g>
+      <path d={s.d} transform="translate(2 4)" fill="#0E2416" opacity=".34"/>
+      <path d={s.d} fill={`url(#pd-rock${s.tone})`} stroke="#39362B" stroke-opacity=".45" stroke-width=".7"/>
+      <path d={s.specks} stroke="#3F3B2F" stroke-opacity=".22" stroke-width="1.1" stroke-linecap="round"/>
+      {s.moss && <path d={`M${f(s.cx - s.rx * .55)} ${f(s.cy - s.ry * .2)}q${f(s.rx * .3)} ${f(-s.ry * .7)} ${f(s.rx * .9)} ${f(-s.ry * .45)}`} fill="none" stroke="#6A9F4A" stroke-opacity=".65" stroke-width="3.6" stroke-linecap="round" stroke-dasharray=".1 3.2"/>}
+      <path d={`M${f(s.cx - s.rx * .48)} ${f(s.cy - s.ry * .42)}q${f(s.rx * .36)} ${f(-s.ry * .34)} ${f(s.rx * .76)} ${f(-s.ry * .06)}`} fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.2" stroke-linecap="round"/>
     </g>
   ))}
-  {tufts.map((t) => (
-    <g transform={`translate(${t.x} ${t.y})`} fill="none" stroke-linecap="round">
-      {t.blades.map((b, i) => <path d={b} stroke={['#2F5E2A', '#4C8C3F', '#8DBA6E'][i % 3]} stroke-width="2.4"/>)}
+
+  {bushes.map((b) => (
+    <g transform={`translate(${b.x} ${b.y}) scale(${b.size})`}>
+      <ellipse cx="4" cy="9" rx="34" ry="21" fill="#0E2416" opacity=".3"/>
+      <use href={`#pd-shrub${b.v}`}/>
+      {b.flowers.map((o) => (
+        <g transform={`translate(${o.x} ${o.y}) scale(${o.s})`}>
+          {[0, 72, 144, 216, 288].map((a) => <path d="M0 0C-4 -2 -4.5 -7 0 -7.5C4.5 -7 4 -2 0 0Z" transform={`rotate(${a})`} fill="url(#pd-pet1)" stroke="#B94E70" stroke-opacity=".5" stroke-width=".5"/>)}
+          <circle r="1.8" fill="url(#kg-gold)"/>
+        </g>
+      ))}
     </g>
   ))}
-  <g transform="translate(330 96)" stroke-linecap="round">
-    <path d="M0 0Q-2 -40 -10 -68M10 4Q14 -26 10 -50" fill="none" stroke="#4C8C3F" stroke-width="2.6"/>
-    <path d="M-7 -55L-10 -68M11 -37L10 -50" stroke="#6E4524" stroke-width="7"/>
+  {clumps.map((c) => (
+    <g transform={`translate(${c.x} ${c.y}) scale(${f(c.size)})`}>
+      <ellipse cx="2" cy="1" rx="15" ry="5" fill="#0E2416" opacity=".26"/>
+      <g class="sway" style={`animation-delay:${c.delay}s`}><use href={`#pd-tuft${c.v}`}/></g>
+    </g>
+  ))}
+  <g transform="translate(346 92)">
+    <ellipse cx="2" cy="6" rx="24" ry="7" fill="#0E2416" opacity=".28"/>
+    <g class="sway">
+      {reeds.map((b, i) => <><path d={b.d} fill={`url(#pd-blade${i % 3})`}/><path d={b.rib} fill="none" stroke="#EAF5C9" stroke-opacity=".35" stroke-width=".7"/></>)}
+      {[['M-2 2Q-5 -36 -12 -72', -10.5, -66, -9], ['M8 4Q12 -24 10 -55', 10.4, -48, 2]].map(([d, x, y, a]) => (
+        <g>
+          <path d={d as string} fill="none" stroke="#5C8A3A" stroke-width="2.2" stroke-linecap="round"/>
+          <g transform={`translate(${x} ${y}) rotate(${a})`}><rect x="-3.8" y="-11" width="7.6" height="22" rx="3.8" fill="url(#pd-cattail)"/><path d="M0 -11v-9" stroke="#8A7440" stroke-width="1.2" stroke-linecap="round"/></g>
+        </g>
+      ))}
+    </g>
   </g>
   <g transform="translate(58 58)"><g class="fly">
-    <g fill="#E8FAFF" fill-opacity=".7" stroke="#5F8FA0" stroke-width=".5">
+    <g class="wings" fill="#E8FAFF" fill-opacity=".7" stroke="#5F8FA0" stroke-width=".5">
       <ellipse cx="-2" cy="-10" rx="3.5" ry="11" transform="rotate(-18)"/><ellipse cx="-2" cy="10" rx="3.5" ry="11" transform="rotate(18)"/>
       <ellipse cx="5" cy="-9" rx="3" ry="9" transform="rotate(12)"/><ellipse cx="5" cy="9" rx="3" ry="9" transform="rotate(-12)"/>
     </g>

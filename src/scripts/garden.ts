@@ -29,9 +29,9 @@ export function sky(db: Dashboard) {
 
 // where each owner's pads float: Leaf left, Root bottom, Vine right, whole team at the top
 const SPOTS: Record<TaskRole, [number, number][]> = {
-  leaf: [[58, 112], [92, 160], [50, 208]],
-  root: [[128, 232], [180, 250], [232, 230]],
-  vine: [[302, 112], [268, 160], [310, 208]],
+  leaf: [[66, 112], [96, 160], [68, 202]],
+  root: [[124, 226], [178, 236], [232, 224]],
+  vine: [[294, 112], [264, 160], [292, 202]],
   team: [[128, 66], [180, 92], [232, 66]],
 };
 const LOTUS: [number, number][] = [[150, 140], [212, 148], [160, 192], [210, 198]];
@@ -44,7 +44,7 @@ export function pond(db: Dashboard) {
     const id = `${r.role}${i}`, done = i < r.done;
     const fresh = done && !open.has(id);
     done ? open.add(id) : open.delete(id);
-    return `<g transform="translate(${x} ${y}) scale(.95 .8) rotate(${(x * 7 + y * 3) % 360})"><g class="pad ${r.role}${done ? ' on' : ''}${fresh ? ' fresh' : ''}" style="--d:${first ? i * .15 : 0}s"><use href="#pd-${done ? 'pad' : 'ghost'}"/></g></g>`;
+    return `<g transform="translate(${x} ${y}) scale(.95 .8) rotate(${(x * 7 + y * 3) % 360})"><g class="bob" style="--b:${-((x + y) % 50) / 10}s">${done ? '<circle class="lap" r="31"/>' : ''}<g class="pad ${r.role}${done ? ' on' : ''}${fresh ? ' fresh' : ''}" style="--d:${first ? i * .15 : 0}s"><use href="#pd-${done ? 'pad' : 'ghost'}"/></g></g></g>`;
   })).join('');
   $('[data-lotuses]')!.innerHTML = LOTUS.slice(0, db.gatesPassed).map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="lotus" style="--d:${.5 + i * .25}s"><use href="#pd-lotus"/></g></g>`).join('');
 
