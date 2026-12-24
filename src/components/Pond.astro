@@ -1,0 +1,20 @@
+---
+// A pond seen from above. garden.ts adds one pad per task (open when ticked) and one lotus per passed gate.
+---
+<svg class="pond" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect class="water" width="360" height="300"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" stroke-linecap="round">
+    <path d="M30 70q22-8 44 0M262 40q18-7 36 0M46 262q24-9 48 0M270 270q20-8 40 0"/>
+  </g>
+  {[{ c: '#E8743B', r: 112, b: 0 }, { c: '#F4EFE2', r: 82, b: .5 }].map((k) => (
+    <g>
+      <g class="koi" opacity=".85">
+        <path d="M-12 0C-22-9-26-6-24 0C-26 6-22 9-12 0Z" fill={k.c}/>
+        <ellipse rx="15" ry="6" fill={k.c}/><circle cx="4" r="3.5" fill="#D9402B"/>
+      </g>
+      <animateMotion dur="24s" begin={`${-k.b * 24}s`} repeatCount="indefinite" rotate="auto" path={`M${180 - k.r} 150a${k.r} ${k.r * .8} 0 1 0 ${k.r * 2} 0a${k.r} ${k.r * .8} 0 1 0 ${-k.r * 2} 0`}/>
+    </g>
+  ))}
+  <g data-pads></g>
+  <g data-lotuses></g>
+</svg>

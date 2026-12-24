@@ -160,7 +160,7 @@ const mock: PortalClient = {
     const wk = /^w([1-4])$/.exec(stage);
     const now = stage === 'before-teams' ? teamsAt - 3 * DAY
       : stage === 'before-launch' ? launch - 2 * DAY
-      : wk ? open(+wk[1]) + 3 * DAY + 10 * 36e5
+      : wk ? open(+wk[1]) + (Math.min(7, Math.max(1, Number(q.get('day')) || 4)) - 1) * DAY + 10 * 36e5
       : stage === 'done' ? close(4) - DAY
       : Date.now();
     const previewing = !!stage;

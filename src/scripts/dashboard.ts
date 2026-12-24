@@ -5,6 +5,7 @@ import { auth, pathFor } from '../lib/auth';
 import { portal, type Dashboard, type GateStatus, type TaskRole, type WeekInfo } from '../lib/portal';
 import { $, $$, fill, showView, reduced } from './auth-ui';
 import { go } from './gust';
+import * as garden from './garden';
 
 type Proof = { id: string; label: string; hint: string; type: 'url' | 'prs' | 'text' | 'number' | 'check'; count?: number; max?: number };
 const proofs = d.gate.proofs as Record<string, Proof[]>;
@@ -279,16 +280,12 @@ function progress() {
 function plant() {
   const n = db.gatesPassed;
   $('[data-cap]')!.textContent = d.plant.captions[n];
-  $('[data-stage-line]')!.textContent = `${d.stages[n]}. ${n} of 4 gates passed.`;
+  $('[data-stage-line]')!.textContent = `${n} of 4 gates passed.`;
   $('[data-pips]')!.innerHTML = db.weeks.map((w) => {
     const cls = w.state === 'passed' ? 'done' : w.n === db.current ? 'now' : '';
     const state = w.state === 'passed' ? 'passed' : w.n === db.current ? 'this week' : 'not open yet';
     return `<li class="${cls}"><span class="dotp">${tickSvg}</span><span aria-hidden="true">W${w.n}</span><span class="vh">Week ${w.n}, ${state}</span></li>`;
   }).join('');
-  const svg = $('.pp .plant')!;
-  if (reduced()) { svg.setAttribute('data-stage', String(n)); return; }
-  svg.setAttribute('data-stage', '0'); // grow from the seed to where you are, once, on arrival
-  setTimeout(() => svg.setAttribute('data-stage', String(n)), 380);
 }
 
 function note() {
@@ -297,6 +294,15 @@ function note() {
   const n = db.note;
   el.innerHTML = `<div class="notebox"><div class="chead"><span class="pill s-${n.verdict === 'comment' ? 'in-review' : n.verdict}">${n.verdict === 'comment' ? '' : statusIcon[n.verdict]}${esc(N.verdicts[n.verdict])}</span><span class="sub">${esc(d.weeks[n.week - 1].title)}</span></div>
     <p class="say">${esc(n.text)}</p><p class="by">${esc(fill(N.from, { mentor: '' }).trim())} <strong>${esc(n.mentor)}</strong>, ${esc(when(n.at, db.now))}</p></div>`;
+}
+
+/* opens an email to the mentor with the blocking task already named */
+function stuck(email: string, teamName: string) {
+  const next = db.tasks.find((x) => !x.done && x.kind === 'core') ?? db.tasks.find((x) => !x.done);
+  if (!next) return '';
+  const body = `Hi,\n\nOur team is stuck on: ${next.title}\n\nCan you help us with the next step?`;
+  const href = `mailto:${email}?subject=${encodeURIComponent(`${teamName} is stuck: ${next.title}`)}&body=${encodeURIComponent(body)}`;
+  return `<a class="btn-quiet" href="${esc(href)}">${esc(d.team.message)}</a>`;
 }
 
 function team() {
@@ -311,11 +317,13 @@ function team() {
   h.textContent = t.name;
   const links = [t.links.live && `<a class="btn-quiet" href="${esc(t.links.live)}" target="_blank" rel="noopener noreferrer">${esc(T.live)}<span class="vh"> (opens in a new tab)</span></a>`, t.links.repo && `<a class="btn-quiet" href="${esc(t.links.repo)}" target="_blank" rel="noopener noreferrer">${esc(T.repo)}<span class="vh"> (opens in a new tab)</span></a>`].filter(Boolean).join('');
   el.innerHTML = `<ul class="mem">${t.members.map((m) => `<li><span class="gl" aria-hidden="true">${glyph(m.role)}</span><span class="nm">${esc(m.name)}${m.you ? `<em>${esc(T.you)}</em>` : ''}</span><span class="rl">${esc(roleName(m.role))}, <a href="https://github.com/${encodeURIComponent(m.github)}" target="_blank" rel="noopener noreferrer">@${esc(m.github)}<span class="vh"> (opens in a new tab)</span></a></span></li>`).join('')}</ul>
-    <p class="mentor"><span>${esc(T.mentor)}</span><b>${esc(t.mentor.name)}</b><a class="link" href="mailto:${esc(t.mentor.email)}?subject=${encodeURIComponent(t.name)}">${esc(T.message)}</a></p>
+    <p class="mentor"><span>${esc(T.mentor)}</span><b>${esc(t.mentor.name)}</b><a class="link" href="mailto:${esc(t.mentor.email)}?subject=${encodeURIComponent(t.name)}">${esc(T.message)}</a></p>${stuck(t.mentor.email, t.name)}
     <div><p class="sub" style="margin-bottom:8px">${esc(T.links)}</p>${links ? `<div class="plinks">${links}</div>` : `<p class="sub">${esc(T.noLinks)}</p>`}</div>`;
 }
 
-function paint() { hello(); week(); gateCard(); progress(); plant(); note(); team(); }
+function paint() { hello(); week(); gateCard(); progress(); plant(); note(); team(); garden.ready(db); }
+/* runs after the page is visible, so the sun, plants and bee animate in from their resting state */
+function arrive() { setTimeout(() => { garden.sky(db); garden.pond(db); garden.ripple(db); }, reduced() ? 0 : 380); }
 
 /* ---- ticks: save one, update at once, undo if the save fails ---- */
 document.addEventListener('change', async (e) => {
@@ -326,9 +334,9 @@ document.addEventListener('change', async (e) => {
   const err = $('[data-task-error]')!;
   err.hidden = true;
   t.done = box.checked;
-  recount(); week(); progress();
+  recount(); week(); progress(); garden.pond(db); team();
   try { await portal.setTask(id, t.done); } catch {
-    t.done = !t.done; recount(); week(); progress();
+    t.done = !t.done; recount(); week(); progress(); garden.pond(db); team();
     const e2 = $('[data-task-error]')!; e2.hidden = false; e2.textContent = 'We could not save that tick. Check your connection and try again.';
   }
 });
@@ -355,11 +363,10 @@ async function boot() {
   } catch { return showView('error'); }
   paint();
   showView('ready');
-  plantGrow();
+  arrive();
   if (portal.mode === 'mock') previewPanel();
   if (!document.activeElement || document.activeElement === document.body) $('#main')?.focus({ preventScroll: true });
 }
-function plantGrow() { /* plant() already schedules the growth; kept as a hook for the Garden page */ }
 $('[data-retry]')?.addEventListener('click', boot);
 
 /* ------------------------------------------------------------------ preview controls (mock only) */
@@ -371,6 +378,7 @@ function previewPanel() {
   el.className = 'pv';
   el.innerHTML = `<summary>${esc(P.open)}</summary><form class="box2"><div class="field"><label class="lab" for="pv-stage">${esc(P.stage)}</label><select class="input" id="pv-stage">${opt([['', 'Real date (today)'], ...P.stages], q.get('stage') || '')}</select></div>
     <div class="field"><label class="lab" for="pv-gate">${esc(P.gate)}</label><select class="input" id="pv-gate">${opt(P.gates, q.get('gate') || '')}</select><p class="hint">Needs a week selected above.</p></div>
+    <div class="field"><label class="lab" for="pv-day">${esc(P.day)}</label><select class="input" id="pv-day">${opt([1, 2, 3, 4, 5, 6, 7].map((i) => [String(i), `Day ${i}`]), q.get('day') || '4')}</select></div>
     <button class="btn" type="submit"><span>${esc(P.apply)}</span>${leafBtn}</button><p class="small">${esc(P.note)}</p></form>`;
   document.body.append(el);
   $('form', el)!.addEventListener('submit', (e) => {
@@ -379,6 +387,7 @@ function previewPanel() {
     const stage = ($('#pv-stage', el) as HTMLSelectElement).value, gate = ($('#pv-gate', el) as HTMLSelectElement).value;
     stage ? n.set('stage', stage) : n.delete('stage');
     gate ? n.set('gate', gate) : n.delete('gate');
+    n.set('day', ($('#pv-day', el) as HTMLSelectElement).value);
     location.search = n.toString();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.open) { el.open = false; ($('summary', el) as HTMLElement).focus(); } });

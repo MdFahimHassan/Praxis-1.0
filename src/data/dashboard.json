@@ -14,7 +14,7 @@
     { "n": 3, "title": "Week 3: Polish", "short": "Polish", "goal": "Add one plug-in, fix the rough edges, then freeze features." },
     { "n": 4, "title": "Week 4: Demo", "short": "Demo", "goal": "Squash the last bugs, rehearse the pitch and record a backup video." }
   ],
-  "stages": ["Seed", "Roots", "Sprout", "Branches", "Bloom"],
+  "stages": ["Still water", "First pads", "First lotus", "Filling up", "Full pond"],
   "roles": {
     "leaf": { "name": "Frontend", "metaphor": "Leaf" },
     "root": { "name": "Backend", "metaphor": "Root" },
@@ -30,15 +30,9 @@
     "finished": "All four gates passed. Demo Day is next."
   },
   "plant": {
-    "captions": [
-      "A seed, waiting for week 1.",
-      "Roots are taking hold.",
-      "The sprout broke through.",
-      "Branches and buds.",
-      "Full bloom."
-    ],
-    "label": "Your plant",
-    "caption": "Your plant grows one stage each time a mentor passes your team's gate."
+    "captions": ["Still water, waiting for week 1.", "One lotus is open.", "Two lotuses are open.", "Three lotuses are open.", "All four lotuses are open."],
+    "label": "Your lily pond",
+    "caption": "A lotus opens each time a mentor passes your team's gate."
   },
   "week": {
     "label": "This week",
@@ -132,7 +126,7 @@
     "emptyText": "Your gardener replies after you send a gate. Their feedback shows up here first.",
     "verdicts": { "passed": "Passed", "needs-fixes": "Sent back", "comment": "Comment" }
   },
-  "team": {
+  "team": {"stuck": "Stuck? Ask your gardener", "stuckBody": "What I tried:\n\nWhat happened:\n", 
     "label": "Your team",
     "mentor": "Gardener",
     "you": "you",
@@ -150,7 +144,7 @@
   },
   "preview": {
     "label": "Preview",
-    "stage": "Time of the bootcamp",
+    "day": "Day of the week", "stage": "Time of the bootcamp",
     "gate": "Gate status this week",
     "stages": [
       ["before-teams", "Before teams are announced"],
@@ -202,5 +196,7 @@
     "privacyText": "Admins and your assigned mentors see all of this. Your teammates see your name, role and GitHub username. Your team name and project links appear in the Garden for signed-in members.",
     "signOut": "Sign out",
     "signOutText": "You will need to use Google again next time."
-  }
+  },
+  "plot": {"key": "Lily pads by role", "waiting": "Soon", "note": "New note", "sky": {"dawn": "Dawn", "noon": "Midday", "evening": "Golden evening", "left": "{sky}. {n} days to the gate.", "last": "{sky}. Last day for the gate.", "over": "{sky}. The deadline has passed."}},
+  "ready": {"label": "Get ready", "items": [{"id": "github", "title": "Join GitHub", "hint": "Your team shares one repo.", "href": "https://github.com/signup", "link": "Sign up"}, {"id": "journey", "title": "Read the Journey", "hint": "See what each of the four weeks asks for.", "href": "/#journey", "link": "Read it"}, {"id": "git", "title": "Check Git is installed", "hint": "Run git --version in a terminal.", "href": "https://git-scm.com/downloads", "link": "Get Git"}, {"id": "stack", "title": "Pick your stack", "hint": "Choose what you want to build with.", "href": "", "link": ""}]}
 }

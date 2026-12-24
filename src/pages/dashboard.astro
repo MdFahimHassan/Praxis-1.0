@@ -1,7 +1,7 @@
 ---
 import Portal from '../layouts/Portal.astro';
-import HillArt from '../components/HillArt.astro';
-import Plant from '../components/Plant.astro';
+import Pond from '../components/Pond.astro';
+import '../styles/garden.css';
 import d from '../data/dashboard.json';
 ---
 <Portal title="Your garden | Praxis 1.0" description="Your plant, this week's task, your gate and your team." current="dashboard">
@@ -34,6 +34,11 @@ import d from '../data/dashboard.json';
       <div class="col">
         <section class="card week" data-o="1" style="--i:1" aria-labelledby="week-h"><div data-week></div></section>
 
+        <section class="card" data-o="1" style="--i:2" aria-labelledby="ready-h" data-ready hidden>
+          <div class="chead"><h2 id="ready-h">{d.ready.label}</h2><p class="sub nums" data-ready-count></p></div>
+          <ul class="ready-list" data-ready-list></ul>
+        </section>
+
         <section class="card gate" data-o="3" style="--i:3" aria-labelledby="gate-h"><div data-gate></div></section>
 
         <section class="card" data-o="4" style="--i:4" aria-labelledby="prog-h">
@@ -44,17 +49,15 @@ import d from '../data/dashboard.json';
 
       <div class="col">
         <section class="card pcard" data-o="2" style="--i:2" aria-labelledby="plant-h">
-          <div class="pscene" aria-hidden="true">
-            <div class="sky"></div>
-            <svg class="sun" viewBox="-100 -100 200 200"><circle r="98" fill="url(#kg-sun-glow)"/><circle r="47" fill="url(#kg-sun)"/><circle r="47" fill="url(#kg-leaf-sheen)"/></svg>
-            <svg class="hill h1" viewBox="0 0 1440 260" preserveAspectRatio="none"><HillArt n={1} /></svg>
-            <svg class="hill h2" viewBox="0 0 1440 220" preserveAspectRatio="none"><HillArt n={2} /></svg>
-            <div class="pp"><Plant grow stage={0} /></div>
-            <svg class="hill h3" viewBox="0 0 1440 150" preserveAspectRatio="none"><HillArt n={3} /></svg>
+          <div class="pscene">
+            <Pond />
+            <button class="ripple" type="button" data-ripple hidden><i aria-hidden="true"></i><span>{d.plot.note}</span></button>
           </div>
           <div class="pbody">
             <h2 id="plant-h">{d.plant.label}</h2>
             <p class="cap hand" data-cap></p>
+            <p class="sub" data-sky-line hidden></p>
+            <ul class="plot-key" data-plot-key aria-label={d.plot.key}></ul>
             <ol class="pips" data-pips aria-label="Your four gates"></ol>
             <p class="sub" data-stage-line></p>
           </div>
