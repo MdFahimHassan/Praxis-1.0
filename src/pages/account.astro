@@ -31,35 +31,45 @@ const f = a.register;
     <section class="card" style="--i:2" aria-labelledby="det-h">
       <h2 id="det-h">{t.details}</h2>
       <dl class="dl">
-        <div><dt>{t.fields.name}</dt><dd data-v="name"></dd><span></span></div>
+        <div><dt>{t.fields.email}</dt><dd data-v="email"></dd></div>
         <div><dt>{t.fields.studentId}</dt><dd data-v="studentId"></dd></div>
-        <div><dt>{t.fields.department}</dt><dd data-v="department"></dd></div>
-        <div><dt>{t.fields.batch}</dt><dd data-v="batch"></dd></div>
-        <div><dt>{t.fields.role}</dt><dd><span data-v="role"></span><span class="lk">{t.roleNote}</span></dd></div>
-        <div><dt>{t.fields.skill}</dt><dd data-v="skill"></dd></div>
+        <div><dt>{t.fields.team}</dt><dd data-v="team"></dd></div>
+        <div><dt>{t.fields.assigned}</dt><dd data-v="assigned"></dd></div>
       </dl>
+      <p class="small">{t.locked}</p>
       <p class="small"><a class="link" data-admin-mail href={`mailto:${landing.contact}?subject=${encodeURIComponent(t.adminMailSubject)}`}>{t.adminMail}</a></p>
     </section>
 
     <section class="card" style="--i:3" aria-labelledby="edit-h">
       <h2 id="edit-h">{t.editable}</h2>
+      <p class="small" data-closed hidden>{t.closed}</p>
       <form id="acct-form" novalidate autocomplete="off">
-        <div class="field" data-field="github">
+        {(['name', 'department', 'batch'] as const).map((k) => (
+          <div class="field">
+            <label class="lab" for={`a-${k}`}>{t.fields[k]}</label>
+            <input class="input" id={`a-${k}`} name={k} type="text" maxlength="60" aria-describedby={`ae-${k}`} data-until-close />
+            <p class="err" id={`ae-${k}`} aria-live="polite"></p>
+          </div>
+        ))}
+        <div class="field">
+          <label class="lab" for="a-role">{t.fields.role}</label>
+          <select class="input" id="a-role" name="role" data-until-close>
+            {landing.roles.items.map((r) => <option value={r.id}>{r.name}</option>)}
+            <option value="any">No preference</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lab" for="a-skill">{t.fields.skill}</label>
+          <select class="input" id="a-skill" name="skill" data-until-close>
+            {f.skills.map((s) => <option value={s.value}>{s.title}</option>)}
+          </select>
+        </div>
+        <div class="field">
           <label class="lab" for="a-github">{t.fields.github}</label>
-          <p class="hint" id="ah-github">{f.fields.github.hint}</p>
-          <input class="input" id="a-github" name="github" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required aria-describedby="ah-github ae-github" />
+          <p class="hint" id="ah-github">{f.fields.github.hint.replace('Connect GitHub to fill this in. ', '')}</p>
+          <input class="input" id="a-github" name="github" type="text" autocapitalize="none" spellcheck="false" maxlength="60" aria-describedby="ah-github ae-github" />
           <p class="err" id="ae-github" aria-live="polite"></p>
         </div>
-        <fieldset class="choices" data-field="slots" aria-describedby="ah-slots ae-slots">
-          <legend>{t.fields.availability}</legend>
-          <p class="hint" id="ah-slots">{f.fields.slots.hint}</p>
-          <div class="chips">
-            {f.slots.map((s) => (
-              <label class="chip"><input class="sr" type="checkbox" name="slots" value={s.value} /><span class="box">{s.label}</span></label>
-            ))}
-          </div>
-          <p class="err" id="ae-slots" aria-live="polite"></p>
-        </fieldset>
         <div class="send">
           <p class="alert" data-save-error role="alert" hidden></p>
           <p class="sent-ok" data-saved role="status" hidden></p>
@@ -87,59 +97,75 @@ const f = a.register;
 <script>
   import d from '../data/dashboard.json';
   import a from '../data/accounts.json';
-  import { auth, pathFor } from '../lib/auth';
+  import landing from '../data/landing.json';
+  import { auth, pathFor, type RoleId, type Registration } from '../lib/auth';
+  import { portal } from '../lib/portal';
+  import { rules, cleanGithub } from '../lib/fields';
   import { $, $$, showView, showPreviewNote, signOutAndGo } from '../scripts/auth-ui';
   import { go } from '../scripts/gust';
 
   const t = d.account;
-  const GH = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
-  const cleanGithub = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '').replace(/\/+$/, '');
   const form = $<HTMLFormElement>('#acct-form')!;
-  const gh = $<HTMLInputElement>('#a-github')!;
-
-  const flag = (el: HTMLElement, msg: string, errId: string) => { $(errId)!.textContent = msg; msg ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'); return !msg; };
-  const slots = () => $$<HTMLInputElement>('input[name="slots"]', form).filter((c) => c.checked).map((c) => c.value);
+  const input = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const closed = () => Date.now() > Date.parse(landing.launch.regClose);
+  const lock = () => {
+    $$<HTMLInputElement>('[data-until-close]', form).forEach((el) => { el.disabled = closed(); });
+    $('[data-closed]')!.hidden = !closed();
+  };
+  const show = (name: string) => { $('[data-name]')!.textContent = name; $('[data-av]')!.textContent = name[0].toUpperCase(); };
+  const set = (k: string, v: string) => { $(`[data-v="${k}"]`)!.textContent = v; };
+  /** check one text field and show or clear its message */
+  const check = (k: keyof typeof rules) => {
+    const el = input(k), ok = el.disabled || rules[k](el.value);
+    $(`#ae-${k}`)!.textContent = ok ? '' : k === 'github' ? t.githubBad : a.register.errors[k];
+    ok ? el.removeAttribute('aria-invalid') : el.setAttribute('aria-invalid', 'true');
+    return ok;
+  };
 
   showPreviewNote(a.preview);
   $('[data-signout]')!.addEventListener('click', () => signOutAndGo('/login'));
 
-  auth.getState().then((s) => {
+  auth.getState().then(async (s) => {
     if (s.status !== 'approved') return go(pathFor(s.status, s.staff), s.status === 'signed-out' ? 'Welcome back' : 'Almost there', { replace: true });
-    const r = s.registration!, p = s.profile!;
-    $('[data-av]')!.textContent = p.name[0].toUpperCase();
-    $('[data-name]')!.textContent = p.name;
-    $('[data-email]')!.textContent = p.email;
-    const set = (k: string, v: string) => { $(`[data-v="${k}"]`)!.textContent = v; };
-    set('name', r.name); set('studentId', r.studentId); set('department', r.department); set('batch', r.batch);
-    set('role', r.role === 'any' ? 'No preference yet' : `${d.roles[r.role].name} (${d.roles[r.role].metaphor})`);
-    set('skill', a.register.skills.find((x) => x.value === r.skill)?.title ?? '');
-    gh.value = r.github;
-    $$<HTMLInputElement>('input[name="slots"]', form).forEach((c) => { c.checked = r.availability.includes(c.value); });
+    const r = s.registration!;
+    const team = (await portal.getDashboard()).team;
+    const mine = team?.members.find((m) => m.you);
+    show(r.name);
+    $('[data-email]')!.textContent = s.profile!.email;
+    set('email', s.profile!.email); set('studentId', r.studentId);
+    set('team', team?.name ?? t.notSet);
+    set('assigned', mine ? d.roles[mine.role].name : t.notSet);
+    for (const k of ['name', 'department', 'batch', 'role', 'skill', 'github'] as const) input(k).value = String(r[k]);
+    lock();
     showView('ready');
     $('#main')!.focus({ preventScroll: true });
   }).catch(() => go('/login', 'Welcome back', { replace: true }));
 
-  gh.addEventListener('blur', (e) => { if (e.relatedTarget instanceof HTMLButtonElement) return; if (gh.value.trim()) flag(gh, GH.test(cleanGithub(gh.value)) ? '' : t.githubBad, '#ae-github'); });
-  form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'slots') flag($('[data-field="slots"]')!, slots().length ? '' : t.slotsBad, '#ae-slots'); $('[data-saved]')!.hidden = true; });
-  gh.addEventListener('input', () => { $('[data-saved]')!.hidden = true; if (gh.getAttribute('aria-invalid') === 'true' && GH.test(cleanGithub(gh.value))) flag(gh, '', '#ae-github'); });
+  form.addEventListener('input', (e) => {
+    $('[data-saved]')!.hidden = true;
+    const el = e.target as HTMLInputElement;
+    if (el.getAttribute('aria-invalid') === 'true') check(el.name as keyof typeof rules);
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $<HTMLButtonElement>('button[type="submit"]', form)!;
     if (btn.getAttribute('aria-busy') === 'true') return;
-    const okGh = flag(gh, GH.test(cleanGithub(gh.value)) ? '' : t.githubBad, '#ae-github');
-    const okSl = flag($('[data-field="slots"]')!, slots().length ? '' : t.slotsBad, '#ae-slots');
-    if (!okGh) return gh.focus();
-    if (!okSl) return ($('input[name="slots"]', form) as HTMLElement).focus();
+    lock(); // the window may have closed while the page was open
+    const bad = (['name', 'department', 'batch', 'github'] as const).filter((k) => !check(k));
+    if (bad.length) return input(bad[0]).focus();
+    const patch: Partial<Registration> = { github: cleanGithub(input('github').value) };
+    if (!closed()) Object.assign(patch, { name: input('name').value.trim(), department: input('department').value.trim(), batch: input('batch').value.trim(), role: input('role').value as RoleId, skill: Number(input('skill').value) });
     const label = $('span', btn)!;
     btn.setAttribute('aria-busy', 'true'); label.textContent = t.saving;
     $('[data-save-error]')!.hidden = true; $('[data-saved]')!.hidden = true;
     try {
-      const r = await auth.updateRegistration({ github: cleanGithub(gh.value), availability: slots() });
+      const r = await auth.updateRegistration(patch);
       if (!r.ok) throw new Error(r.message);
-      gh.value = cleanGithub(gh.value);
+      input('github').value = patch.github!;
+      if (patch.name) show(patch.name);
       const ok = $('[data-saved]')!;
-      ok.hidden = false; ok.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.4l3.3 3.2L13 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t.saved}</span>`;
+      ok.hidden = false; ok.textContent = t.saved;
     } catch {
       const er = $('[data-save-error]')!; er.hidden = false; er.textContent = t.failed;
     } finally { btn.removeAttribute('aria-busy'); label.textContent = t.save; }

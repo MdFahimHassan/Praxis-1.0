@@ -5,6 +5,8 @@
     "button": "Continue with Google",
     "newHere": "New here?",
     "newLink": "Register for Praxis 1.0",
+    "mentorButton": "Mentor",
+    "mentorHint": "For listed mentors. You will sign in with Google.",
     "notListed": "Not on the list?",
     "notListedLink": "Email us",
     "mailSubject": "Praxis 1.0 sign-in help",
@@ -16,7 +18,7 @@
     "signinIntro": "Sign in with Google to start. The form takes about three minutes.",
     "title": "Register for Praxis 1.0",
     "required": "All fields are required.",
-  "intro": "Teams of three are balanced by role and skill, so honest answers help us build a good team. Praxis takes about 6 hours a week.",
+    "intro": "Teams of three are balanced by role and skill, so honest answers help us build a good team.",
     "soon": {
       "title": "Registration opens on {open}",
       "text": "Come back then and plant your seed. Until then, the dates and the four-week plan are on the home page.",
@@ -30,7 +32,6 @@
     "parts": {
       "about": "About you",
       "build": "How you build",
-      "time": "When you can work",
       "send": "Before you send"
     },
     "fields": {
@@ -40,7 +41,7 @@
       },
       "studentId": {
         "label": "University ID",
-        "hint": "Letters and numbers only."
+        "hint": "8 or 10 digits, numbers only."
       },
       "department": {
         "label": "Department",
@@ -53,19 +54,20 @@
       },
       "github": {
         "label": "GitHub username",
-        "hint": "Your commits show what you contributed. No account yet? Make one at github.com first."
+        "hint": "Connect GitHub to fill this in. No account yet? Make one at github.com first.",
+        "connect": "Connect GitHub",
+        "connecting": "Connecting",
+        "connected": "GitHub connected",
+        "preview": "Preview mode: this is a sample username. Nothing is sent to GitHub.",
+        "failed": "GitHub did not connect. Try again, or type your username."
       },
       "role": {
         "label": "Preferred role",
-        "hint": "You can change your mind later. Admins balance teams after registration closes."
+        "hint": "You can change your mind later. Mentors balance teams after registration closes."
       },
       "skill": {
         "label": "How much have you built?",
         "hint": "Pick the one that fits best. Nobody is graded on this."
-      },
-      "slots": {
-        "label": "When can you usually work?",
-        "hint": "Praxis is three 2-hour sprints a week. Pick every slot that works, in Bangladesh time."
       }
     },
     "roleHints": {
@@ -96,43 +98,21 @@
         "text": "I have shipped something other people could use."
       }
     ],
-    "slots": [
-      {
-        "value": "weekday-morning",
-        "label": "Weekday mornings"
-      },
-      {
-        "value": "weekday-afternoon",
-        "label": "Weekday afternoons"
-      },
-      {
-        "value": "weekday-evening",
-        "label": "Weekday evenings"
-      },
-      {
-        "value": "late-night",
-        "label": "Late nights"
-      },
-      {
-        "value": "weekend",
-        "label": "Weekends"
-      }
-    ],
     "consent": {
       "label": "I agree to share these details with BUCC R&D for Praxis 1.0.",
       "summary": "What we collect and who sees it",
-      "body": "We collect your name, university ID, department, batch, GitHub username, role preference, skill level and availability. Admins and your assigned mentors can see all of it. Your teammates see your name, role and GitHub username."
+      "body": "We collect your name, university ID, department, batch, GitHub username, role preference and skill level, along with your Google email. Mentors can see all of it. Your teammates see your name, role and GitHub username. If your team has not sent a weekly gate 48 hours after its deadline, without a valid reason, it can be disqualified."
     },
     "progress": {
-      "none": "0 of 4 parts done",
-      "some": "{n} of 4 parts done",
-      "all": "All 4 parts done. Ready to send."
+      "none": "0 of 3 parts done",
+      "some": "{n} of 3 parts done",
+      "all": "All 3 parts done. Ready to send."
     },
     "captions": [
       "An empty nest, waiting.",
       "One egg. Welcome.",
       "Two eggs.",
-      "Three eggs, a team.",
+      "Three eggs. Ready when you are.",
       "Something is hatching."
     ],
     "submit": "Send my registration",
@@ -142,21 +122,26 @@
     "serverError": "We could not send your registration. Check your connection and try again.",
     "errors": {
       "name": "Enter your full name.",
-      "studentId": "Enter your university ID, using letters and numbers only.",
-      "department": "Enter your department, for example CSE.",
-      "batch": "Enter your batch or intake, for example Spring 2025.",
+      "studentId": "Enter your university ID: exactly 8 or 10 digits.",
+      "department": "Enter your department, at least 2 characters.",
+      "batch": "Enter your batch or intake, at least 3 characters, for example Spring 2025.",
       "github": "Enter your GitHub username, like octocat. Letters, numbers and single hyphens only.",
       "role": "Choose a role, or pick No preference.",
       "skill": "Choose the level that fits you best.",
-      "slots": "Pick at least one time slot.",
       "consent": "Tick the box to continue."
     }
   },
   "waiting": {
     "pending": {
       "title": "Registration received",
-      "text": "An admin is checking your email against the R&D member list. You will be approved before teams are announced on {teams}.",
+      "text": "A mentor is checking your email against the R&D member list. You will be approved before teams are announced on {teams}.",
       "caption": "Something is changing inside."
+    },
+    "declined": {
+      "title": "Your registration was declined",
+      "text": "A mentor left you this message:",
+      "caption": "The gate is closed for now.",
+      "mail": "Email the team"
     },
     "notListed": {
       "title": "This email is not on the member list",
@@ -169,7 +154,7 @@
     },
     "approved": {
       "title": "You are in, {first}",
-      "text": "Your account is approved. Your team and mentor appear on your dashboard once teams are announced on {teams}.",
+      "text": "Your account is approved. Your team appears on your dashboard once teams are announced on {teams}.",
       "caption": "Ready to fly.",
       "button": "Go to dashboard"
     },
@@ -182,7 +167,7 @@
       {
         "id": "approved",
         "title": "Approval",
-        "text": "An admin checks you against the member list."
+        "text": "A mentor checks you against the member list."
       },
       {
         "id": "team",
@@ -202,8 +187,20 @@
     "todo": {
       "title": "While you wait",
       "items": [
-        { "title": "Make a GitHub account", "text": "You will need it in Week 1. Takes two minutes.", "cta": "Sign up on GitHub", "href": "https://github.com/signup", "external": true },
-        { "title": "See the dates", "text": "Teams, Week 1 and Demo Day, all in one place.", "cta": "Open the dates", "href": "/#dates", "external": false }
+        {
+          "title": "Make a GitHub account",
+          "text": "You will need it in Week 1. Takes two minutes.",
+          "cta": "Sign up on GitHub",
+          "href": "https://github.com/signup",
+          "external": true
+        },
+        {
+          "title": "See the dates",
+          "text": "Teams, Week 1 and Demo Day, all in one place.",
+          "cta": "Open the dates",
+          "href": "/#dates",
+          "external": false
+        }
       ]
     },
     "signOut": "Sign out"

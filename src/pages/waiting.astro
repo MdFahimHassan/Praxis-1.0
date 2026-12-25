@@ -8,7 +8,7 @@ const teamsIso = d.dates.find(([, what]) => what === 'Teams announced')![3];
 const weekIso = d.dates.find(([, what]) => what === 'Week 1 begins')![3];
 const teamsDay = day(teamsIso), weekDay = day(weekIso);
 const dates: Record<string, string> = { team: teamsDay, week1: weekDay };
-const client = { checkedLabel: t.checkedLabel, pending: t.pending, notListed: t.notListed, approved: t.approved, check: t.check, checking: t.checking, stillPending: t.stillPending, teams: teamsDay, contact: d.contact, preview: a.preview };
+const client = { checkedLabel: t.checkedLabel, pending: t.pending, notListed: t.notListed, declined: t.declined, approved: t.approved, check: t.check, checking: t.checking, stillPending: t.stillPending, teams: teamsDay, contact: d.contact, preview: a.preview };
 ---
 <Auth title="Your registration | Praxis 1.0" description="Check the status of your Praxis 1.0 registration." current="waiting" art="waiting" stage={1} caption={t.pending.caption}>
   <div class="card" data-view="loading" aria-busy="true">
@@ -75,6 +75,18 @@ const client = { checkedLabel: t.checkedLabel, pending: t.pending, notListed: t.
     <p class="preview-note" data-preview hidden></p>
   </section>
 
+  <section class="card" data-view="declined" hidden aria-labelledby="dc-title">
+    <div class="head">
+      <h1 id="dc-title">{t.declined.title}</h1>
+      <p class="lede">{t.declined.text}</p>
+      <p data-dc-message></p>
+    </div>
+    <div class="row">
+      <a class="btn-quiet" href={`mailto:${d.contact}`}>{t.declined.mail}</a>
+      <button class="textbtn" type="button" data-signout>{t.signOut}</button>
+    </div>
+  </section>
+
   <noscript>
     <div class="card"><h1>This page needs JavaScript</h1><p class="lede">Turn it on in your browser settings, then reload this page.</p></div>
   </noscript>
@@ -108,7 +120,12 @@ const client = { checkedLabel: t.checkedLabel, pending: t.pending, notListed: t.
     $('[data-checked-line]')!.hidden = false;
   }
 
-  function render(status: Status, name: string, email: string) {
+  function render(status: Status, name: string, email: string, message = '') {
+    if (status === 'declined') {
+      $('[data-dc-message]')!.textContent = message;
+      setArt('gate', 0, c.declined.caption);
+      return showView('declined');
+    }
     if (status === 'not-listed') {
       $('[data-nl-text]')!.textContent = fill(c.notListed.text, { email });
       const body = fill(c.notListed.mailBody, { email });
@@ -131,7 +148,7 @@ const client = { checkedLabel: t.checkedLabel, pending: t.pending, notListed: t.
 
   auth.getState().then((s) => {
     if (s.status === 'signed-out' || s.status === 'new') return location.replace(pathFor(s.status));
-    render(s.status, s.profile!.name, s.profile!.email);
+    render(s.status, s.profile!.name, s.profile!.email, s.declineMessage);
   }).catch(() => location.replace('/login'));
 
   /* "Check again": ask once, change the page if the status moved, otherwise say when we looked */
@@ -142,7 +159,7 @@ const client = { checkedLabel: t.checkedLabel, pending: t.pending, notListed: t.
     btn.textContent = c.checking;
     try {
       const s = await auth.getState();
-      if (s.status === 'approved' || s.status === 'not-listed') return render(s.status, s.profile!.name, s.profile!.email);
+      if (s.status !== 'pending') return render(s.status, s.profile!.name, s.profile!.email, s.declineMessage);
       showChecked(stamp());
     } finally {
       btn.removeAttribute('aria-busy');

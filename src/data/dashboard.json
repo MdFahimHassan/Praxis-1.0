@@ -6,7 +6,6 @@
     }
   ],
   "weekLengthDays": 7,
-  "hoursPerWeek": 6,
   "weeks": [
     {
       "n": 1,
@@ -75,7 +74,7 @@
       "All four lotuses are open."
     ],
     "label": "Your lily pond",
-    "caption": "A lotus opens each time a mentor passes your team's gate."
+    "caption": "A lotus blooms each time a mentor clears your team's gate."
   },
   "week": {
     "label": "This week",
@@ -83,7 +82,7 @@
       "date": "Opens {date}",
       "dateText": "Your first task appears here on {date}. Until then, read the Journey page and set up GitHub.",
       "gate": "Waiting for last week's gate",
-      "gateText": "This week opens once a mentor passes {prev}. If that is stuck, ask a gardener."
+      "gateText": "This week opens once a mentor clears {prev}. If that is stuck, ask in the group chat."
     },
     "next": "Next task",
     "continue": "Open task",
@@ -93,16 +92,15 @@
     "left": {
       "days": "{n} days left",
       "day": "1 day left",
-      "hours": "{n} hours left",
+      "today": "Closes today",
       "over": "Past the deadline"
     },
-    "budget": "{done} of {total} hours planned",
     "tasksDone": "{done} of {total} tasks done",
     "finished": "Journey complete",
-    "finishedText": "All four gates are passed. See how Demo Day works.",
+    "finishedText": "All four gates are cleared. See how Demo Day works.",
     "noTeam": "Your team shows up here",
     "waiting": "Waiting for teams",
-    "noTeamText": "Admins build teams of three after registration closes. You will see your teammates, mentor and first task on {teams}.",
+    "noTeamText": "Mentors build teams of three after registration closes. You will see your teammates and first task on {teams}.",
     "tabs": "Choose a week",
     "tab": "Week {n}",
     "nowTab": "current",
@@ -128,22 +126,22 @@
         "text": "Send your links when the team is ready. One person can send them for everyone."
       },
       "in-review": {
-        "name": "In review",
-        "text": "A mentor is looking at your links. You will see their answer here."
+        "name": "Waiting for mentor",
+        "text": "A mentor is looking at your links."
       },
       "needs-fixes": {
-        "name": "Needs fixes",
-        "text": "Your mentor sent this back with a note. Fix it, then send the links again."
+        "name": "Needs changes",
+        "text": "A mentor asked for changes. Read the feedback, fix it, then send again."
       },
       "passed": {
-        "name": "Passed",
-        "text": "A mentor approved this gate. Your plant grew one stage."
+        "name": "Cleared",
+        "text": "A mentor cleared this gate. A lotus bloomed."
       }
     },
-    "send": "Send for review",
+    "send": "Send to mentor",
     "resend": "Send again",
     "sending": "Sending",
-    "sent": "Sent. A mentor will review it.",
+    "sent": "Sent. A mentor will answer within 48 hours.",
     "edit": "Edit and resend",
     "edited": "Sent {when}",
     "lockedTitle": "The gate opens with the week",
@@ -214,7 +212,7 @@
         {
           "id": "bugs",
           "label": "Critical bugs left",
-          "hint": "Be honest. Three or fewer passes this gate.",
+          "hint": "Be honest. Three or fewer clears this gate.",
           "type": "number",
           "max": 3
         }
@@ -251,37 +249,39 @@
       "prs": "Paste {n} GitHub pull request links, one per line. Each looks like https://github.com/name/repo/pull/12",
       "text": "Write one sentence.",
       "textLong": "Keep it under {n} characters.",
-      "number": "Enter a whole number from 0 to {n}. More than {n} does not pass this gate.",
+      "number": "Enter a whole number from 0 to {n}. More than {n} does not clear this gate.",
       "check": "Tick this when it is true."
-    }
+    },
+    "waiting": "Waiting {time}. A mentor clears or returns it within 48 hours.",
+    "late": "Late",
+    "extended": "A mentor extended this deadline.",
+    "rule": "If your team has not sent a gate 48 hours after its deadline, without a valid reason, it can be disqualified.",
+    "overdue": "The deadline has passed. Send now, or tell a mentor why. After 48 hours without a valid reason your team can be disqualified.",
+    "missing": "Tick the core tasks before sending",
+    "outPill": "Disqualified",
+    "outText": "A mentor disqualified your team. Talk to a mentor if this is a mistake."
   },
   "note": {
-    "label": "Mentor note",
+    "label": "Mentor feedback",
     "from": "From {mentor}",
-    "empty": "No note yet",
-    "emptyText": "Your gardener replies after you send a gate. Their feedback shows up here first.",
+    "empty": "No feedback yet",
+    "emptyText": "A mentor’s feedback on your gate shows up here.",
     "verdicts": {
-      "passed": "Passed",
-      "needs-fixes": "Sent back",
+      "passed": "Cleared",
+      "needs-fixes": "Needs changes",
       "comment": "Comment"
     }
   },
   "team": {
-    "stuck": "Stuck? Ask your gardener",
-    "stuckBody": "What I tried:\n\nWhat happened:\n",
+    "stuck": "Stuck? Ask in the group chat.",
     "label": "Your team",
-    "mentor": "Gardener",
     "you": "you",
     "links": "Project links",
     "live": "Live site",
     "repo": "Repository",
     "noLinks": "Links appear here after your first gate.",
     "emptyTitle": "No team yet",
-    "emptyText": "Teams of three are announced on {teams}. Role and skill are balanced.",
-    "message": "Message your gardener",
-    "contact": "Contact",
-    "copyEmail": "Copy email",
-    "emailCopied": "Email copied"
+    "emptyText": "Teams of three are announced on {teams}. Role and skill are balanced."
   },
   "states": {
     "error": {
@@ -354,39 +354,42 @@
   },
   "account": {
     "title": "Your account",
-    "intro": "What Praxis knows about you. You can change your GitHub username and your availability. For anything else, ask an admin.",
+    "intro": "What Praxis knows about you. Your name, department, batch, preferred role and skill level can be changed until registration closes. GitHub can be changed any time.",
     "profile": "Signed in with Google",
-    "details": "Registration details",
-    "locked": "Only admins change this",
-    "editable": "Details you can change",
+    "details": "Set for you",
+    "locked": "Email and University ID are locked. Mentors set your team and assigned role.",
+    "editable": "Your details",
     "fields": {
       "name": "Full name",
       "studentId": "University ID",
       "department": "Department",
       "batch": "Batch or intake",
-      "role": "Role",
+      "role": "Preferred role",
       "skill": "Skill level",
       "github": "GitHub username",
-      "availability": "Availability"
+      "email": "Email",
+      "team": "Team",
+      "assigned": "Assigned role"
     },
-    "roleNote": "Admins set your role when they build teams.",
     "save": "Save changes",
     "saving": "Saving",
     "saved": "Saved.",
     "failed": "We could not save this. Check your connection and try again.",
     "githubBad": "That does not look like a GitHub username. Use letters, numbers and single hyphens, up to 39 characters.",
-    "slotsBad": "Pick at least one time slot.",
     "adminMailSubject": "Praxis 1.0: change to my details",
-    "adminMail": "Email an admin to change something else",
+    "adminMail": "Email a mentor to change something locked",
     "privacy": "Who sees what",
-    "privacyText": "Admins and your assigned mentors see all of this. Your teammates see your name, role and GitHub username.",
+    "privacyText": "Mentors see all of this. Your teammates see your name, role and GitHub username.",
     "signOut": "Sign out",
-    "signOutText": "You will need to use Google again next time."
+    "signOutText": "You will need to use Google again next time.",
+    "closed": "Registration has closed, so only GitHub can be changed now.",
+    "notSet": "Not set yet",
+    "bad": "Check this field."
   },
   "plot": {
     "key": "Lily pads by role",
     "waiting": "Soon",
-    "note": "New note",
+    "note": "New feedback",
     "sky": {
       "dawn": "Dawn",
       "noon": "Midday",

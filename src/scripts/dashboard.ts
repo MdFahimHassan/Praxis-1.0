@@ -4,7 +4,8 @@ import d from '../data/dashboard.json';
 import content from '../data/tasks.json';
 import { auth, pathFor } from '../lib/auth';
 import { portal, type Dashboard, type GateStatus, type Stack, type Task, type TaskRole, type WeekInfo } from '../lib/portal';
-import { $, $$, fill, showView, reduced } from './auth-ui';
+import { $, $$, fill, showView, reduced, groupButton } from './auth-ui';
+import { HOURS_48, isLate, waited } from '../lib/rules';
 import { go } from './gust';
 import * as garden from './garden';
 
@@ -24,15 +25,13 @@ const when = (iso: string, now: string) => {
   if (mins < 60 * 24) return `${Math.round(mins / 60)} hours ago`;
   return dayTime(iso);
 };
+// whole calendar days in Bangladesh, so the count changes at midnight
+const dayNumber = (iso: string) => Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(iso))) / 864e5;
 const left = (closes: string, now: string) => {
-  const ms = +new Date(closes) - +new Date(now);
-  if (ms < 0) return { text: d.week.left.over, over: true };
-  const days = Math.floor(ms / 864e5);
-  if (days >= 2) return { text: fill(d.week.left.days, { n: days }), over: false };
-  if (days === 1) return { text: d.week.left.day, over: false };
-  return { text: fill(d.week.left.hours, { n: Math.max(1, Math.ceil(ms / 36e5)) }), over: false };
+  if (+new Date(now) > +new Date(closes)) return { text: d.week.left.over, over: true };
+  const n = dayNumber(closes) - dayNumber(now);
+  return { text: n === 0 ? d.week.left.today : n === 1 ? d.week.left.day : fill(d.week.left.days, { n }), over: false };
 };
-const mins = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
 
 const glyph = (role: TaskRole) => ($<HTMLTemplateElement>('#role-glyphs')!.content.querySelector(`[data-role="${role}"]`) as Element).outerHTML;
 const budSvg = '<svg viewBox="0 0 48 64" aria-hidden="true"><use href="#k-bud" x="0" y="0" width="48" height="64"/></svg>';
@@ -91,7 +90,7 @@ function taskCard(raw: Task, tickable: boolean) {
     : '<span class="nobox" aria-hidden="true"></span>';
   return `<li class="tcard${tickable && t.done ? ' is-done' : ''}" id="task-${t.id}">${box}
     <details data-card="${t.id}"${openCards.has(t.id) ? ' open' : ''}>
-      <summary id="s-${t.id}"><b>${esc(t.title)}</b><small class="nums">${esc(roleLabel(t.role))} · ${esc(mins(t.minutes))} · ${t.kind === 'core' ? 'Core' : 'Stretch'}</small></summary>
+      <summary id="s-${t.id}"><b>${esc(t.title)}</b><small class="nums">${esc(roleLabel(t.role))} · ${t.kind === 'core' ? 'Core' : 'Stretch'}</small></summary>
       <div class="tbody">
         <dl>
           <div><dt>${esc(C.why)}</dt><dd>${esc(t.why)}</dd></div>
@@ -110,7 +109,7 @@ function tabs() {
   return `<div class="wtabs" role="tablist" aria-label="${esc(W.tabs)}">${db.weeks.map((w) => {
     const on = w.n === sel;
     const mark = w.state === 'passed' ? statusIcon.passed : '';
-    const extra = w.state === 'passed' ? ', passed' : w.n === db.current ? `, ${W.nowTab}` : w.state === 'locked' ? ', not open yet' : '';
+    const extra = w.state === 'passed' ? ', cleared' : w.n === db.current ? `, ${W.nowTab}` : w.state === 'locked' ? ', not open yet' : '';
     return `<button type="button" role="tab" id="wk-${w.n}" data-week-tab="${w.n}" aria-selected="${on}" aria-controls="wk-panel" tabindex="${on ? 0 : -1}" class="${w.n === db.current ? 'now' : ''}">${mark}<span>${esc(fill(W.tab, { n: w.n }))}</span><span class="vh">${esc(extra)}</span></button>`;
   }).join('')}</div>`;
 }
@@ -145,17 +144,16 @@ function week() {
     const lf = left(wk.closes, db.now);
     const done = list.filter((t) => t.done).length, total = list.length;
     const next = [...list].sort((a, b) => Number(a.kind === 'stretch') - Number(b.kind === 'stretch')).find((t) => !t.done);
-    const coreLeft = list.filter((t) => !t.done && t.kind === 'core').reduce((s, t) => s + t.minutes, 0);
-    mid = `<p class="when"><span>${esc(fill(W.deadline, { date: '' }).trim())} <strong class="nums">${esc(dayTime(wk.closes))}</strong></span><span class="left${lf.over ? ' over' : ''}">${esc(lf.text)}</span></p>
+    mid = `<p class="when"><span>${esc(fill(W.deadline, { date: '' }).trim())} <strong class="nums">${esc(dayOnly(wk.closes))}</strong></span><span class="left${lf.over ? ' over' : ''}">${esc(lf.text)}</span></p>
       ${next ? `<div class="next">
           <p class="k">${esc(W.next)}</p>
           <h3 id="next-title">${esc(forStack(next).title)}</h3>
-          <div class="meta"><span class="tag">${esc(roleLabel(next.role))}</span><span class="tag nums">${esc(mins(next.minutes))}</span><span class="tag ${next.kind}">${next.kind === 'core' ? 'Core' : 'Stretch'}</span></div>
+          <div class="meta"><span class="tag">${esc(roleLabel(next.role))}</span><span class="tag ${next.kind}">${next.kind === 'core' ? 'Core' : 'Stretch'}</span></div>
           <div class="row"><button class="btn" type="button" data-open-task="${next.id}" aria-describedby="next-title"><span>${esc(W.continue)}</span>${leafBtn}</button></div>
         </div>`
         : `<div class="next"><h3>${esc(W.allDone)}</h3><p>${esc(W.allDoneText)}</p></div>`}
       <div class="nums-row">
-        <div class="line"><span class="nums">${esc(fill(W.tasksDone, { done, total }))}</span><span class="nums">${coreLeft ? esc(`About ${mins(coreLeft)} of core work left`) : ''}</span></div>
+        <div class="line"><span class="nums">${esc(fill(W.tasksDone, { done, total }))}</span></div>
         ${bar(done, total)}
       </div>`;
   } else {
@@ -263,10 +261,20 @@ function gateCard() {
     return;
   }
   const st = w.gate.status;
+  if (db.out) {
+    el.innerHTML = `${head(`<span class="pill s-needs-fixes">${esc(G.outPill)}</span>`)}<div class="status-line"><p>${esc(G.outText)}</p><p>${esc(db.out.reason)}</p></div>`;
+    return;
+  }
+  const late = isLate(w.gate, w.closes), overdue = st === 'not-sent' && +new Date(db.now) > +new Date(w.closes);
   const showForm = st === 'not-sent' || st === 'needs-fixes' || (st === 'in-review' && formOpen);
   const teamNote = `<p class="team-note">${esc(fill(G.teamNote, { team: db.team.name }))}</p>`;
-  let body = `<div class="status-line"><p>${esc(G.statuses[st].text)}</p>${st === 'needs-fixes' ? `<p><a class="link" href="#note">Read the mentor note</a></p>` : ''}</div>`;
+  let body = `<div class="status-line"><p>${esc(G.statuses[st].text)}</p>${st === 'needs-fixes' ? `<p><a class="link" href="#note">Read the mentor feedback</a></p>` : ''}</div>`;
+  if (st === 'in-review' && w.gate.sentAt) body += `<p class="sub">${esc(fill(G.waiting, { time: waited(w.gate.sentAt, +new Date(db.now)) }))}</p>`;
+  if (w.extended) body += `<p class="sub">${esc(G.extended)}</p>`;
+  if (late) body += `<p><span class="pill s-needs-fixes">${esc(G.late)}</span></p>`;
+  if (st !== 'passed') body += `<p class="${overdue ? 'alert' : 'sub'}">${esc(overdue ? G.overdue : G.rule)}</p>`;
   if (showForm) {
+    body += '<div data-missing></div>';
     const vals = w.gate.values;
     body += `<form novalidate data-gate-form autocomplete="off">${proofs[n].map((p) => field(p, vals[p.id] ?? '')).join('')}
       <div class="send"><p class="alert" data-form-error role="alert" hidden></p><div class="row"><button class="btn" type="submit"><span>${esc(st === 'needs-fixes' || formOpen ? G.resend : G.send)}</span>${leafBtn}</button>${formOpen ? `<button class="textbtn" type="button" data-cancel-edit>Cancel</button>` : ''}</div>${teamNote}</div></form>`;
@@ -276,6 +284,16 @@ function gateCard() {
   }
   el.innerHTML = head(statusPill(st)) + body;
   wireForm(n);
+  paintMissing(n);
+}
+
+/** lists who still has core tasks, and holds the send button until nobody does */
+function paintMissing(n: number) {
+  const box = $('[data-missing]'), btn = $<HTMLButtonElement>('[data-gate-form] button[type="submit"]');
+  if (!box || !btn) return;
+  const list = db.weeks[n - 1].missing;
+  btn.disabled = !!list.length;
+  box.innerHTML = list.length ? `<p><b>${esc(d.gate.missing)}</b></p><ul>${list.map((m) => `<li>${esc(m.who)}: ${m.count} core ${m.count === 1 ? 'task' : 'tasks'} left</li>`).join('')}</ul>` : '';
 }
 
 function wireForm(n: number) {
@@ -372,10 +390,10 @@ function progress() {
 function plant() {
   const n = db.gatesPassed;
   $('[data-cap]')!.textContent = d.plant.captions[n];
-  $('[data-stage-line]')!.textContent = `${n} of 4 gates passed.`;
+  $('[data-stage-line]')!.textContent = `${n} of 4 gates cleared.`;
   $('[data-pips]')!.innerHTML = db.weeks.map((w) => {
     const cls = w.state === 'passed' ? 'done' : w.n === db.current ? 'now' : '';
-    const state = w.state === 'passed' ? 'passed' : w.n === db.current ? 'this week' : 'not open yet';
+    const state = w.state === 'passed' ? 'cleared' : w.n === db.current ? 'this week' : 'not open yet';
     return `<li class="${cls}"><span class="dotp">${tickSvg}</span><span aria-hidden="true">W${w.n}</span><span class="vh">Week ${w.n}, ${state}</span></li>`;
   }).join('');
 }
@@ -388,30 +406,20 @@ function note() {
     <p class="say">${esc(n.text)}</p><p class="by">${esc(fill(N.from, { mentor: '' }).trim())} <strong>${esc(n.mentor)}</strong>, ${esc(when(n.at, db.now))}</p></div>`;
 }
 
-/* opens an email to the mentor with the blocking task already named */
-function stuck(email: string, teamName: string) {
-  const next = db.tasks.find((x) => !x.done && x.kind === 'core') ?? db.tasks.find((x) => !x.done);
-  if (!next) return '';
-  const title = forStack(next).title;
-  const body = `Hi,\n\nOur team is stuck on: ${title}\n\nCan you help us with the next step?`;
-  const href = `mailto:${email}?subject=${encodeURIComponent(`${teamName} is stuck: ${title}`)}&body=${encodeURIComponent(body)}`;
-  return `<a class="btn-quiet" href="${esc(href)}">${esc(d.team.stuck)}</a>`;
-}
-
 function team() {
   const el = $('[data-team]')!, T = d.team;
   const h = $('[data-team-h]')!;
+  const help = `<div><p class="sub" style="margin-bottom:8px">${esc(T.stuck)}</p>${groupButton(db.groupLink)}</div>`;
   if (!db.team) {
     h.textContent = T.label;
-    el.innerHTML = `<div class="empty">${budSvg}<b>${esc(T.emptyTitle)}</b><p>${esc(fill(T.emptyText, { teams: dayOnly(db.dates.teams) }))}</p></div>`;
+    el.innerHTML = `<div class="empty">${budSvg}<b>${esc(T.emptyTitle)}</b><p>${esc(fill(T.emptyText, { teams: dayOnly(db.dates.teams) }))}</p></div>${help}`;
     return;
   }
   const t = db.team;
   h.textContent = t.name;
   const links = [t.links.live && `<a class="btn-quiet" href="${esc(t.links.live)}" target="_blank" rel="noopener noreferrer">${esc(T.live)}<span class="vh"> (opens in a new tab)</span></a>`, t.links.repo && `<a class="btn-quiet" href="${esc(t.links.repo)}" target="_blank" rel="noopener noreferrer">${esc(T.repo)}<span class="vh"> (opens in a new tab)</span></a>`].filter(Boolean).join('');
   el.innerHTML = `<ul class="mem">${t.members.map((m) => `<li><span class="gl" aria-hidden="true">${glyph(m.role)}</span><span class="nm">${esc(m.name)}${m.you ? `<em>${esc(T.you)}</em>` : ''}</span><span class="rl">${esc(roleName(m.role))}, <a href="https://github.com/${encodeURIComponent(m.github)}" target="_blank" rel="noopener noreferrer">@${esc(m.github)}<span class="vh"> (opens in a new tab)</span></a></span></li>`).join('')}</ul>
-    <div class="mentor"><span>${esc(T.mentor)}</span><b>${esc(t.mentor.name)}</b><span class="sub">${esc(T.contact)}: <a class="link" href="mailto:${esc(t.mentor.email)}?subject=${encodeURIComponent(t.name)}">${esc(t.mentor.email)}</a></span>
-      <div class="row"><a class="link" href="mailto:${esc(t.mentor.email)}?subject=${encodeURIComponent(t.name)}">${esc(T.message)}</a><button class="textbtn" type="button" data-copy-email="${esc(t.mentor.email)}">${esc(T.copyEmail)}</button><span class="sub" role="status" data-copy-out></span></div></div>${stuck(t.mentor.email, t.name)}
+    ${help}
     <div><p class="sub" style="margin-bottom:8px">${esc(T.links)}</p>${links ? `<div class="plinks">${links}</div>` : `<p class="sub">${esc(T.noLinks)}</p>`}</div>`;
 }
 
@@ -431,7 +439,13 @@ document.addEventListener('change', async (e) => {
   };
   const v = box.checked;
   set(v);
-  try { await portal.setTask(id, v); } catch {
+  try {
+    await portal.setTask(id, v);
+    // only the send block is redrawn, so links already typed into the gate form stay
+    const fresh = await portal.getDashboard();
+    db.weeks.forEach((w, i) => { w.missing = fresh.weeks[i].missing; });
+    paintMissing(db.current ?? sel);
+  } catch {
     set(!v);
     const e2 = $('[data-task-error]')!; e2.hidden = false; e2.textContent = 'We could not save that tick. Check your connection and try again.';
   }
@@ -452,8 +466,6 @@ document.addEventListener('click', (e) => {
   if (open) openTask(open.dataset.openTask!);
   const link = t.closest<HTMLElement>('[data-copy-task]');
   if (link) copy(`${location.origin}${location.pathname}#task-${link.dataset.copyTask}`, $('[data-copy-out]', link.parentElement!)!, d.card.copied);
-  const mail = t.closest<HTMLElement>('[data-copy-email]');
-  if (mail) copy(mail.dataset.copyEmail!, $('[data-copy-out]', mail.parentElement!)!, d.team.emailCopied);
   const starter = t.closest<HTMLElement>('[data-starter]');
   if (starter) download(files[starter.dataset.starter!]);
   if (t.closest('[data-edit-gate]')) { formOpen = true; gateCard(); ($('[data-gate-form] .input') as HTMLElement | null)?.focus(); }

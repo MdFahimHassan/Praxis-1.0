@@ -2,17 +2,17 @@
 import Portal from '../layouts/Portal.astro';
 import d from '../data/mentor.json';
 ---
-<Portal title="Mentor desk | Praxis 1.0" description="Review gates and manage teams." current="mentor">
+<Portal title="Mentor | Praxis 1.0" description="Review submissions and manage registrations, lists and teams." current="mentor">
   <div class="card wide" data-view="loading" aria-busy="true"><p>{d.loading}</p></div>
 
   <section class="card wide" data-view="blocked" hidden aria-labelledby="blk-h">
     <h1 id="blk-h">{d.blocked.title}</h1>
     <p class="lede">{d.blocked.text}</p>
-    <div class="row"><a class="link" href="/dashboard">{d.blocked.home}</a></div>
+    <div class="row"><a class="link" href="/dashboard" data-home>{d.blocked.home}</a>
+      <button class="btn-quiet" type="button" data-signout>{d.blocked.signOut}</button></div>
     {import.meta.env.DEV && (
       <div class="row" data-preview-staff hidden>
         <button class="btn-quiet" type="button" data-as="mentor">{d.blocked.mentor}</button>
-        <button class="btn-quiet" type="button" data-as="admin">{d.blocked.admin}</button>
       </div>
     )}
   </section>
@@ -27,6 +27,7 @@ import d from '../data/mentor.json';
     <header class="hello">
       <h1>{d.title}</h1>
       <p class="lede" data-who></p>
+      <div data-group></div>
       <p class="preview-note" data-preview hidden></p>
     </header>
     <div class="desk-tabs" role="tablist" aria-label={d.title} data-tabs></div>

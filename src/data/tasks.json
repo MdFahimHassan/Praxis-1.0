@@ -96,7 +96,7 @@
   },
   "board": {
    "name": "board.md",
-   "body": "# Project board\n\nColumns: To do | Doing | In review | Done\n\nEach card has one owner and fits in one 2-hour sprint.\n"
+   "body": "# Project board\n\nColumns: To do | Doing | In review | Done\n\nEach card has one owner and is small enough to review on its own.\n"
   },
   "outline": {
    "name": "pitch-outline.md",
@@ -126,7 +126,6 @@
     {
      "role": "team",
      "title": "Pick one small idea and write the one-sentence pitch",
-     "minutes": 30,
      "kind": "core",
      "why": "A small idea is one you can finish in four weeks.",
      "resource": "gh",
@@ -138,7 +137,6 @@
     {
      "role": "team",
      "title": "Create the repo and agree on branch rules",
-     "minutes": 30,
      "kind": "core",
      "why": "Shared rules stop you overwriting each other’s work.",
      "resource": "branch",
@@ -150,7 +148,6 @@
     {
      "role": "team",
      "title": "Write the one-page data contract",
-     "minutes": 45,
      "kind": "core",
      "why": "Frontend and backend can work at the same time once the data shape is agreed.",
      "resource": "status",
@@ -162,7 +159,6 @@
     {
      "role": "leaf",
      "title": "Run the frontend starter on your laptop",
-     "minutes": 40,
      "kind": "core",
      "why": "Finding setup problems now costs less than finding them in week 3.",
      "resource": "vite",
@@ -183,7 +179,6 @@
     {
      "role": "leaf",
      "title": "Deploy the first page to Vercel",
-     "minutes": 30,
      "kind": "core",
      "why": "A live link on day one makes every later change easy to check.",
      "resource": "vercel",
@@ -204,7 +199,6 @@
     {
      "role": "leaf",
      "title": "Add a loading state to the first page",
-     "minutes": 25,
      "kind": "stretch",
      "why": "People click twice when nothing seems to happen.",
      "resource": "fetch",
@@ -224,7 +218,6 @@
     {
      "role": "root",
      "title": "Start the server with a /health route",
-     "minutes": 40,
      "kind": "core",
      "why": "One tiny route proves the server is running.",
      "resource": "express",
@@ -236,7 +229,6 @@
     {
      "role": "root",
      "title": "Deploy the server",
-     "minutes": 30,
      "kind": "core",
      "why": "Problems that only happen online show up early.",
      "resource": "render",
@@ -248,7 +240,6 @@
     {
      "role": "root",
      "title": "Add a .env.example file",
-     "minutes": 15,
      "kind": "stretch",
      "why": "Teammates learn which settings they need without seeing your secrets.",
      "resource": "gh",
@@ -260,7 +251,6 @@
     {
      "role": "vine",
      "title": "Open the GitHub project board",
-     "minutes": 30,
      "kind": "core",
      "why": "Everyone can see who is doing what.",
      "resource": "board",
@@ -272,7 +262,6 @@
     {
      "role": "vine",
      "title": "Review and merge three pull requests",
-     "minutes": 40,
      "kind": "core",
      "why": "The gate needs them, and review catches mistakes.",
      "resource": "review",
@@ -284,7 +273,6 @@
     {
      "role": "vine",
      "title": "Draft the pitch outline",
-     "minutes": 25,
      "kind": "stretch",
      "why": "Knowing the story shows which feature matters.",
      "resource": "board",
@@ -309,7 +297,6 @@
     {
      "role": "team",
      "title": "Choose the one loop you will make work",
-     "minutes": 30,
      "kind": "core",
      "why": "One working path beats three half-built ones.",
      "resource": "status",
@@ -321,7 +308,6 @@
     {
      "role": "team",
      "title": "Walk through the loop together on a call",
-     "minutes": 30,
      "kind": "core",
      "why": "Gaps between frontend and backend show up when you talk it through.",
      "resource": "network",
@@ -333,7 +319,6 @@
     {
      "role": "leaf",
      "title": "Build the screen for the loop",
-     "minutes": 50,
      "kind": "core",
      "why": "This is what the judges will see.",
      "resource": "vite",
@@ -354,7 +339,6 @@
     {
      "role": "leaf",
      "title": "Call the server from the screen",
-     "minutes": 40,
      "kind": "core",
      "why": "This joins the two halves of the product.",
      "resource": "fetch",
@@ -373,7 +357,6 @@
     {
      "role": "leaf",
      "title": "Show an error message when the call fails",
-     "minutes": 25,
      "kind": "stretch",
      "why": "A silent failure looks like a broken product.",
      "resource": "fetch",
@@ -385,7 +368,6 @@
     {
      "role": "root",
      "title": "Build the route for the loop",
-     "minutes": 50,
      "kind": "core",
      "why": "The screen needs something real to talk to.",
      "resource": "routing",
@@ -402,7 +384,6 @@
     {
      "role": "root",
      "title": "Save and return real data",
-     "minutes": 40,
      "kind": "core",
      "why": "Fake data hides the hardest bugs.",
      "resource": "routing",
@@ -422,7 +403,6 @@
     {
      "role": "root",
      "title": "Return clear error codes",
-     "minutes": 25,
      "kind": "stretch",
      "why": "The screen can only explain what the server tells it.",
      "resource": "status",
@@ -434,7 +414,6 @@
     {
      "role": "vine",
      "title": "Test the loop end to end",
-     "minutes": 45,
      "kind": "core",
      "why": "Parts that work alone can still fail together.",
      "resource": "network",
@@ -446,7 +425,6 @@
     {
      "role": "vine",
      "title": "Record the 45-second demo",
-     "minutes": 35,
      "kind": "core",
      "why": "It is your week 2 gate proof.",
      "resource": "network",
@@ -458,7 +436,6 @@
     {
      "role": "vine",
      "title": "Write down three bugs you found",
-     "minutes": 20,
      "kind": "stretch",
      "why": "Written bugs get fixed. Remembered ones get lost.",
      "resource": "board",
@@ -483,7 +460,6 @@
     {
      "role": "team",
      "title": "Agree on the one plug-in to add",
-     "minutes": 30,
      "kind": "core",
      "why": "One addition can be finished. Three cannot.",
      "resource": "board",
@@ -495,7 +471,6 @@
     {
      "role": "team",
      "title": "Hold the feature freeze meeting",
-     "minutes": 30,
      "kind": "core",
      "why": "After the freeze you only fix, so the demo stays stable.",
      "resource": "board",
@@ -507,7 +482,6 @@
     {
      "role": "leaf",
      "title": "Polish the main screen on a phone",
-     "minutes": 50,
      "kind": "core",
      "why": "Judges and friends will open it on a phone.",
      "resource": "media",
@@ -528,7 +502,6 @@
     {
      "role": "leaf",
      "title": "Fix the three ugliest details",
-     "minutes": 40,
      "kind": "core",
      "why": "Small flaws make working software look unfinished.",
      "resource": "media",
@@ -540,7 +513,6 @@
     {
      "role": "root",
      "title": "Add the plug-in or API call",
-     "minutes": 55,
      "kind": "core",
      "why": "It is the extra that makes the product stand out.",
      "resource": "routing",
@@ -552,7 +524,6 @@
     {
      "role": "root",
      "title": "Check the server on a slow connection",
-     "minutes": 30,
      "kind": "stretch",
      "why": "Venue wifi is often slow.",
      "resource": "network",
@@ -564,7 +535,6 @@
     {
      "role": "vine",
      "title": "Build the draft deck",
-     "minutes": 50,
      "kind": "core",
      "why": "It is part of the week 3 gate.",
      "resource": "board",
@@ -576,7 +546,6 @@
     {
      "role": "vine",
      "title": "Log and rank every bug",
-     "minutes": 35,
      "kind": "core",
      "why": "You fix what matters first.",
      "resource": "board",
@@ -601,7 +570,6 @@
     {
      "role": "team",
      "title": "Run a full rehearsal with a timer",
-     "minutes": 40,
      "kind": "core",
      "why": "The pitch is three minutes and always runs long.",
      "resource": "network",
@@ -613,7 +581,6 @@
     {
      "role": "team",
      "title": "Agree who says what in the three minutes",
-     "minutes": 25,
      "kind": "core",
      "why": "Clear handovers save seconds and nerves.",
      "resource": "board",
@@ -625,7 +592,6 @@
     {
      "role": "leaf",
      "title": "Fix the last visual bugs",
-     "minutes": 45,
      "kind": "core",
      "why": "The first impression is visual.",
      "resource": "media",
@@ -637,7 +603,6 @@
     {
      "role": "leaf",
      "title": "Prepare the demo account and data",
-     "minutes": 30,
      "kind": "core",
      "why": "An empty app is hard to understand.",
      "resource": "gh",
@@ -649,7 +614,6 @@
     {
      "role": "root",
      "title": "Fix the last server bugs",
-     "minutes": 45,
      "kind": "core",
      "why": "A crash on stage ends the demo.",
      "resource": "status",
@@ -661,7 +625,6 @@
     {
      "role": "root",
      "title": "Check every link works from a fresh browser",
-     "minutes": 30,
      "kind": "core",
      "why": "Your own browser remembers logins that judges do not have.",
      "resource": "network",
@@ -673,7 +636,6 @@
     {
      "role": "vine",
      "title": "Finish the final deck",
-     "minutes": 50,
      "kind": "core",
      "why": "It is part of the final gate.",
      "resource": "board",
@@ -685,7 +647,6 @@
     {
      "role": "vine",
      "title": "Record the backup video",
-     "minutes": 40,
      "kind": "core",
      "why": "If the wifi fails, you still have a demo.",
      "resource": "network",

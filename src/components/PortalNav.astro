@@ -1,8 +1,8 @@
 ---
 // Navbar for the signed-in pages. Same pill shape as Nav.astro; links come from dashboard.json.
-// Shelter is the blossom button from the plan (always one tap away). The account circle shows the member's initial once script knows it.
+// The account circle shows the member's initial once script knows it.
 import d from '../data/dashboard.json';
-const { current } = Astro.props as { current?: 'dashboard' | 'account' | 'mentor' | 'shelter' };
+const { current } = Astro.props as { current?: 'dashboard' | 'account' | 'mentor' };
 const here = (href: string) => (current === 'dashboard' && href === '/dashboard' ? 'page' : undefined);
 ---
 <header class="pnav">
@@ -13,15 +13,14 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
     </a>
     <nav class="links" aria-label="Main">
       {d.nav.map((l) => <a href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
-      <a href="/mentor" aria-current={current === 'mentor' ? 'page' : undefined} data-staff hidden>Mentor desk</a>
+      <a href="/mentor" aria-current={current === 'mentor' ? 'page' : undefined} data-staff hidden>Mentor</a>
     </nav>
-    <a class="shelter" href="/shelter" aria-current={current === 'shelter' ? 'page' : undefined}>Shelter</a>
     <a class="me" href="/account" aria-label="Your account" aria-current={current === 'account' ? 'page' : undefined} data-me><span data-me-initial aria-hidden="true"></span></a>
     <button class="menu" aria-expanded="false" aria-controls="pdrawer">Menu</button>
   </div>
   <nav id="pdrawer" class="drawer" aria-label="Mobile" hidden>
     {d.nav.map((l) => <a href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
-    <a href="/mentor" aria-current={current === 'mentor' ? 'page' : undefined} data-staff hidden>Mentor desk</a>
+    <a href="/mentor" aria-current={current === 'mentor' ? 'page' : undefined} data-staff hidden>Mentor</a>
     <a href="/account" aria-current={current === 'account' ? 'page' : undefined}>Account</a>
   </nav>
 </header>
@@ -49,9 +48,6 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
   .links a { text-decoration: none; font-weight: 500; font-size: .97rem; padding: 11px 14px; border-radius: 999px; transition: background-color 180ms ease; }
   .links a[aria-current] { background: var(--leaf-pale); font-weight: 600; }
   @media (hover: hover) and (pointer: fine) { .links a:hover { background: var(--leaf-pale); } }
-  .shelter { display: inline-flex; align-items: center; min-height: 44px; padding: 0 17px; border-radius: 999px; background: var(--blossom); text-decoration: none; font-weight: 600; font-size: .97rem; transition: transform 160ms var(--ease-out); }
-  .shelter:active { transform: scale(.97); }
-  .shelter[aria-current] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--shimul); }
   .me { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--forest); color: var(--mist); text-decoration: none; font: 400 1.15rem/1 var(--display); transition: transform 160ms var(--ease-out), box-shadow 200ms ease; }
   .me:active { transform: scale(.94); }
   .me[aria-current] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--leaf); }
@@ -60,9 +56,8 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
   .drawer { display: none; }
   @media (max-width: 900px) {
     .links { display: none; }
-    .shelter { margin-left: auto; padding: 0 14px; }
     .me { display: none; }
-    .menu { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 66px; border: 1px solid rgb(23 53 31 / .2); background: transparent; border-radius: 999px; font: 600 .95rem var(--body); color: inherit; }
+    .menu { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 66px; border: 1px solid rgb(23 53 31 / .2); background: transparent; border-radius: 999px; font: 600 .95rem var(--body); color: inherit; }
     .drawer:not([hidden]) { display: grid; margin: 8px 12px 0; padding: 8px; border-radius: var(--r-card); background: var(--paper); border: 1px solid rgb(23 53 31 / .1); box-shadow: 0 20px 40px -24px rgb(23 53 31 / .5); }
     .drawer a { padding: 14px; text-decoration: none; font-weight: 500; border-radius: 14px; }
     .drawer a[aria-current] { background: var(--leaf-pale); font-weight: 600; }

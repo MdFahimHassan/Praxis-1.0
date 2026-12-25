@@ -66,4 +66,10 @@ export async function signOutAndGo(path = '/login') {
 }
 
 /** Where each status goes, and the word shown on the cover while it loads. */
-export const gustTitle = (path: string) => (path === '/mentor' ? 'Mentor desk' : path === '/dashboard' ? 'Your garden' : path === '/register' ? 'Join Praxis' : path === '/waiting' ? 'Almost there' : 'Welcome back');
+export const gustTitle = (path: string) => (path === '/mentor' ? 'Mentor' : path === '/dashboard' ? 'Your garden' : path === '/register' ? 'Join Praxis' : path === '/waiting' ? 'Almost there' : 'Welcome back');
+/** The Messenger group button. The data layer only hands the link to approved members and mentors. */
+export function groupButton(url?: string) {
+  return url && /^https:\/\//.test(url)
+    ? `<a class="btn-quiet" href="${url.replace(/"/g, '%22')}" target="_blank" rel="noopener noreferrer">Messenger group<span class="vh"> (opens in a new tab)</span></a>`
+    : '<p class="sub">Messenger group: the link is coming soon.</p>';
+}

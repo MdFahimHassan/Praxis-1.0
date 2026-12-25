@@ -16,9 +16,8 @@ The web portal for Praxis 1.0, a four-week online bootcamp by BUCC R&D in which 
 - Week-by-week task cards: why it matters, resource, starter file, common mistake and proof of done
 - Shareable task links, a team stack selector and a "Cut Line" of what is safe to skip
 - Gate submission, mentor feedback and team progress
-- The Shelter: practical help for common problems
 
-**For mentors and admins**
+**For mentors**
 - Gate review queue with approve and send-back
 - List of teams that are stuck or have not submitted
 - Registration approval with applicant details
@@ -31,9 +30,8 @@ The web portal for Praxis 1.0, a four-week online bootcamp by BUCC R&D in which 
 |---|---|---|
 | `/` | Landing page | Public |
 | `/login`, `/register`, `/waiting` | Sign-in and registration | Public |
-| `/shelter` | Troubleshooting help | Public |
 | `/dashboard`, `/account` | Student portal | Approved members |
-| `/mentor` | Mentor desk | Mentors and admins |
+| `/mentor` | Mentor page | Listed mentors |
 
 Access is currently checked only in the browser. It must be enforced by the backend before launch.
 
@@ -69,7 +67,7 @@ These tools work on the development server (`npm run dev`) only. Production buil
 | Approval states | `/waiting?state=pending`, `not-listed` or `approved` |
 | Dashboard at a point in the programme | `/dashboard?stage=` with `before-teams`, `before-launch`, `w1` to `w4`, or `done` |
 | Gate status (with a week stage) | `/dashboard?stage=w2&gate=needs-fixes` |
-| Mentor desk | Open `/mentor`, then choose mentor or admin |
+| Mentor page | Open `/mentor`, then choose “Preview as mentor” |
 | Replay the intro | `/?intro` |
 
 Visit `/waiting?state=approved` once to enter the student portal. While sign-in is simulated, the portal and mentor desk cannot be reached on a production build.
@@ -97,7 +95,6 @@ public/         Images and icons
 | Dashboard and account text, gate proofs | `dashboard.json` |
 | Sign-in and registration text | `accounts.json` |
 | Mentor desk text | `mentor.json` |
-| Shelter advice | `shelter.json` |
 
 ## Connecting a backend
 

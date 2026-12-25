@@ -15,6 +15,7 @@
  *   ({ ok: false, field, message }). A gate only counts as passed after a mentor approves it (the page never sets "passed").
  */
 import { auth, type RoleId } from './auth';
+import { noRules, type TeamRules } from './rules';
 import d from '../data/dashboard.json';
 import landing from '../data/landing.json';
 import content from '../data/tasks.json';
@@ -30,6 +31,8 @@ export interface Gate {
   values: Record<string, string>;
   /** ISO time the team last sent it */
   sentAt?: string;
+  /** ISO time of the first send; decides "Late" */
+  firstSentAt?: string;
   /** the mentor's answer */
   note?: string;
   reviewer?: string;
@@ -44,10 +47,14 @@ export interface WeekInfo {
   /** why a locked week is locked: its date has not come, or the gate before it is not passed yet */
   lockedBy?: 'date' | 'gate';
   gate: Gate;
+  /** true when a mentor moved this deadline */
+  extended: boolean;
+  /** core tasks still unticked, per person. Sending is blocked until this is empty. */
+  missing: { who: string; count: number }[];
 }
 export type Stack = 'web-ai' | 'crud' | 'bot';
 export interface Task {
-  id: string; week: number; role: TaskRole; title: string; minutes: number; kind: 'core' | 'stretch'; done: boolean;
+  id: string; week: number; role: TaskRole; title: string; kind: 'core' | 'stretch'; done: boolean;
   why: string; trap: string; proof: string;
   /** keys into `resources` and `files` in src/data/tasks.json */
   resource: string; file: string;
@@ -57,7 +64,6 @@ export interface Task {
 export interface Member { name: string; github: string; role: Role; you: boolean }
 export interface Team {
   name: string;
-  mentor: { name: string; email: string };
   members: Member[];
   links: { live?: string; repo?: string };
 }
@@ -91,6 +97,10 @@ export interface Dashboard {
   progress: ProgressRow[];
   team: Team | null;
   note: MentorNote | null;
+  /** Messenger invite link. A live client returns it only to approved members and mentors. */
+  groupLink: string;
+  /** set when a mentor disqualified the team */
+  out: TeamRules['out'] | null;
 }
 
 export type SubmitGateResult = { ok: true; gate: Gate } | { ok: false; field?: string; message: string };
@@ -108,11 +118,9 @@ export interface PortalClient {
 const DAY = 864e5;
 const KEY = 'praxis.mock.portal.v1';
 interface Saved {
-  ticks: string[]; gates: Record<number, Gate>; stack?: Stack;
-  /** set by admins: week number -> ISO opening time */
-  unlock?: Record<number, string>;
-  /** set by admins: weeks opened by hand, per team name */
-  forced?: Record<string, number[]>;
+  ticks: string[];
+  /** mentors' decisions per team name */
+  rules?: Record<string, TeamRules>; gates: Record<number, Gate>; stack?: Stack;
 }
 let memory: Saved = { ticks: [], gates: {} };
 function read(): Saved {
@@ -124,6 +132,8 @@ function write(next: Saved) { memory = next; try { localStorage.setItem(KEY, JSO
 export const readMockPortal = read;
 export const writeMockPortal = write;
 export const MOCK_TEAM = 'Team Shimul';
+/** Empty until the group exists. Do not put the real link here: this file is public. The backend should serve it. */
+export const MOCK_GROUP_LINK = '';
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const SAMPLE_VALUES: Record<number, Record<string, string>> = {
@@ -150,12 +160,14 @@ const mock: PortalClient = {
     const state = await auth.getState();
     const reg = state.registration;
     const myRole: Role = reg && reg.role !== 'any' ? (reg.role as Exclude<RoleId, 'any'>) : 'leaf';
-    const name = state.profile?.name ?? 'Test Student';
+    const name = reg?.name ?? state.profile?.name ?? 'Test Student';
 
     const teamsAt = new Date(landing.dates.find((x) => x[1] === 'Teams announced')![3]).getTime();
-    const open = (n: number) => saved.unlock?.[n] ? new Date(saved.unlock[n]).getTime() : new Date(landing.launch.date).getTime() + (n - 1) * d.weekLengthDays * DAY;
+    const open = (n: number) => new Date(landing.launch.date).getTime() + (n - 1) * d.weekLengthDays * DAY;
     const launch = open(1);
-    const close = (n: number) => open(n) + d.weekLengthDays * DAY - 60_000;
+    const rules = saved.rules?.[MOCK_TEAM] ?? noRules();
+    const usual = (n: number) => open(n) + d.weekLengthDays * DAY - 60_000;
+    const close = (n: number) => rules.ext[n] ? +new Date(rules.ext[n].until) : usual(n);
     const wk = /^w([1-4])$/.exec(stage);
     const now = stage === 'before-teams' ? teamsAt - 3 * DAY
       : stage === 'before-launch' ? launch - 2 * DAY
@@ -173,23 +185,22 @@ const mock: PortalClient = {
     const asked = wk && forcedGate ? +wk[1] : 0;
     if (asked) {
       gates[asked - 1] = forcedGate === 'not-sent' ? { status: 'not-sent', values: saved.gates[asked]?.values ?? {} }
-        : { status: forcedGate || 'in-review', values: SAMPLE_VALUES[asked], sentAt: new Date(now - 6 * 36e5).toISOString() };
+        : { status: forcedGate || 'in-review', values: SAMPLE_VALUES[asked], sentAt: new Date(now - 6 * 36e5).toISOString(),
+          ...(NOTES[forcedGate] ? { note: NOTES[forcedGate], reviewer: 'Preview mentor', reviewedAt: new Date(now - 3 * 36e5).toISOString() } : {}) };
     }
 
     const gatesPassed = gates.filter((g) => g.status === 'passed').length;
     const hasTeam = now >= teamsAt;
     const firstOpen = gates.findIndex((g) => g.status !== 'passed');
-    // a week opened by hand wins over the date and the previous gate
-    const forced = (saved.forced?.[MOCK_TEAM] ?? []).filter((n) => gates[n - 1].status !== 'passed');
-    const current = (firstOpen === -1 || !hasTeam ? null : forced.length ? Math.max(...forced) : now < launch ? null : firstOpen + 1) as Dashboard['current'];
+    const current = (firstOpen === -1 || !hasTeam || now < launch ? null : firstOpen + 1) as Dashboard['current'];
     const phase: Phase = !hasTeam ? 'before-teams' : gatesPassed === 4 ? 'finished' : current === null ? 'before-launch' : 'week';
 
     const weeks: WeekInfo[] = [1, 2, 3, 4].map((n) => {
       const g = gates[n - 1];
       const prevOk = n === 1 || gates[n - 2].status === 'passed';
       const dateOk = now >= open(n);
-      const state = g.status === 'passed' ? 'passed' : (dateOk && prevOk) || (hasTeam && forced.includes(n)) ? 'open' : 'locked';
-      return { n: n as WeekInfo['n'], opens: new Date(open(n)).toISOString(), closes: new Date(close(n)).toISOString(), state, lockedBy: state === 'locked' ? (dateOk ? 'gate' : 'date') : undefined, gate: g };
+      const state = g.status === 'passed' ? 'passed' : dateOk && prevOk ? 'open' : 'locked';
+      return { n: n as WeekInfo['n'], opens: new Date(open(n)).toISOString(), closes: new Date(close(n)).toISOString(), state, lockedBy: state === 'locked' ? (dateOk ? 'gate' : 'date') : undefined, gate: g, extended: !!rules.ext[n], missing: [] };
     });
 
     // tasks: this member's view of the current week
@@ -197,9 +208,10 @@ const mock: PortalClient = {
     const w = current ?? 0;
     const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
     const doneFor = (id: string, who: 'me' | 'other') => {
-      if (!previewing) return who === 'me' && ticks.has(id);
+      // sample teammates have no browser of their own, so their core tasks count as ticked (?behind=1 on the dev server unticks them)
+      if (!previewing) return who === 'me' ? ticks.has(id) : !q.get('behind') && content.weeks.some((x) => x.tasks.some((t) => t.id === id && t.kind === 'core'));
       if (who === 'me') return ticks.has(id) || (!!wk && hash(id) % 3 === 0);
-      return hash(id) % 3 !== 0;
+      return !q.get('behind') && (hash(id) % 3 !== 0 || content.weeks.some((x) => x.tasks.some((t) => t.id === id && t.kind === 'core')));
     };
     // preview mode treats passed weeks as fully done; otherwise a tick is whatever this member saved
     const allTasks = content.weeks.flatMap((x) => x.tasks.map((t) => ({
@@ -211,7 +223,6 @@ const mock: PortalClient = {
 
     const team: Team | null = hasTeam ? {
       name: MOCK_TEAM,
-      mentor: { name: 'Samia Karim', email: landing.contact },
       members: [
         { name: myRole === 'leaf' ? name : 'Nusrat Jahan', github: myRole === 'leaf' ? (reg?.github ?? 'octocat') : 'nusrat-j', role: 'leaf', you: myRole === 'leaf' },
         { name: myRole === 'root' ? name : 'Tahmid Rahman', github: myRole === 'root' ? (reg?.github ?? 'octocat') : 'tahmid-r', role: 'root', you: myRole === 'root' },
@@ -231,18 +242,24 @@ const mock: PortalClient = {
       }
     }
 
+    // every member's core tasks must be ticked, unless a mentor waived someone who left
+    const ids: Record<Role, string> = { leaf: 's1', root: 's2', vine: 's3' };
+    for (const week of weeks) {
+      if (!team) break;
+      const core = content.weeks[week.n - 1].tasks.filter((t) => t.kind === 'core');
+      const left = (role: string, mine: boolean) => core.filter((t) => t.role === role && !(previewing && week.n <= lastPassed) && !(mine ? ticks.has(t.id) || (week.n === w && doneFor(t.id, 'me')) : week.n === w ? doneFor(t.id, 'other') : ticks.has(t.id))).length;
+      week.missing = [{ who: 'Team Sync', count: left('team', true) }, ...team.members.filter((m) => !rules.waived.includes(ids[m.role])).map((m) => ({ who: m.you ? 'You' : m.name, count: left(m.role, m.you) }))].filter((x) => x.count);
+    }
+
     let note: MentorNote | null = null;
-    const cur = w ? gates[w - 1] : null;
-    // a real mentor answer (from /mentor) beats the sample notes
+    // the newest feedback a mentor wrote on any gate
     const answered = gates.map((g, i) => ({ g, week: i + 1 })).filter((x) => x.g.note && x.g.reviewedAt).sort((a, b) => b.g.reviewedAt!.localeCompare(a.g.reviewedAt!))[0];
     if (answered) note = { week: answered.week, mentor: answered.g.reviewer!, text: answered.g.note!, at: answered.g.reviewedAt!, verdict: answered.g.status === 'passed' ? 'passed' : 'needs-fixes' };
-    else if (cur && (cur.status === 'passed' || cur.status === 'needs-fixes')) note = { week: w, mentor: 'Samia Karim', text: NOTES[cur.status], at: new Date(now - 3 * 36e5).toISOString(), verdict: cur.status };
-    else if (gatesPassed > 0) note = { week: gatesPassed, mentor: 'Samia Karim', text: NOTES.passed, at: new Date(close(gatesPassed) - 1 * DAY).toISOString(), verdict: 'passed' };
 
     return {
       me: { name, first: name.split(' ')[0], role: myRole }, phase, now: new Date(now).toISOString(),
       dates: { teams: new Date(teamsAt).toISOString(), launch: new Date(launch).toISOString() },
-      gatesPassed, current, weeks, tasks, allTasks, stack: saved.stack ?? 'web-ai', progress, team, note,
+      gatesPassed, current, weeks, tasks, allTasks, stack: saved.stack ?? 'web-ai', progress, team, note, groupLink: MOCK_GROUP_LINK, out: rules.out ?? null,
     };
   },
 
@@ -261,8 +278,12 @@ const mock: PortalClient = {
 
   async submitGate(week, values) {
     await wait(900);
-    const gate: Gate = { status: 'in-review', values, sentAt: new Date().toISOString() };
-    const s = read();
+    const db = await this.getDashboard();
+    if (db.out) return { ok: false, message: 'Your team is disqualified. Talk to a mentor.' };
+    if (db.weeks[week - 1].missing.length) return { ok: false, message: 'Every core task has to be ticked before you send.' };
+    const s = read(), old = s.gates[week], now = new Date().toISOString();
+    // editing while a mentor is still looking keeps the 48-hour clock running
+    const gate: Gate = { status: 'in-review', values, sentAt: old?.status === 'in-review' ? old.sentAt : now, firstSentAt: old?.firstSentAt ?? old?.sentAt ?? now };
     write({ ...s, gates: { ...s.gates, [week]: gate } });
     return { ok: true, gate };
   },

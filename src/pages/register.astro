@@ -10,7 +10,7 @@ const openDay = day(d.launch.regOpen), closeDay = day(d.launch.regClose);
 const roles = [...d.roles.items.map((r) => ({ id: r.id, name: r.name, meta: r.metaphor })), { id: 'any', name: 'No preference', meta: '' }];
 const mail = `mailto:${d.contact}?subject=${encodeURIComponent('Praxis 1.0 registration')}`;
 // The script needs the copy for messages and the registration window.
-const client = { errors: t.errors, progress: t.progress, captions: t.captions, invalid: t.invalidSummary, invalidOne: t.invalidSummaryOne, serverError: t.serverError, submit: t.submit, submitting: t.submitting, preview: a.preview, open: d.launch.regOpen, close: d.launch.regClose, forceOpen: !!d.launch.forceOpen };
+const client = { errors: t.errors, progress: t.progress, captions: t.captions, invalid: t.invalidSummary, invalidOne: t.invalidSummaryOne, serverError: t.serverError, submit: t.submit, submitting: t.submitting, github: t.fields.github, preview: a.preview, open: d.launch.regOpen, close: d.launch.regClose, forceOpen: !!d.launch.forceOpen };
 ---
 <Auth title="Register | Praxis 1.0" description="Register for Praxis 1.0, the four-week online bootcamp by BUCC R&D." current="register" art="nest" stage={0} caption={t.captions[0]}>
   <div class="card" data-view="loading" aria-busy="true">
@@ -60,9 +60,9 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
     </div>
 
     <div class="formwrap">
-    <!-- sticky: one egg per finished part, the fourth is the chick. It stays on screen when the nest scene has scrolled away (phones). -->
+    <!-- sticky: one egg per finished part, sending hatches one. It stays on screen when the nest scene has scrolled away (phones). -->
     <div class="progress-row" data-progressbar>
-      <div class="eggs" aria-hidden="true"><span class="pe" style="--c:#CFE3B4;--d:#5E8A44"><svg viewBox="-22 -28 44 58"><path class="shell" d="M0-26C14-26 20-6 20 6C20 20 11 28 0 28C-11 28-20 20-20 6C-20-6-14-26 0-26Z"/><g class="dots" fill="var(--d)"><circle cx="-6" cy="-6" r="2.6"/><circle cx="7" cy="3" r="2.2"/><circle cx="-3" cy="12" r="2.8"/></g><path class="gloss" d="M-12-6C-11-16-6-22-2-24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span><span class="pe" style="--c:#EBD3A8;--d:#7A5634"><svg viewBox="-22 -28 44 58"><path class="shell" d="M0-26C14-26 20-6 20 6C20 20 11 28 0 28C-11 28-20 20-20 6C-20-6-14-26 0-26Z"/><g class="dots" fill="var(--d)"><circle cx="-5" cy="-8" r="2.6"/><circle cx="8" cy="1" r="2.2"/><circle cx="-2" cy="12" r="2.8"/></g><path class="gloss" d="M-12-6C-11-16-6-22-2-24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span><span class="pe" style="--c:#F4C3CC;--d:#A92D1D"><svg viewBox="-22 -28 44 58"><path class="shell" d="M0-26C14-26 20-6 20 6C20 20 11 28 0 28C-11 28-20 20-20 6C-20-6-14-26 0-26Z"/><g class="dots" fill="var(--d)"><circle cx="5" cy="-5" r="2.6"/><circle cx="-7" cy="4" r="2.2"/><circle cx="4" cy="12" r="2.8"/></g><path class="gloss" d="M-12-6C-11-16-6-22-2-24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span><span class="pe" style="--c:#F6C945"><svg viewBox="-22 -28 44 58"><circle class="shell" cx="0" cy="2" r="20"/><g class="dots"><circle cx="-7" cy="-1" r="2.8" fill="#17351F"/><circle cx="7" cy="-1" r="2.8" fill="#17351F"/><path d="M-5 6h10L0 14Z" fill="#F2A51F"/></g></svg></span></div>
+      <div class="eggs" aria-hidden="true"><span class="pe" style="--c:#CFE3B4;--d:#5E8A44"><svg viewBox="-22 -28 44 58"><path class="shell" d="M0-26C14-26 20-6 20 6C20 20 11 28 0 28C-11 28-20 20-20 6C-20-6-14-26 0-26Z"/><g class="dots" fill="var(--d)"><circle cx="-6" cy="-6" r="2.6"/><circle cx="7" cy="3" r="2.2"/><circle cx="-3" cy="12" r="2.8"/></g><path class="gloss" d="M-12-6C-11-16-6-22-2-24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span><span class="pe" style="--c:#EBD3A8;--d:#7A5634"><svg viewBox="-22 -28 44 58"><path class="shell" d="M0-26C14-26 20-6 20 6C20 20 11 28 0 28C-11 28-20 20-20 6C-20-6-14-26 0-26Z"/><g class="dots" fill="var(--d)"><circle cx="-5" cy="-8" r="2.6"/><circle cx="8" cy="1" r="2.2"/><circle cx="-2" cy="12" r="2.8"/></g><path class="gloss" d="M-12-6C-11-16-6-22-2-24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span><span class="pe" style="--c:#F4C3CC;--d:#A92D1D"><svg viewBox="-22 -28 44 58"><path class="shell" d="M0-26C14-26 20-6 20 6C20 20 11 28 0 28C-11 28-20 20-20 6C-20-6-14-26 0-26Z"/><g class="dots" fill="var(--d)"><circle cx="5" cy="-5" r="2.6"/><circle cx="-7" cy="4" r="2.2"/><circle cx="4" cy="12" r="2.8"/></g><path class="gloss" d="M-12-6C-11-16-6-22-2-24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></span></div>
       <p class="progress" role="status" data-progress>{t.progress.none}</p>
     </div>
 
@@ -79,7 +79,7 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
           <div class="field" data-field="studentId">
             <label class="lab" for="f-studentId">{t.fields.studentId.label}</label>
             <p class="hint" id="h-studentId">{t.fields.studentId.hint}</p>
-            <input class="input" id="f-studentId" name="studentId" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" required aria-describedby="h-studentId e-studentId" />
+            <input class="input" id="f-studentId" name="studentId" inputmode="numeric" maxlength="10" type="text" autocomplete="off" spellcheck="false" required aria-describedby="h-studentId e-studentId" />
             <p class="err" id="e-studentId" aria-live="polite"></p>
           </div>
           <div class="field" data-field="department">
@@ -101,6 +101,8 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
         <div class="field" data-field="github">
           <label class="lab" for="f-github">{t.fields.github.label}</label>
           <p class="hint" id="h-github">{t.fields.github.hint}</p>
+          <button class="btn-quiet" type="button" data-github><span data-label>{t.fields.github.connect}</span></button>
+          <p class="small" data-github-note role="status"></p>
           <input class="input" id="f-github" name="github" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required aria-describedby="h-github e-github" />
           <p class="err" id="e-github" aria-live="polite"></p>
         </div>
@@ -142,23 +144,6 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
         </fieldset>
       </fieldset>
 
-      <fieldset data-part="time">
-        <legend><svg class="mark" viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg>{t.parts.time}</legend>
-        <fieldset class="choices" data-field="slots" aria-describedby="h-slots e-slots">
-          <legend>{t.fields.slots.label}</legend>
-          <p class="hint" id="h-slots">{t.fields.slots.hint}</p>
-          <div class="chips">
-            {t.slots.map((s) => (
-              <label class="chip">
-                <input class="sr" type="checkbox" name="slots" value={s.value} />
-                <span class="box">{s.label}</span>
-              </label>
-            ))}
-          </div>
-          <p class="err" id="e-slots" aria-live="polite"></p>
-        </fieldset>
-      </fieldset>
-
       <fieldset data-part="send">
         <legend><svg class="mark" viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg>{t.parts.send}</legend>
         <div class="consent" data-field="consent">
@@ -197,11 +182,11 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
   import { auth, pathFor, type Registration, type RoleId } from '../lib/auth';
   import { $, $$, showView, setPlant, fill, reduced, wireGoogle, showPreviewNote, signOutAndGo, gustTitle } from '../scripts/auth-ui';
   import { go } from '../scripts/gust';
+  import { rules, cleanGithub } from '../lib/fields';
 
   const copy = JSON.parse(document.getElementById('reg-copy')!.textContent!);
   const form = $<HTMLFormElement>('#reg')!;
   const DRAFT = 'praxis.draft.v1';
-  const GH = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 
   showPreviewNote(copy.preview);
   wireGoogle();
@@ -209,24 +194,21 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
 
   /* ---------- values and rules ---------- */
   const text = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
-  const cleanGithub = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '').replace(/\/+$/, '');
   const radio = (n: string) => form.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)?.value ?? '';
-  const slots = () => $$<HTMLInputElement>('input[name="slots"]:checked', form).map((i) => i.value);
   const consent = () => (form.elements.namedItem('consent') as HTMLInputElement).checked;
 
   const valid: Record<string, () => boolean> = {
-    name: () => text('name').length >= 2,
-    studentId: () => /^[A-Za-z0-9-]{5,16}$/.test(text('studentId')),
-    department: () => text('department').length >= 2,
-    batch: () => text('batch').length >= 2,
-    github: () => GH.test(cleanGithub(text('github'))),
+    name: () => rules.name(text('name')),
+    studentId: () => rules.studentId(text('studentId')),
+    department: () => rules.department(text('department')),
+    batch: () => rules.batch(text('batch')),
+    github: () => rules.github(text('github')),
     role: () => !!radio('role'),
     skill: () => !!radio('skill'),
-    slots: () => slots().length > 0,
     consent: () => consent(),
   };
   const order = Object.keys(valid);
-  const parts: Record<string, string[]> = { about: ['name', 'studentId', 'department', 'batch'], build: ['github', 'role', 'skill'], time: ['slots'], send: ['consent'] };
+  const parts: Record<string, string[]> = { about: ['name', 'studentId', 'department', 'batch'], build: ['github', 'role', 'skill'], send: ['consent'] };
 
   /* ---------- errors ---------- */
   const wrap = (k: string) => form.querySelector<HTMLElement>(`[data-field="${k}"]`)!;
@@ -250,14 +232,14 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
       if (ok) done++;
     }
     $$('[data-progressbar] .pe').forEach((el, i) => el.classList.toggle('on', i < done));
-    $('[data-progress]')!.textContent = done === 4 ? copy.progress.all : done === 0 ? copy.progress.none : fill(copy.progress.some, { n: done });
+    $('[data-progress]')!.textContent = done === 3 ? copy.progress.all : done === 0 ? copy.progress.none : fill(copy.progress.some, { n: done });
     setPlant(done, copy.captions[done]);
   }
 
   /* ---------- draft: keep answers if the tab reloads ---------- */
   const saveDraft = () => {
     try {
-      sessionStorage.setItem(DRAFT, JSON.stringify({ name: text('name'), studentId: text('studentId'), department: text('department'), batch: text('batch'), github: text('github'), role: radio('role'), skill: radio('skill'), slots: slots() }));
+      sessionStorage.setItem(DRAFT, JSON.stringify({ name: text('name'), studentId: text('studentId'), department: text('department'), batch: text('batch'), github: text('github'), role: radio('role'), skill: radio('skill') }));
     } catch { /* storage blocked */ }
   };
   function restoreDraft(name: string) {
@@ -267,11 +249,31 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
     if (!text('name')) (form.elements.namedItem('name') as HTMLInputElement).value = name;
     if (d.role) form.querySelector<HTMLInputElement>(`input[name="role"][value="${d.role}"]`)!.checked = true;
     if (d.skill) form.querySelector<HTMLInputElement>(`input[name="skill"][value="${d.skill}"]`)!.checked = true;
-    (d.slots || []).forEach((v: string) => { const i = form.querySelector<HTMLInputElement>(`input[name="slots"][value="${v}"]`); if (i) i.checked = true; });
   }
 
   /* ---------- live behaviour ---------- */
   const touched = new Set<string>();
+
+  $<HTMLButtonElement>('[data-github]')!.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement, label = $('[data-label]', b)!, note = $('[data-github-note]')!;
+    const G = copy.github;
+    if (b.getAttribute('aria-busy') === 'true') return;
+    b.setAttribute('aria-busy', 'true');
+    label.textContent = G.connecting;
+    note.textContent = '';
+    try {
+      (form.elements.namedItem('github') as HTMLInputElement).value = await auth.connectGithub();
+      touched.add('github'); check('github'); progress(); saveDraft();
+      label.textContent = G.connected;
+      if (auth.mode === 'mock') note.textContent = G.preview;
+    } catch {
+      label.textContent = G.connect;
+      note.textContent = G.failed;
+    }
+    b.removeAttribute('aria-busy');
+  });
+  // typing a different name means the field no longer shows the connected account
+  $('#f-github')!.addEventListener('input', () => { $('[data-github] [data-label]')!.textContent = copy.github.connect; });
   form.addEventListener('input', (e) => {
     const k = (e.target as HTMLInputElement).closest('[data-field]')?.getAttribute('data-field');
     if (k && (touched.has(k) || document.getElementById(`e-${k}`)!.textContent)) check(k);
@@ -307,8 +309,8 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
     btn.setAttribute('aria-busy', 'true');
     $('[data-label]', btn)!.textContent = copy.submitting;
     const reg: Registration = {
-      name: text('name'), studentId: text('studentId').toUpperCase(), department: text('department'), batch: text('batch'),
-      github: cleanGithub(text('github')), role: radio('role') as RoleId, skill: Number(radio('skill')) as Registration['skill'], availability: slots(),
+      name: text('name'), studentId: text('studentId'), department: text('department'), batch: text('batch'),
+      github: cleanGithub(text('github')), role: radio('role') as RoleId, skill: Number(radio('skill')) as Registration['skill'],
     };
     try {
       const res = await auth.submitRegistration(reg);
@@ -341,7 +343,7 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
   }
 
   auth.getState().then((s) => {
-    if (s.status === 'pending' || s.status === 'not-listed' || s.status === 'approved') { const to = pathFor(s.status); return go(to, gustTitle(to), { replace: true }); }
+    if (s.status === 'pending' || s.status === 'declined' || s.status === 'not-listed' || s.status === 'approved') { const to = pathFor(s.status); return go(to, gustTitle(to), { replace: true }); }
     const w = windowState();
     if (w !== 'open') return showView(w);
     if (s.status === 'signed-out') return showView('signin');

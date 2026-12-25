@@ -14,6 +14,7 @@ const action = current === 'register' ? { label: 'Sign in', href: '/login' } : c
     </a>
     <nav class="links" aria-label="Main">
       {d.nav.map((l) => <a href={link(l.href)}>{l.label}</a>)}
+      <a href="/mentor" data-staff hidden>Mentor</a>
     </nav>
     {!current && <a class="shelter" data-cta data-gust-title="Join Praxis" data-nav href="#dates">Register</a>}
     {action && <a class="shelter" data-nav-action data-gust-title={action.href === '/login' ? 'Welcome back' : 'Join Praxis'} href={action.href}>{action.label}</a>}
@@ -21,9 +22,14 @@ const action = current === 'register' ? { label: 'Sign in', href: '/login' } : c
   </div>
   <nav id="drawer" class="drawer" aria-label="Mobile" hidden>
     {d.nav.map((l) => <a href={link(l.href)}>{l.label}</a>)}
+    <a href="/mentor" data-staff hidden>Mentor</a>
   </nav>
 </header>
 <script>
+  import { auth } from '../lib/auth';
+  auth.getState().then((s) => {
+    if (s.staff) document.querySelectorAll<HTMLElement>('.nav [data-staff]').forEach((a) => { a.hidden = false; });
+  }).catch(() => {});
   const b = document.querySelector<HTMLButtonElement>('.menu')!, m = document.getElementById('drawer')!;
   const set = (open: boolean) => { m.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Close' : 'Menu'; };
   b.addEventListener('click', () => set(m.hidden));

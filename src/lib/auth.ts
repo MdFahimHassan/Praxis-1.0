@@ -14,7 +14,8 @@
  *   { ok: false, field, message }. The register page shows it under that field.
  */
 
-export type Status = 'signed-out' | 'new' | 'pending' | 'not-listed' | 'approved';
+import landing from '../data/landing.json';
+export type Status = 'signed-out' | 'new' | 'pending' | 'declined' | 'not-listed' | 'approved';
 export type RoleId = 'leaf' | 'root' | 'vine' | 'any';
 
 export interface Profile { name: string; email: string }
@@ -27,7 +28,6 @@ export interface Registration {
   github: string;
   role: RoleId;
   skill: 1 | 2 | 3 | 4;
-  availability: string[];
 }
 
 export interface AuthState {
@@ -38,6 +38,8 @@ export interface AuthState {
   registration: Registration | null;
   /** set for mentors and admins only. The backend decides this, never the page. */
   staff?: Staff | null;
+  /** the mentor's message, when status is declined */
+  declineMessage?: string;
 }
 
 export type Staff = 'mentor' | 'admin';
@@ -48,10 +50,14 @@ export interface AuthClient {
   readonly mode: 'mock' | 'live';
   getState(): Promise<AuthState>;
   signInWithGoogle(returnTo: string): Promise<void>;
+  /** Links GitHub to the signed-in Google account and returns the username. GitHub is never a way to sign in.
+   *  A live client may leave the page here; the form keeps a draft and should fill the username on return. */
+  connectGithub(): Promise<string>;
   signOut(): Promise<void>;
   submitRegistration(r: Registration): Promise<SubmitResult>;
-  /** Account page: members may change their GitHub username and availability themselves. Everything else goes through an admin. */
-  updateRegistration(patch: Partial<Pick<Registration, 'github' | 'availability'>>): Promise<SubmitResult>;
+  /** Account page: GitHub can always change; name, department, batch, role and skill only until registration closes.
+   *  Email and university ID never change here. The backend must enforce all of this. */
+  updateRegistration(patch: Partial<Pick<Registration, 'name' | 'department' | 'batch' | 'role' | 'skill' | 'github'>>): Promise<SubmitResult>;
 }
 
 /** Where each status belongs. Approved goes to the dashboard once /dashboard exists. */
@@ -62,6 +68,7 @@ export function pathFor(status: Status, staff?: Staff | null): string {
     case 'signed-out': return '/login';
     case 'new': return '/register';
     case 'pending':
+    case 'declined':
     case 'not-listed': return '/waiting';
     case 'approved': return '/dashboard';
   }
@@ -70,7 +77,7 @@ export function pathFor(status: Status, staff?: Staff | null): string {
 /* ------------------------------------------------------------------ mock */
 
 const KEY = 'praxis.mock.v1';
-interface Saved { signedIn: boolean; registration: Registration | null; approved?: boolean; staff?: Staff | null }
+interface Saved { signedIn: boolean; registration: Registration | null; approved?: boolean; declined?: string; staff?: Staff | null }
 let memory: Saved = { signedIn: false, registration: null };
 
 function read(): Saved {
@@ -95,8 +102,8 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const MOCK_EMAIL = 'test.student@example.com';
 const fakeProfile: Profile = { name: 'Test Student', email: MOCK_EMAIL };
 const fakeReg: Registration = {
-  name: 'Test Student', studentId: 'TEST0001', department: 'CSE', batch: 'Spring 2025',
-  github: 'octocat', role: 'any', skill: 2, availability: ['weekend'],
+  name: 'Test Student', studentId: '00000001', department: 'CSE', batch: 'Spring 2025',
+  github: 'octocat', role: 'any', skill: 2,
 };
 
 async function mockState(): Promise<AuthState> {
@@ -111,6 +118,7 @@ async function mockState(): Promise<AuthState> {
   const s = read();
   if (!s.signedIn) return { status: 'signed-out', profile: null, registration: null };
   if (s.approved && s.registration) return { status: 'approved', profile: fakeProfile, registration: s.registration };
+  if (s.declined && s.registration) return { status: 'declined', profile: fakeProfile, registration: s.registration, declineMessage: s.declined };
   return { status: s.registration ? 'pending' : 'new', profile: fakeProfile, registration: s.registration };
 }
 
@@ -127,6 +135,10 @@ const mock: AuthClient = {
     return new Promise<void>(() => {}); // the page is leaving, like the real redirect
   },
 
+  async connectGithub() {
+    await wait(900);
+    return 'test-student'; // sample name: nothing is sent to GitHub in preview mode
+  },
   async signOut() {
     await wait(150);
     write({ signedIn: false, registration: null });
@@ -140,6 +152,7 @@ const mock: AuthClient = {
 
   async updateRegistration(patch) {
     await wait(500);
+    if (Date.now() > Date.parse(landing.launch.regClose) && Object.keys(patch).some((k) => k !== 'github')) return { ok: false, message: 'Registration has closed.' };
     write({ ...read(), registration: { ...fakeReg, ...(read().registration ?? {}), ...patch } });
     return { ok: true };
   },

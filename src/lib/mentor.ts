@@ -2,38 +2,57 @@
  * Data seam for /mentor. Today it is a MOCK kept in this browser; swap the last line for a real client.
  *
  * What the real backend MUST do (the page's own check is only for a friendly message, it protects nothing):
- * - refuse every call unless the signed-in user is a mentor or an admin (row-level security);
- * - give mentors only their assigned teams, and refuse review() for any other team;
- * - refuse the admin calls (approve, createTeam, updateTeam, replaceMember, disbandTeam, setUnlock, setWeekOpen) unless the user is an admin.
+ * - refuse every call unless the signed-in email is on the mentor list (row-level security);
+ * - limit feedback to 280 characters, and stop a mentor removing their own entry.
  */
-import { auth, MOCK_EMAIL, readMockAuth, writeMockAuth, type RoleId, type Staff } from './auth';
-import { MOCK_TEAM, readMockPortal, writeMockPortal, type Gate } from './portal';
+import { auth, MOCK_EMAIL, readMockAuth, writeMockAuth, type RoleId } from './auth';
+import { MOCK_TEAM, MOCK_GROUP_LINK, readMockPortal, writeMockPortal, type Gate } from './portal';
+import { HOURS_48, noRules, type TeamRules } from './rules';
 import d from '../data/dashboard.json';
 import landing from '../data/landing.json';
 
 export interface Person { id: string; name: string; role: RoleId; email?: string; studentId?: string; department?: string; batch?: string; github?: string }
-export interface MentorTeam { name: string; mentor: string; members: Person[]; gates: Gate[]; forced: number[] }
+export interface Applicant extends Person { declined?: string }
+export interface MentorTeam { name: string; members: Person[]; gates: Gate[]; rules?: TeamRules }
+/** one line of the R&D member list or of the mentor list */
+export interface Entry { id: string; name: string; email: string; studentId?: string }
+export type ListName = 'members' | 'mentors';
+export const FEEDBACK_MAX = 280;
 export interface MentorData {
-  me: { name: string; staff: Staff };
-  /** already filtered: a mentor gets assigned teams, an admin gets all */
+  me: { name: string; email: string };
+  /** every mentor sees every team */
   teams: MentorTeam[];
   /** ISO opening time of weeks 1 to 4 */
   unlock: string[];
-  /** admin only, empty for mentors */
-  applicants: Person[];
+  /** waiting and declined registrations */
+  applicants: Applicant[];
   unassigned: Person[];
-  mentors: string[];
+  members: Entry[];
+  mentors: Entry[];
+  groupLink: string;
 }
 export type Result = { ok: true } | { ok: false; message: string };
 export interface MentorClient {
   readonly mode: 'mock' | 'live';
   load(): Promise<MentorData>;
   review(team: string, week: number, verdict: 'passed' | 'needs-fixes', note: string): Promise<Result>;
-  approve(id: string, accept: boolean): Promise<Result>;
-  createTeam(name: string, mentor: string, memberIds: string[]): Promise<Result>;
-  setUnlock(dates: string[]): Promise<Result>;
-  setWeekOpen(team: string, week: number, open: boolean): Promise<Result>;
-  updateTeam(team: string, name: string, mentor: string): Promise<Result>;
+  /** change the feedback on a submission that was already reviewed */
+  setFeedback(team: string, week: number, note: string): Promise<Result>;
+  approve(id: string): Promise<Result>;
+  /** the applicant sees the message until the decline is undone */
+  decline(id: string, message: string): Promise<Result>;
+  undoDecline(id: string): Promise<Result>;
+  /** adds the entry when it has no id, otherwise edits it */
+  saveEntry(list: ListName, entry: Partial<Entry>): Promise<Result>;
+  removeEntry(list: ListName, id: string): Promise<Result>;
+  createTeam(name: string, memberIds: string[]): Promise<Result>;
+  /** stop (or start again) a member's core tasks blocking the team */
+  waive(team: string, memberId: string, on: boolean): Promise<Result>;
+  /** date is yyyy-mm-dd in Dhaka; the new deadline is the end of that day */
+  extend(team: string, week: number, date: string, reason: string): Promise<Result>;
+  disqualify(team: string, week: number, reason: string): Promise<Result>;
+  reinstate(team: string): Promise<Result>;
+  renameTeam(team: string, name: string): Promise<Result>;
   /** the member who leaves goes back to the unassigned list */
   replaceMember(team: string, outId: string, inId: string): Promise<Result>;
   /** removes the team and its gate history; members go back to the unassigned list */
@@ -42,17 +61,18 @@ export interface MentorClient {
 
 /* ------------------------------------------------------------------ mock */
 
-const KEY = 'praxis.mock.mentor.v2';
-const MENTORS = ['Samia Karim', 'Rafi Ahmed']; // the mock mentor you preview as is the first one
+const KEY = 'praxis.mock.mentor.v3';
 const SELF = 'this-browser';
 const DAY = 864e5;
+/** used until the signed-in email is added to the mentor list */
+const PREVIEW_NAME = 'Preview mentor';
 
 /** `linked` marks the team whose gates live in the student dashboard's store, so it survives a rename */
-interface Store { teams: (Omit<MentorTeam, 'forced'> & { linked?: boolean })[]; applicants: Person[]; unassigned: Person[] }
+interface Store { teams: (MentorTeam & { linked?: boolean })[]; applicants: Applicant[]; unassigned: Person[]; members: Entry[]; mentors: Entry[] }
 const p = (id: string, name: string, role: RoleId): Person => ({ id, name, role });
 /** made-up contact details for people who are not yet in a team */
 const detail = (id: string, name: string, role: RoleId, n: number): Person => ({
-  ...p(id, name, role), email: `${name.split(' ')[0].toLowerCase()}@example.com`, studentId: `TEST00${n}`,
+  ...p(id, name, role), email: `${name.split(' ')[0].toLowerCase()}@example.com`, studentId: `000000${n}`,
   department: 'CSE', batch: 'Spring 2025', github: 'octocat',
 });
 const none = (): Gate => ({ status: 'not-sent', values: {} });
@@ -62,11 +82,13 @@ const prs = (repo: string) => [1, 2, 3].map((n) => `https://github.com/${repo}/p
 function seed(): Store {
   const trio = (k: string, a: string, b: string, c: string) => [p(`${k}1`, a, 'leaf'), p(`${k}2`, b, 'root'), p(`${k}3`, c, 'vine')];
   return {
+    members: [],
+    mentors: [],
     teams: [
-      { name: MOCK_TEAM, linked: true, mentor: MENTORS[0], members: trio('s', 'Nusrat Jahan', 'Tahmid Rahman', 'Aritra Das'), gates: [none(), none(), none(), none()] },
-      { name: 'Team Palash', mentor: MENTORS[0], members: trio('p', 'Farhan Kabir', 'Maliha Noor', 'Sadia Islam'), gates: [sent({ live: 'https://palash.vercel.app', health: 'https://palash-api.onrender.com/health', prs: prs('team-palash/app'), pitch: 'Helps students split shared mess bills without arguments.' }), none(), none(), none()] },
-      { name: 'Team Jarul', mentor: MENTORS[0], members: trio('j', 'Rayan Chowdhury', 'Tasnim Alam', 'Imran Hossain'), gates: [none(), none(), none(), none()] },
-      { name: 'Team Krishnachura', mentor: MENTORS[1], members: trio('k', 'Anika Sultana', 'Sakib Hasan', 'Mehedi Karim'), gates: [{ status: 'passed', values: {} }, { status: 'needs-fixes', values: {}, note: 'The recording does not show the server reply.', reviewer: MENTORS[1], reviewedAt: new Date(Date.now() - DAY).toISOString() }, none(), none()] },
+      { name: MOCK_TEAM, linked: true, members: trio('s', 'Nusrat Jahan', 'Tahmid Rahman', 'Aritra Das'), gates: [none(), none(), none(), none()] },
+      { name: 'Team Palash', members: trio('p', 'Farhan Kabir', 'Maliha Noor', 'Sadia Islam'), gates: [sent({ live: 'https://palash.vercel.app', health: 'https://palash-api.onrender.com/health', prs: prs('team-palash/app'), pitch: 'Helps students split shared mess bills without arguments.' }), none(), none(), none()] },
+      { name: 'Team Jarul', members: trio('j', 'Rayan Chowdhury', 'Tasnim Alam', 'Imran Hossain'), gates: [none(), none(), none(), none()] },
+      { name: 'Team Krishnachura', members: trio('k', 'Anika Sultana', 'Sakib Hasan', 'Mehedi Karim'), gates: [{ status: 'passed', values: {} }, { status: 'needs-fixes', values: {}, note: 'The recording does not show the server reply.', reviewer: PREVIEW_NAME, reviewedAt: new Date(Date.now() - DAY).toISOString() }, none(), none()] },
     ],
     applicants: [detail('a1', 'Zarin Tasnim', 'leaf', 11), detail('a2', 'Nafis Iqbal', 'any', 12)],
     unassigned: [detail('u1', 'Lamia Haque', 'leaf', 21), detail('u2', 'Shafin Ahmed', 'root', 22), detail('u3', 'Orpa Saha', 'vine', 23)],
@@ -81,25 +103,29 @@ function read(): Store {
 function write(s: Store) { memory = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } }
 const wait = () => new Promise((r) => setTimeout(r, 200));
 
-const unlockDates = () => {
-  const saved = readMockPortal().unlock;
-  return [1, 2, 3, 4].map((n) => saved?.[n] ?? new Date(new Date(landing.launch.date).getTime() + (n - 1) * d.weekLengthDays * DAY).toISOString());
-};
+const unlockDates = () => [1, 2, 3, 4].map((n) => new Date(new Date(landing.launch.date).getTime() + (n - 1) * d.weekLengthDays * DAY).toISOString());
 const fail = (message: string): Result => ({ ok: false, message });
+function setRules(team: string, change: (r: TeamRules) => void, to = team) {
+  const portal = readMockPortal(), rules = { ...portal.rules }, r = rules[team] ?? noRules();
+  change(r);
+  delete rules[team];
+  rules[to] = r;
+  writeMockPortal({ ...portal, rules });
+}
 const OK: Result = { ok: true };
 
 async function who() {
   const s = await auth.getState();
   if (!s.staff) throw new Error('not allowed');
-  return { name: MENTORS[0], staff: s.staff };
+  const email = s.profile?.email ?? MOCK_EMAIL;
+  return { email, name: read().mentors.find((x) => x.email === email)?.name ?? PREVIEW_NAME };
 }
-async function adminOnly() { if ((await who()).staff !== 'admin') throw new Error('not allowed'); }
 
 /** This browser's student, if their form is waiting for an admin. */
-function selfApplicant(): Person[] {
+function selfApplicant(): Applicant[] {
   const a = readMockAuth();
   const r = a.registration;
-  return r && !a.approved ? [{ id: SELF, name: `${r.name} (this browser)`, role: r.role, email: MOCK_EMAIL, studentId: r.studentId, department: r.department, batch: r.batch, github: r.github }] : [];
+  return r && !a.approved ? [{ id: SELF, name: `${r.name} (this browser)`, role: r.role, email: MOCK_EMAIL, studentId: r.studentId, department: r.department, batch: r.batch, github: r.github, declined: a.declined }] : [];
 }
 
 const mock: MentorClient = {
@@ -107,20 +133,17 @@ const mock: MentorClient = {
 
   async load() {
     await wait();
-    const me = await who(), s = read(), portal = readMockPortal(), admin = me.staff === 'admin';
+    const me = await who(), s = read(), portal = readMockPortal();
     // Team Shimul is the student dashboard's team: its gates live in the portal store
-    const teams = s.teams.map((t) => ({
-      ...t,
-      gates: t.linked ? [1, 2, 3, 4].map((n) => portal.gates[n] ?? none()) : t.gates,
-      forced: portal.forced?.[t.name] ?? [],
-    })).filter((t) => admin || t.mentor === me.name);
-    return { me, teams, unlock: unlockDates(), applicants: admin ? [...selfApplicant(), ...s.applicants] : [], unassigned: admin ? s.unassigned : [], mentors: MENTORS };
+    const teams = s.teams.map((t) => ({ ...t, gates: t.linked ? [1, 2, 3, 4].map((n) => portal.gates[n] ?? none()) : t.gates, rules: portal.rules?.[t.name] ?? noRules() }));
+    return { me, teams, unlock: unlockDates(), applicants: [...selfApplicant(), ...s.applicants], unassigned: s.unassigned, members: s.members, mentors: s.mentors, groupLink: MOCK_GROUP_LINK };
   },
 
   async review(team, week, verdict, note) {
     await wait();
     const me = await who(), s = read(), t = s.teams.find((x) => x.name === team);
-    if (!t || (me.staff !== 'admin' && t.mentor !== me.name)) return fail('That team is not assigned to you.');
+    if (!t) return fail('That team no longer exists. Reload the page.');
+    if (note.trim().length > FEEDBACK_MAX) return fail(`Keep feedback to ${FEEDBACK_MAX} characters.`);
     if (verdict === 'needs-fixes' && !note.trim()) return fail('Write a note so the team knows what to fix.');
     const portal = readMockPortal();
     const gate = t.linked ? portal.gates[week] : t.gates[week - 1];
@@ -131,87 +154,159 @@ const mock: MentorClient = {
     return OK;
   },
 
-  async approve(id, accept) {
-    await wait(); await adminOnly();
+  async setFeedback(team, week, note) {
+    await wait();
+    const me = await who(), s = read(), t = s.teams.find((x) => x.name === team), portal = readMockPortal();
+    const gate = t?.linked ? portal.gates[week] : t?.gates[week - 1];
+    const clean = note.trim();
+    if (!t || !gate || !['passed', 'needs-fixes'].includes(gate.status)) return fail('This submission changed. Reload the page.');
+    if (clean.length > FEEDBACK_MAX) return fail(`Keep feedback to ${FEEDBACK_MAX} characters.`);
+    if (!clean && gate.status === 'needs-fixes') return fail('A submission sent back needs feedback.');
+    const next: Gate = { ...gate, note: clean || undefined, reviewer: me.name, reviewedAt: new Date().toISOString() };
+    if (t.linked) writeMockPortal({ ...portal, gates: { ...portal.gates, [week]: next } });
+    else { t.gates[week - 1] = next; write(s); }
+    return OK;
+  },
+
+  async approve(id) {
+    await wait(); await who();
     const s = read();
-    if (id === SELF) {
-      // declining leaves this browser's student waiting
-      if (accept) writeMockAuth({ ...readMockAuth(), approved: true });
-      return OK;
-    }
-    const person = s.applicants.find((x) => x.id === id);
+    if (id === SELF) { writeMockAuth({ ...readMockAuth(), approved: true, declined: undefined }); return OK; }
+    const person = s.applicants.find((x) => x.id === id && !x.declined);
     if (!person) return fail('That registration was already handled.');
-    s.applicants = s.applicants.filter((x) => x.id !== id);
-    if (accept) s.unassigned.push(person);
+    s.applicants = s.applicants.filter((x) => x !== person);
+    s.unassigned.push(person);
     write(s);
     return OK;
   },
 
-  async createTeam(name, mentor, ids) {
-    await wait(); await adminOnly();
+  async decline(id, message) {
+    await wait(); await who();
+    const clean = message.trim();
+    if (!clean) return fail('Write a message for the applicant.');
+    if (id === SELF) { writeMockAuth({ ...readMockAuth(), declined: clean }); return OK; }
+    const s = read(), person = s.applicants.find((x) => x.id === id && !x.declined);
+    if (!person) return fail('That registration was already handled.');
+    person.declined = clean;
+    write(s);
+    return OK;
+  },
+
+  async undoDecline(id) {
+    await wait(); await who();
+    if (id === SELF) { writeMockAuth({ ...readMockAuth(), declined: undefined }); return OK; }
+    const s = read(), person = s.applicants.find((x) => x.id === id);
+    if (!person) return fail('That registration no longer exists. Reload the page.');
+    delete person.declined;
+    write(s);
+    return OK;
+  },
+
+  async saveEntry(list, entry) {
+    await wait();
+    const me = await who(), s = read();
+    const name = entry.name?.trim() ?? '', email = entry.email?.trim().toLowerCase() ?? '', studentId = entry.studentId?.trim() || undefined;
+    if (name.length < 2) return fail('Enter a name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Enter a valid email address.');
+    if (s[list].some((x) => x.id !== entry.id && x.email === email)) return fail('That email is already on the list.');
+    const old = s[list].find((x) => x.id === entry.id);
+    if (entry.id && !old) return fail('That entry no longer exists. Reload the page.');
+    if (list === 'mentors' && old?.email === me.email && email !== me.email) return fail('You cannot change your own email.');
+    if (old) Object.assign(old, { name, email, studentId });
+    else s[list].push({ id: `e${Date.now()}`, name, email, studentId });
+    write(s);
+    return OK;
+  },
+
+  async removeEntry(list, id) {
+    await wait();
+    const me = await who(), s = read();
+    if (list === 'mentors' && s.mentors.find((x) => x.id === id)?.email === me.email) return fail('You cannot remove yourself.');
+    s[list] = s[list].filter((x) => x.id !== id);
+    write(s);
+    return OK;
+  },
+
+  async createTeam(name, ids) {
+    await wait(); await who();
     const s = read(), clean = name.trim();
     if (!clean) return fail('Give the team a name.');
     if (s.teams.some((t) => t.name.toLowerCase() === clean.toLowerCase())) return fail('A team with that name already exists.');
     const members = ids.map((id) => s.unassigned.find((x) => x.id === id)).filter((x): x is Person => !!x);
     if (members.length !== 3 || new Set(ids).size !== 3) return fail('Pick three different people.');
-    s.teams.push({ name: clean, mentor, members, gates: [none(), none(), none(), none()] });
+    s.teams.push({ name: clean, members, gates: [none(), none(), none(), none()] });
     s.unassigned = s.unassigned.filter((x) => !ids.includes(x.id));
     write(s);
     return OK;
   },
 
-  async setUnlock(dates) {
-    await wait(); await adminOnly();
-    const t = dates.map((x) => new Date(x).getTime());
-    if (t.length !== 4 || t.some(Number.isNaN)) return fail('Fill in all four dates.');
-    if (t.some((x, i) => i > 0 && x <= t[i - 1])) return fail('Each week must open after the one before it.');
-    writeMockPortal({ ...readMockPortal(), unlock: Object.fromEntries(t.map((x, i) => [i + 1, new Date(x).toISOString()])) });
+  async waive(team, memberId, on) {
+    await wait(); await who();
+    setRules(team, (r) => { r.waived = [...r.waived.filter((x) => x !== memberId), ...(on ? [memberId] : [])]; });
     return OK;
   },
 
-  async setWeekOpen(team, week, open) {
-    await wait(); await adminOnly();
-    const portal = readMockPortal(), list = new Set(portal.forced?.[team] ?? []);
-    if (open) list.add(week); else list.delete(week);
-    writeMockPortal({ ...portal, forced: { ...portal.forced, [team]: [...list].sort() } });
+  async extend(team, week, date, reason) {
+    await wait();
+    const me = await who(), clean = reason.trim(), until = new Date(`${date}T23:59:00+06:00`);
+    if (!clean) return fail('Record the reason.');
+    if (Number.isNaN(+until) || +until <= Date.now() || +until <= new Date(unlockDates()[week - 1]).getTime() + d.weekLengthDays * DAY) return fail('Pick a date after today and after the usual deadline.');
+    setRules(team, (r) => { r.ext[week] = { until: until.toISOString(), reason: clean, by: me.name, at: new Date().toISOString() }; });
     return OK;
   },
 
-  async updateTeam(team, name, mentorName) {
-    await wait(); await adminOnly();
+  async disqualify(team, week, reason) {
+    await wait();
+    const me = await who(), clean = reason.trim(), t = read().teams.find((x) => x.name === team);
+    if (!t) return fail('That team no longer exists. Reload the page.');
+    const gate = t.linked ? readMockPortal().gates[week] : t.gates[week - 1];
+    const ext = readMockPortal().rules?.[team]?.ext[week];
+    const deadline = ext ? +new Date(ext.until) : +new Date(unlockDates()[week - 1]) + d.weekLengthDays * DAY - 60_000;
+    if ((gate && gate.status !== 'not-sent') || Date.now() < deadline + HOURS_48) return fail('Only a team with nothing sent, 48 hours past the deadline, can be disqualified.');
+    if (!clean) return fail('Record the reason.');
+    setRules(team, (r) => { r.out = { reason: clean, by: me.name, at: new Date().toISOString() }; });
+    return OK;
+  },
+
+  async reinstate(team) {
+    await wait(); await who();
+    setRules(team, (r) => { delete r.out; });
+    return OK;
+  },
+
+  async renameTeam(team, name) {
+    await wait(); await who();
     const s = read(), t = s.teams.find((x) => x.name === team), clean = name.trim();
     if (!t) return fail('That team no longer exists. Reload the page.');
     if (!clean) return fail('Give the team a name.');
     if (s.teams.some((x) => x !== t && x.name.toLowerCase() === clean.toLowerCase())) return fail('A team with that name already exists.');
-    if (!MENTORS.includes(mentorName)) return fail('Pick a mentor.');
-    const portal = readMockPortal(), forced = { ...portal.forced };
-    if (clean !== team && forced[team]) { forced[clean] = forced[team]; delete forced[team]; writeMockPortal({ ...portal, forced }); }
-    t.name = clean; t.mentor = mentorName;
+    setRules(team, () => {}, clean);
+    t.name = clean;
     write(s);
     return OK;
   },
 
   async replaceMember(team, outId, inId) {
-    await wait(); await adminOnly();
+    await wait(); await who();
     const s = read(), t = s.teams.find((x) => x.name === team);
     const at = t ? t.members.findIndex((x) => x.id === outId) : -1;
     const next = s.unassigned.find((x) => x.id === inId);
     if (!t || at < 0 || !next) return fail('Pick who leaves and who joins.');
     s.unassigned = [...s.unassigned.filter((x) => x.id !== inId), t.members[at]];
     t.members = t.members.map((x, i) => (i === at ? next : x));
+    setRules(team, (r) => { r.waived = r.waived.filter((x) => x !== outId); });
     write(s);
     return OK;
   },
 
   async disbandTeam(team) {
-    await wait(); await adminOnly();
+    await wait(); await who();
     const s = read(), t = s.teams.find((x) => x.name === team);
     if (!t) return fail('That team no longer exists. Reload the page.');
     s.teams = s.teams.filter((x) => x !== t);
     s.unassigned.push(...t.members);
-    const portal = readMockPortal(), forced = { ...portal.forced };
-    delete forced[team];
-    writeMockPortal({ ...portal, forced, ...(t.linked ? { gates: {} } : {}) });
+    if (t.linked) writeMockPortal({ ...readMockPortal(), gates: {} });
+    setRules(team, (r) => Object.assign(r, noRules(), { out: undefined }));
     write(s);
     return OK;
   },

@@ -246,14 +246,3 @@
 .desk .sum dd a, .desk .sum dd span { overflow-wrap: anywhere; }
 .auth .desk .btn-quiet { min-height: 44px; padding: 8px 18px; }
 .auth .desk .btn-quiet.primary { background: var(--forest); border-color: var(--forest); color: var(--mist); }
-
-/* ---------- Shelter ---------- */
-.shelter-page { display: grid; gap: 18px; max-width: 760px; }
-.jump { display: flex; flex-wrap: wrap; gap: 8px; }
-.jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--leaf-pale); text-decoration: none; font-weight: 600; font-size: .97rem; }
-.shelter-page .card { scroll-margin-top: 92px; }
-.shelter-page summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-block: 10px; }
-.shelter-page details { border-top: 2px solid rgb(23 53 31 / .1); }
-.shelter-page ol, .shelter-page ul { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 6px; overflow-wrap: anywhere; }
-.shelter-page .ask { display: grid; gap: 10px; }
-.shelter-page textarea.input { resize: vertical; font-family: var(--body); line-height: 1.5; }

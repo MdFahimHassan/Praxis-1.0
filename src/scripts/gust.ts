@@ -40,7 +40,7 @@ export type Group = 'public' | 'auth' | 'portal';
 export const groupOf = (path: string): Group => {
   const p = path.replace(/\/+$/, '') || '/';
   if (/^\/(login|register|waiting)$/.test(p)) return 'auth';
-  if (/^\/(dashboard|account|help|journey|week|library|shelter|garden|mentor|demo-day)(\/|$)/.test(p)) return 'portal';
+  if (/^\/(dashboard|account|help|journey|week|library|garden|mentor|demo-day)(\/|$)/.test(p)) return 'portal';
   return 'public';
 };
 /** Gust only when the page crosses between public, auth and portal. Inside a group the page just loads. */

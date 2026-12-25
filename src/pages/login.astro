@@ -21,6 +21,8 @@ const mail = `mailto:${d.contact}?subject=${encodeURIComponent(t.mailSubject)}`;
     <div class="head">
       <GoogleButton label={t.button} next="/login" />
       <p class="alert" data-google-error role="alert" hidden></p>
+      <button class="btn-quiet" type="button" data-google data-next="/mentor" aria-describedby="h-mentor"><span data-label>{t.mentorButton}</span></button>
+      <p class="small" id="h-mentor">{t.mentorHint}</p>
       <p class="small">{t.notListed} <a class="link" href={mail}>{t.notListedLink}</a></p>
     </div>
     <p class="small">{t.newHere} <a class="link" href="/register" data-gust-title="Join Praxis">{t.newLink}</a></p>

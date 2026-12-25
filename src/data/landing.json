@@ -129,28 +129,25 @@
     ]
   },
   "how": {
-    "title": "Six hours a week. That's the whole ask.",
+    "title": "Each week, three steps.",
     "intro": "It is built to fit around classes, labs and quizzes.",
     "sprints": [
       {
-        "name": "Sprint one",
-        "hours": "2 hours",
+        "name": "Plan together",
         "text": "Sync with your team. Split the week's tasks by role and start."
       },
       {
-        "name": "Sprint two",
-        "hours": "2 hours",
+        "name": "Build your part",
         "text": "Build your part. One task card, one resource, no tab hoarding."
       },
       {
-        "name": "Sprint three",
-        "hours": "2 hours",
+        "name": "Connect and test",
         "text": "Connect the pieces, test them together and collect your proof."
       }
     ],
     "gate": {
       "name": "The weekly gate",
-      "text": "Submit your links. A mentor approves them or sends them back with a note. Pass, and your plant grows one stage."
+      "text": "Submit your links. A mentor clears them or asks for changes within 48 hours. A cleared gate makes a lotus bloom."
     },
     "safety": [
       {
@@ -162,14 +159,14 @@
       {
         "title": "Code broken?",
         "icon": "birdhouse",
-        "text": "The Shelter has fixes for the usual suspects: CORS, 404s, 500s, merge conflicts.",
-        "name": "The Shelter"
+        "text": "The group chat has a pinned file of fixes: CORS, 404s, 500s, merge conflicts.",
+        "name": "Pinned fixes"
       },
       {
         "title": "Properly stuck?",
         "icon": "bee",
-        "text": "Every team has a gardener, an R&D mentor who reviews your work and helps you unstick it.",
-        "name": "Your gardener"
+        "text": "R&D mentors review your work. Ask in the group chat and they will help you unstick it.",
+        "name": "Mentors"
       }
     ],
     "safetyTitle": "Behind, broken or stuck? You're covered."
@@ -222,7 +219,7 @@
       },
       {
         "q": "How much time does it take?",
-        "a": "About six hours a week for four weeks, split into three 2-hour sprints."
+        "a": "About 6 hours a week is usually enough. Take as long as you need."
       },
       {
         "q": "Do I need to bring a team?",
@@ -234,7 +231,11 @@
       },
       {
         "q": "What if I miss a week?",
-        "a": "Tell your mentor. Each week has a Cut Line to help you catch up, and admins can open the next week for a team that got blocked."
+        "a": "Say so in the group chat. Each week has a Cut Line to help you catch up."
+      },
+      {
+        "q": "What if we miss a gate deadline?",
+        "a": "You can still send it, marked Late. If nothing is sent 48 hours after the deadline and there is no valid reason, the team can be disqualified. Tell a mentor early."
       },
       {
         "q": "What do I walk away with?",
@@ -248,7 +249,7 @@
   },
   "contact": "rnd.bucc@gmail.com",
   "facts": [
-    "4 weeks online · 6 hours a week",
+    "4 weeks online",
     "For BUCC R&D members · beginners welcome"
   ],
   "dates": [
@@ -314,10 +315,6 @@
     [
       "A GitHub account",
       "Your commits show what you contributed."
-    ],
-    [
-      "6 hours a week",
-      "Three 2-hour sprints."
     ],
     [
       "Cost",

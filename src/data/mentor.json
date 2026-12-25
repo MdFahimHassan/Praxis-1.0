@@ -1,33 +1,57 @@
 {
-  "title": "Mentor desk",
-  "hello": "Signed in as {name} ({staff}).",
-  "loading": "Loading the mentor desk",
+  "title": "Mentor",
+  "hello": "Signed in as {name}.",
+  "loading": "Loading the mentor page",
   "tabs": {
-    "review": "Review queue",
-    "stuck": "Stuck or not sent",
-    "admin": "Admin"
+    "submissions": "Submissions",
+    "notSent": "Not sent",
+    "registrations": "Registrations",
+    "members": "Members",
+    "mentors": "Mentors",
+    "teams": "Teams"
   },
   "review": {
-    "empty": "Nothing to review. New gates show up here.",
+    "empty": "Nothing is waiting. New submissions show up here.",
     "sent": "Sent {date}",
-    "note": "Note to the team",
-    "noteHint": "Needed if you send it back.",
-    "approve": "Approve gate",
-    "back": "Send back",
-    "needNote": "Write a note so the team knows what to fix.",
-    "approved": "Approved {team}, week {week}.",
-    "returned": "Sent back to {team}, week {week}."
+    "note": "Feedback to the team",
+    "noteHint": "Up to 280 characters, shown with your name. Needed for Needs changes.",
+    "approve": "Clear",
+    "back": "Needs changes",
+    "needNote": "Write feedback so the team knows what to change.",
+    "approved": "Cleared {team}, week {week}.",
+    "returned": "Asked {team} for changes, week {week}.",
+    "editHint": "Up to 280 characters, shown with your name.",
+    "passed": "Cleared",
+    "sentBack": "Needs changes",
+    "by": "From {mentor}",
+    "details": "Links and feedback",
+    "save": "Save feedback",
+    "saved": "Feedback saved.",
+    "waiting": "Waiting {time}",
+    "late": "Late",
+    "out": "Disqualified"
   },
   "stuck": {
     "empty": "Every team has sent its current gate.",
-    "fixes": "Sent back, not resent",
-    "overdue": "Past the deadline",
-    "soon": "Closes within 2 days",
+    "fixes": "Needs changes, not resent",
+    "overdue": "Late: {time} past the deadline",
     "notSent": "Not submitted",
     "notOpen": "Week not open yet",
     "closes": "Gate closes {date}",
     "note": "Last note: {note}",
-    "email": "Members"
+    "email": "Members",
+    "over": "Over 48 hours late",
+    "extended": "{mentor}: {reason}",
+    "extend": "Record a reason and extend",
+    "until": "New deadline",
+    "reason": "Reason",
+    "saveExtend": "Extend deadline",
+    "extendSaved": "Deadline extended.",
+    "disqualify": "Disqualify team",
+    "disqualified": "Team disqualified.",
+    "outTitle": "Disqualified",
+    "reinstate": "Undo disqualification",
+    "reinstated": "Team reinstated."
   },
   "admin": {
     "registrations": "Registrations",
@@ -39,25 +63,10 @@
     "teams": "Create a team",
     "need": "You need three unassigned people to make a team.",
     "teamName": "Team name",
-    "mentor": "Mentor",
     "member": "Member {n}",
     "pick": "Choose a person",
     "create": "Create team",
     "created": "Team created.",
-    "dates": "Unlock dates",
-    "datesHint": "Dhaka time. Each gate closes 7 days after its week opens.",
-    "week": "Week {n} opens",
-    "saveDates": "Save dates",
-    "savedDates": "Dates saved.",
-    "manual": "Open a week by hand",
-    "manualHint": "For a blocked team. It ignores the date and the previous gate.",
-    "team": "Team",
-    "weekPick": "Week",
-    "open": "Open week",
-    "opened": "Week opened.",
-    "close": "Undo",
-    "closed": "Back to the normal schedule.",
-    "openList": "Opened by hand: week {week}, {team}",
     "email": "Email",
     "studentId": "University ID",
     "dept": "Department and batch",
@@ -74,14 +83,28 @@
     "noSpare": "Nobody is unassigned, so there is no one to swap in.",
     "disband": "Disband team",
     "disbanded": "Team disbanded.",
-    "confirmDisband": "Disband {team}? Its gate history is removed and the members become unassigned."
+    "confirmDisband": "Disband {team}? Its gate history is removed and the members become unassigned.",
+    "message": "Message for the applicant",
+    "declinedTitle": "Declined",
+    "undo": "Undo decline",
+    "undone": "Decline undone. The registration is waiting again.",
+    "name": "Name",
+    "remove": "Remove",
+    "removed": "Removed from the list.",
+    "entrySaved": "List saved.",
+    "confirmRemove": "Remove {name} from the list?",
+    "listCheck": "Member list",
+    "listed": "On the list",
+    "unlisted": "Not on the list",
+    "waive": "Waive core tasks (member left)",
+    "unwaive": "Undo waiver"
   },
   "blocked": {
-    "title": "This page is for mentors",
-    "text": "Your account does not have mentor access.",
-    "home": "Go to my dashboard",
-    "mentor": "Preview as mentor",
-    "admin": "Preview as admin"
+    "title": "This is not a mentor account",
+    "text": "Only listed mentors can open this page. Sign out to try another Google account.",
+    "home": "Go to my page",
+    "signOut": "Sign out",
+    "mentor": "Preview as mentor"
   },
   "error": {
     "title": "We could not load this page",
@@ -89,5 +112,17 @@
     "retry": "Try again",
     "action": "That did not save. Try again."
   },
-  "preview": "Preview mode: sample data, saved only in this browser."
+  "preview": "Preview mode: sample data, saved only in this browser.",
+  "lists": {
+    "members": {
+      "title": "Member list",
+      "add": "Add member",
+      "empty": "No members yet. Add the R&D members here."
+    },
+    "mentors": {
+      "title": "Mentors",
+      "add": "Add mentor",
+      "empty": "No mentors yet. Add them here."
+    }
+  }
 }
