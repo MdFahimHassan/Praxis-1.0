@@ -1,4 +1,4 @@
-// The root system under "Three of you. One plant.": tapered roots that fork and grow with scroll.
+// The root system under "Three roles. One plant.": tapered roots that fork and grow with scroll.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 

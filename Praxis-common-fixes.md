@@ -60,7 +60,8 @@ The build log says why. Scroll to the first error, not the last.
 
 ### The first request is very slow
 
-1. Some free servers sleep when unused. Open the /health link a minute before you demo.
+1. Free servers sleep after about 15 minutes with no visitors, and take about a minute to wake. Open the /health link a minute before you demo.
+2. A bot that only asks Telegram for messages gets no visitors, so it sleeps and stays silent. Use the webhook in the bot starter file.
 
 ## Teammate missing
 
@@ -70,7 +71,7 @@ Assume something came up, not that they quit.
 
 1. Send one friendly message that asks for a reply by a set day.
 2. No reply by then? Tell a mentor in the group chat. This is not reporting on anyone.
-3. Meanwhile, the two of you cover only the core tasks that block the gate.
+3. Meanwhile, the rest of the team covers only the core tasks that block the gate.
 4. Keep their branch. Do not rewrite their work unless the gate depends on it.
 
 ## How to ask in the group chat

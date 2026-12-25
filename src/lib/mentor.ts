@@ -3,11 +3,12 @@
  *
  * What the real backend MUST do (the page's own check is only for a friendly message, it protects nothing):
  * - refuse every call unless the signed-in email is on the mentor list (row-level security);
+ * - keep every team at 3 or 4 people, each with an assigned role (two may share one);
  * - limit feedback to 280 characters, and stop a mentor removing their own entry.
  */
 import { auth, MOCK_EMAIL, readMockAuth, writeMockAuth, type RoleId } from './auth';
-import { MOCK_TEAM, MOCK_GROUP_LINK, readMockPortal, writeMockPortal, type Gate } from './portal';
-import { HOURS_48, noRules, type TeamRules } from './rules';
+import { MOCK_TEAM, MOCK_GROUP_LINK, readMockPortal, writeMockPortal, type Gate, type Role } from './portal';
+import { HOURS_48, noRules, ROLES, TEAM_MAX, TEAM_MIN, type TeamRules } from './rules';
 import d from '../data/dashboard.json';
 import landing from '../data/landing.json';
 
@@ -45,7 +46,12 @@ export interface MentorClient {
   /** adds the entry when it has no id, otherwise edits it */
   saveEntry(list: ListName, entry: Partial<Entry>): Promise<Result>;
   removeEntry(list: ListName, id: string): Promise<Result>;
+  /** 3 or 4 people */
   createTeam(name: string, memberIds: string[]): Promise<Result>;
+  /** a fourth member for a team of 3 */
+  addMember(team: string, id: string): Promise<Result>;
+  /** the assigned role; two members may share one */
+  setRole(team: string, memberId: string, role: Role): Promise<Result>;
   /** stop (or start again) a member's core tasks blocking the team */
   waive(team: string, memberId: string, on: boolean): Promise<Result>;
   /** date is yyyy-mm-dd in Dhaka; the new deadline is the end of that day */
@@ -85,7 +91,7 @@ function seed(): Store {
     members: [],
     mentors: [],
     teams: [
-      { name: MOCK_TEAM, linked: true, members: trio('s', 'Nusrat Jahan', 'Tahmid Rahman', 'Aritra Das'), gates: [none(), none(), none(), none()] },
+      { name: MOCK_TEAM, linked: true, members: trio('s', 'Nusrat Jahan', 'Tahmid Rahman', 'Aritra Das').map((m, i) => ({ ...m, github: ['nusrat-j', 'tahmid-r', 'aritra-d'][i] })), gates: [none(), none(), none(), none()] },
       { name: 'Team Palash', members: trio('p', 'Farhan Kabir', 'Maliha Noor', 'Sadia Islam'), gates: [sent({ live: 'https://palash.vercel.app', health: 'https://palash-api.onrender.com/health', prs: prs('team-palash/app'), pitch: 'Helps students split shared mess bills without arguments.' }), none(), none(), none()] },
       { name: 'Team Jarul', members: trio('j', 'Rayan Chowdhury', 'Tasnim Alam', 'Imran Hossain'), gates: [none(), none(), none(), none()] },
       { name: 'Team Krishnachura', members: trio('k', 'Anika Sultana', 'Sakib Hasan', 'Mehedi Karim'), gates: [{ status: 'passed', values: {} }, { status: 'needs-fixes', values: {}, note: 'The recording does not show the server reply.', reviewer: PREVIEW_NAME, reviewedAt: new Date(Date.now() - DAY).toISOString() }, none(), none()] },
@@ -113,6 +119,14 @@ function setRules(team: string, change: (r: TeamRules) => void, to = team) {
   writeMockPortal({ ...portal, rules });
 }
 const OK: Result = { ok: true };
+/** someone with no preference gets the role the team has least of; a mentor can change it */
+const withRole = (team: Person[], x: Person): Person => (x.role !== 'any' ? x
+  : { ...x, role: [...ROLES].sort((a, b) => team.filter((m) => m.role === a).length - team.filter((m) => m.role === b).length)[0] });
+/** the dashboard reads its team from the portal store */
+function syncRoster(t: Store['teams'][number]) {
+  if (!t.linked) return;
+  writeMockPortal({ ...readMockPortal(), roster: t.members.map((m) => ({ id: m.id, name: m.name, github: m.github ?? 'octocat', role: m.role as Role })) });
+}
 
 async function who() {
   const s = await auth.getState();
@@ -232,10 +246,36 @@ const mock: MentorClient = {
     const s = read(), clean = name.trim();
     if (!clean) return fail('Give the team a name.');
     if (s.teams.some((t) => t.name.toLowerCase() === clean.toLowerCase())) return fail('A team with that name already exists.');
-    const members = ids.map((id) => s.unassigned.find((x) => x.id === id)).filter((x): x is Person => !!x);
-    if (members.length !== 3 || new Set(ids).size !== 3) return fail('Pick three different people.');
+    const picked = ids.filter(Boolean);
+    const people = picked.map((id) => s.unassigned.find((x) => x.id === id)).filter((x): x is Person => !!x);
+    if (people.length !== picked.length || new Set(picked).size !== picked.length || picked.length < TEAM_MIN || picked.length > TEAM_MAX) return fail('Pick three or four different people.');
+    // people with a preferred role are placed first, so "no preference" fills the gaps
+    const members = [...people].sort((a, b) => Number(a.role === 'any') - Number(b.role === 'any')).reduce<Person[]>((list, x) => [...list, withRole(list, x)], []);
     s.teams.push({ name: clean, members, gates: [none(), none(), none(), none()] });
-    s.unassigned = s.unassigned.filter((x) => !ids.includes(x.id));
+    s.unassigned = s.unassigned.filter((x) => !picked.includes(x.id));
+    write(s);
+    return OK;
+  },
+
+  async addMember(team, id) {
+    await wait(); await who();
+    const s = read(), t = s.teams.find((x) => x.name === team), next = s.unassigned.find((x) => x.id === id);
+    if (!t) return fail('That team no longer exists. Reload the page.');
+    if (!next) return fail('Pick who joins.');
+    if (t.members.length >= TEAM_MAX) return fail('That team already has four members.');
+    t.members = [...t.members, withRole(t.members, next)];
+    s.unassigned = s.unassigned.filter((x) => x !== next);
+    syncRoster(t);
+    write(s);
+    return OK;
+  },
+
+  async setRole(team, memberId, role) {
+    await wait(); await who();
+    const s = read(), t = s.teams.find((x) => x.name === team);
+    if (!t?.members.some((m) => m.id === memberId) || !ROLES.includes(role)) return fail('Pick a role.');
+    t.members = t.members.map((m) => (m.id === memberId ? { ...m, role } : m));
+    syncRoster(t);
     write(s);
     return OK;
   },
@@ -293,7 +333,8 @@ const mock: MentorClient = {
     const next = s.unassigned.find((x) => x.id === inId);
     if (!t || at < 0 || !next) return fail('Pick who leaves and who joins.');
     s.unassigned = [...s.unassigned.filter((x) => x.id !== inId), t.members[at]];
-    t.members = t.members.map((x, i) => (i === at ? next : x));
+    t.members = t.members.map((x, i) => (i === at ? withRole(t.members.filter((m) => m !== x), next) : x));
+    syncRoster(t);
     setRules(team, (r) => { r.waived = r.waived.filter((x) => x !== outId); });
     write(s);
     return OK;
@@ -305,7 +346,7 @@ const mock: MentorClient = {
     if (!t) return fail('That team no longer exists. Reload the page.');
     s.teams = s.teams.filter((x) => x !== t);
     s.unassigned.push(...t.members);
-    if (t.linked) writeMockPortal({ ...readMockPortal(), gates: {} });
+    if (t.linked) writeMockPortal({ ...readMockPortal(), gates: {}, roster: undefined });
     setRules(team, (r) => Object.assign(r, noRules(), { out: undefined }));
     write(s);
     return OK;

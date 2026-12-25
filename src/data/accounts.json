@@ -18,7 +18,7 @@
     "signinIntro": "Sign in with Google to start. The form takes about three minutes.",
     "title": "Register for Praxis 1.0",
     "required": "All fields are required.",
-    "intro": "Teams of three are balanced by role and skill, so honest answers help us build a good team.",
+    "intro": "Teams of 3 or 4 are balanced by role and skill, so honest answers help us build a good team.",
     "soon": {
       "title": "Registration opens on {open}",
       "text": "Come back then and plant your seed. Until then, the dates and the four-week plan are on the home page.",
@@ -172,7 +172,7 @@
       {
         "id": "team",
         "title": "Team announced",
-        "text": "Teams of three, balanced by role and skill."
+        "text": "Teams of 3 or 4, balanced by role and skill."
       },
       {
         "id": "week1",

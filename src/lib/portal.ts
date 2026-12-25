@@ -61,7 +61,9 @@ export interface Task {
   /** fields that replace the ones above for a given stack */
   byStack?: Partial<Record<Stack, Partial<Pick<Task, 'title' | 'why' | 'trap' | 'proof' | 'resource' | 'file'>>>>;
 }
-export interface Member { name: string; github: string; role: Role; you: boolean }
+/** one person in a team, as stored */
+export interface Slot { id: string; name: string; github: string; role: Role }
+export interface Member extends Slot { you: boolean }
 export interface Team {
   name: string;
   members: Member[];
@@ -121,6 +123,8 @@ interface Saved {
   ticks: string[];
   /** mentors' decisions per team name */
   rules?: Record<string, TeamRules>; gates: Record<number, Gate>; stack?: Stack;
+  /** set once a mentor changes the dashboard team's members or roles */
+  roster?: Slot[];
 }
 let memory: Saved = { ticks: [], gates: {} };
 function read(): Saved {
@@ -134,6 +138,11 @@ export const writeMockPortal = write;
 export const MOCK_TEAM = 'Team Shimul';
 /** Empty until the group exists. Do not put the real link here: this file is public. The backend should serve it. */
 export const MOCK_GROUP_LINK = '';
+const SAMPLE_ROSTER: Slot[] = [
+  { id: 's1', name: 'Nusrat Jahan', github: 'nusrat-j', role: 'leaf' },
+  { id: 's2', name: 'Tahmid Rahman', github: 'tahmid-r', role: 'root' },
+  { id: 's3', name: 'Aritra Das', github: 'aritra-d', role: 'vine' },
+];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const SAMPLE_VALUES: Record<number, Record<string, string>> = {
@@ -141,6 +150,12 @@ const SAMPLE_VALUES: Record<number, Record<string, string>> = {
   2: { recording: 'https://drive.google.com/file/d/example-loop-demo', prs: 'https://github.com/team-shimul/notes/pull/5\nhttps://github.com/team-shimul/notes/pull/6\nhttps://github.com/team-shimul/notes/pull/7' },
   3: { live: 'https://shimul-notes.vercel.app', deck: 'https://docs.google.com/presentation/d/example-deck', bugs: '2' },
   4: { live: 'https://shimul-notes.vercel.app', deck: 'https://docs.google.com/presentation/d/example-final', video: 'https://drive.google.com/file/d/example-backup', rehearsal: 'true' },
+};
+const SAMPLE_BOT = { bot: 'https://t.me/shimul_notes_bot', health: 'https://shimul-bot.onrender.com/health' };
+/** the sample links as this stack would have sent them */
+const sample = (n: number, stack?: Stack): Record<string, string> => {
+  const { live, ...rest } = SAMPLE_VALUES[n];
+  return stack === 'bot' && live ? { ...SAMPLE_BOT, ...rest } : SAMPLE_VALUES[n];
 };
 const NOTES: Record<string, string> = {
   passed: 'Clean deploy and a clear pitch sentence. Keep the pull requests small like this.',
@@ -152,15 +167,23 @@ const mock: PortalClient = {
 
   async getDashboard() {
     await wait(260);
-    // ?stage= / ?gate= / ?day= work on the dev server only
+    // ?stage= / ?gate= / ?day= / ?mix= work on the dev server only
     const q = new URLSearchParams(import.meta.env.DEV ? location.search : '');
     const stage = q.get('stage') || '';
     const forcedGate = (q.get('gate') || '') as GateStatus | '';
     const saved = read();
     const state = await auth.getState();
     const reg = state.registration;
-    const myRole: Role = reg && reg.role !== 'any' ? (reg.role as Exclude<RoleId, 'any'>) : 'leaf';
+    const wanted: Role = reg && reg.role !== 'any' ? (reg.role as Exclude<RoleId, 'any'>) : 'leaf';
     const name = reg?.name ?? state.profile?.name ?? 'Test Student';
+    // the signed-in student takes the place with their role; the assigned role wins over the preferred one
+    const roster = [...(saved.roster ?? SAMPLE_ROSTER)];
+    const at = Math.max(0, roster.findIndex((x) => x.role === wanted));
+    const myRole = roster[at].role;
+    // Preview: a fourth member, or a team of 3, where a teammate shares your role
+    const mix = q.get('mix');
+    if (mix === 'four' && roster.length === 3) roster.push({ id: 's4', name: 'Samira Khan', github: 'samira-k', role: myRole });
+    if (mix === 'shared' && roster.length === 3) roster[(at + 1) % 3] = { ...roster[(at + 1) % 3], role: myRole };
 
     const teamsAt = new Date(landing.dates.find((x) => x[1] === 'Teams announced')![3]).getTime();
     const open = (n: number) => new Date(landing.launch.date).getTime() + (n - 1) * d.weekLengthDays * DAY;
@@ -178,14 +201,14 @@ const mock: PortalClient = {
     const lastPassed = stage === 'done' ? 4 : wk ? +wk[1] - 1 : 0;
 
     const gates: Gate[] = [1, 2, 3, 4].map((n) => {
-      if (previewing && n <= lastPassed) return { status: 'passed', values: SAMPLE_VALUES[n], sentAt: new Date(close(n) - 2 * DAY).toISOString() };
+      if (previewing && n <= lastPassed) return { status: 'passed', values: sample(n, saved.stack), sentAt: new Date(close(n) - 2 * DAY).toISOString() };
       return saved.gates[n] ?? { status: 'not-sent', values: {} };
     });
     // Preview: force this week's status and give it sample links
     const asked = wk && forcedGate ? +wk[1] : 0;
     if (asked) {
       gates[asked - 1] = forcedGate === 'not-sent' ? { status: 'not-sent', values: saved.gates[asked]?.values ?? {} }
-        : { status: forcedGate || 'in-review', values: SAMPLE_VALUES[asked], sentAt: new Date(now - 6 * 36e5).toISOString(),
+        : { status: forcedGate || 'in-review', values: sample(asked, saved.stack), sentAt: new Date(now - 6 * 36e5).toISOString(),
           ...(NOTES[forcedGate] ? { note: NOTES[forcedGate], reviewer: 'Preview mentor', reviewedAt: new Date(now - 3 * 36e5).toISOString() } : {}) };
     }
 
@@ -223,12 +246,8 @@ const mock: PortalClient = {
 
     const team: Team | null = hasTeam ? {
       name: MOCK_TEAM,
-      members: [
-        { name: myRole === 'leaf' ? name : 'Nusrat Jahan', github: myRole === 'leaf' ? (reg?.github ?? 'octocat') : 'nusrat-j', role: 'leaf', you: myRole === 'leaf' },
-        { name: myRole === 'root' ? name : 'Tahmid Rahman', github: myRole === 'root' ? (reg?.github ?? 'octocat') : 'tahmid-r', role: 'root', you: myRole === 'root' },
-        { name: myRole === 'vine' ? name : 'Aritra Das', github: myRole === 'vine' ? (reg?.github ?? 'octocat') : 'aritra-d', role: 'vine', you: myRole === 'vine' },
-      ],
-      links: gatesPassed >= 1 || gates[0].status === 'in-review' ? { live: 'https://shimul-notes.vercel.app', repo: 'https://github.com/team-shimul/notes' } : {},
+      members: roster.map((x, i) => (i === at ? { ...x, name, github: reg?.github ?? 'octocat', you: true } : { ...x, you: false })),
+      links: gatesPassed >= 1 || gates[0].status === 'in-review' ? { live: saved.stack === 'bot' ? SAMPLE_BOT.bot : 'https://shimul-notes.vercel.app', repo: 'https://github.com/team-shimul/notes' } : {},
     } : null;
 
     const progress: ProgressRow[] = [];
@@ -243,12 +262,11 @@ const mock: PortalClient = {
     }
 
     // every member's core tasks must be ticked, unless a mentor waived someone who left
-    const ids: Record<Role, string> = { leaf: 's1', root: 's2', vine: 's3' };
     for (const week of weeks) {
       if (!team) break;
       const core = content.weeks[week.n - 1].tasks.filter((t) => t.kind === 'core');
       const left = (role: string, mine: boolean) => core.filter((t) => t.role === role && !(previewing && week.n <= lastPassed) && !(mine ? ticks.has(t.id) || (week.n === w && doneFor(t.id, 'me')) : week.n === w ? doneFor(t.id, 'other') : ticks.has(t.id))).length;
-      week.missing = [{ who: 'Team Sync', count: left('team', true) }, ...team.members.filter((m) => !rules.waived.includes(ids[m.role])).map((m) => ({ who: m.you ? 'You' : m.name, count: left(m.role, m.you) }))].filter((x) => x.count);
+      week.missing = [{ who: 'Team Sync', count: left('team', true) }, ...team.members.filter((m) => !rules.waived.includes(m.id)).map((m) => ({ who: m.you ? 'You' : m.name, count: left(m.role, m.you) }))].filter((x) => x.count);
     }
 
     let note: MentorNote | null = null;

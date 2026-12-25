@@ -2,7 +2,7 @@
 
 **Learn it. Build it. Ship it.**
 
-The web portal for Praxis 1.0, a four-week online bootcamp by BUCC R&D in which teams of three beginners take one idea to a live product.
+The web portal for Praxis 1.0, a four-week online bootcamp by BUCC R&D in which teams of 3 or 4 beginners take one idea to a live product.
 
 **Live site:** https://bucc-praxis-1.vercel.app
 

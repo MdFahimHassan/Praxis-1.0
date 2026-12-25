@@ -35,25 +35,40 @@ const SPOTS: Record<TaskRole, [number, number][]> = {
   team: [[128, 66], [180, 92], [232, 66]],
 };
 const LOTUS: [number, number][] = [[150, 140], [212, 148], [160, 192], [210, 198]];
+// when two people share a role, each gets their own pads: six smaller ones in the same patch
+const PAIR: Partial<Record<TaskRole, [number, number][]>> = {
+  leaf: [[58, 108], [102, 130], [60, 160], [104, 180], [58, 208], [100, 228]],
+  root: [[112, 232], [140, 252], [164, 230], [196, 252], [220, 230], [250, 248]],
+  vine: [[302, 108], [258, 130], [300, 160], [256, 180], [302, 208], [260, 228]],
+};
 const open = new Set<string>();
 
 /** One pad per task this week, open once ticked. One lotus per passed gate, kept for good. */
 export function pond(db: Dashboard) {
   const first = open.size === 0;
-  $('[data-pads]')!.innerHTML = db.progress.flatMap((r) => SPOTS[r.role].slice(0, r.total).map(([x, y], i) => {
-    const id = `${r.role}${i}`, done = i < r.done;
-    const fresh = done && !open.has(id);
-    done ? open.add(id) : open.delete(id);
-    return `<g transform="translate(${x} ${y}) scale(.95 .8) rotate(${(x * 7 + y * 3) % 360})"><g class="bob" style="--b:${-((x + y) % 50) / 10}s">${done ? '<circle class="lap" r="31"/>' : ''}<g class="pad ${r.role}${done ? ' on' : ''}${fresh ? ' fresh' : ''}" style="--d:${first ? i * .15 : 0}s"><use href="#pd-${done ? 'pad' : 'ghost'}"/></g></g></g>`;
-  })).join('');
+  $('[data-pads]')!.innerHTML = (['leaf', 'root', 'vine', 'team'] as TaskRole[]).flatMap((role) => {
+    const rows = db.progress.filter((r) => r.role === role);
+    // three or more on one role is unusual: they then share three pads, opened by the team's average
+    if (rows.length > 2) rows.splice(0, rows.length, { ...rows[0], done: Math.floor(rows.reduce((s, r) => s + r.done, 0) / rows.length) });
+    const pair = rows.length > 1;
+    const spots = (pair && PAIR[role]) || SPOTS[role];
+    const pads = rows.flatMap((r, who) => Array.from({ length: r.total }, (_, i) => ({ id: `${role}${who}-${i}`, done: i < r.done })));
+    return pads.slice(0, spots.length).map(({ id, done }, i) => {
+      const [x, y] = spots[i];
+      const fresh = done && !open.has(id);
+      done ? open.add(id) : open.delete(id);
+      return `<g transform="translate(${x} ${y}) scale(${pair ? '.7 .6' : '.95 .8'}) rotate(${(x * 7 + y * 3) % 360})"><g class="bob" style="--b:${-((x + y) % 50) / 10}s">${done ? '<circle class="lap" r="31"/>' : ''}<g class="pad ${role}${done ? ' on' : ''}${fresh ? ' fresh' : ''}" style="--d:${first ? i * .15 : 0}s"><use href="#pd-${done ? 'pad' : 'ghost'}"/></g></g></g>`;
+    });
+  }).join('');
   $('[data-lotuses]')!.innerHTML = LOTUS.slice(0, db.gatesPassed).map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="lotus" style="--d:${.5 + i * .25}s"><use href="#pd-lotus"/></g></g>`).join('');
 
   const items = (['leaf', 'root', 'vine', 'team'] as TaskRole[]).map((role) => {
-    const row = db.progress.find((r) => r.role === role);
+    const rows = db.progress.filter((r) => r.role === role);
+    const row = rows.length ? { you: rows.some((r) => r.you), done: rows.reduce((s, r) => s + r.done, 0), total: rows.reduce((s, r) => s + r.total, 0) } : null;
     const li = document.createElement('li');
     li.className = `${role}${row?.you ? ' you' : ''}`;
-    const who = role === 'team' ? 'all' : row?.you ? d.team.you : row?.member?.split(' ')[0] ?? '';
-    for (const [tag, text] of [['b', d.roles[role].metaphor], ['span', who], ['span', row ? fill(d.progress.of, { done: row.done, total: row.total }) : d.plot.waiting]]) li.appendChild(document.createElement(tag)).textContent = text;
+    const who = role === 'team' ? 'all' : rows.map((r) => (r.you ? d.team.you : r.member?.split(' ')[0] ?? '')).join(' + ');
+    for (const [tag, text] of [['b', d.roles[role].metaphor], ['span', who], ['span', row ? fill(d.progress.of, { done: row.done, total: row.total }) : db.progress.length ? d.plot.nobody : d.plot.waiting]]) li.appendChild(document.createElement(tag)).textContent = text;
     return li;
   });
   $('[data-plot-key]')!.replaceChildren(...items);

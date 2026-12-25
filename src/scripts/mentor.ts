@@ -4,7 +4,8 @@ import d from '../data/dashboard.json';
 import { auth, pathFor, previewStaff, type Staff } from '../lib/auth';
 import { mentor, FEEDBACK_MAX, type Entry, type ListName, type MentorData, type MentorTeam, type Result } from '../lib/mentor';
 import { $, $$, fill, showView, showPreviewNote, signOutAndGo, groupButton } from './auth-ui';
-import { HOURS_48, isLate, waited } from '../lib/rules';
+import { HOURS_48, isLate, proofsFor, ROLES, splitTeams, TEAM_MAX, TEAM_MIN, waited } from '../lib/rules';
+import type { Role } from '../lib/portal';
 
 type Tab = keyof typeof t.tabs;
 let db: MentorData;
@@ -27,7 +28,6 @@ const deadline = (team: MentorTeam, week: number) => {
 const pill = (text: string, bad = true) => `<span class="pill ${bad ? 's-needs-fixes' : 's-not-sent'}">${esc(text)}</span>`;
 const members = (team: MentorTeam) => team.members.map((m) => m.name).join(', ');
 const roleName = (r: string) => (d.roles as Record<string, { name: string }>)[r]?.name ?? 'Any role';
-const proofs = d.gate.proofs as Record<string, { id: string; label: string }[]>;
 /** first gate not passed, or 0 when all four are */
 const currentWeek = (team: MentorTeam) => team.gates.findIndex((g) => g.status !== 'passed') + 1;
 const all = () => db.teams.flatMap((team) => team.gates.map((gate, i) => ({ team, gate, week: i + 1 })));
@@ -41,7 +41,7 @@ const value = (v: string) => v.split('\n').map((line) => (/^https:\/\//i.test(li
   ? `<a href="${esc(line)}" target="_blank" rel="noopener noreferrer">${esc(line.replace(/^https:\/\//i, ''))}<span class="vh"> (opens in a new tab)</span></a>`
   : `<span>${esc(line === 'true' ? 'Yes' : line)}</span>`)).join('');
 
-const proofList = (week: number, values: Record<string, string>) => `<dl class="sum">${proofs[week].map((p) => `<div><dt>${esc(p.label)}</dt><dd>${value(values[p.id] ?? '')}</dd></div>`).join('')}</dl>`;
+const proofList = (week: number, values: Record<string, string>) => `<dl class="sum">${proofsFor(week, 'bot' in values).map((p) => `<div><dt>${esc(p.label)}</dt><dd>${value(values[p.id] ?? '')}</dd></div>`).join('')}</dl>`;
 const noteBox = (id: string, key: string, label: string, hint: string, saved = '') => `<div class="field"><label class="lab" for="${id}">${esc(label)}</label><p class="hint" id="h-${id}">${esc(hint)}</p><textarea class="input" id="${id}" name="note" rows="3" maxlength="${FEEDBACK_MAX}" aria-describedby="h-${id}">${esc(drafts.get(key) ?? saved)}</textarea><p class="err" aria-live="polite"></p></div>`;
 
 function submissionsView() {
@@ -136,16 +136,33 @@ function listView(list: ListName) {
       ${list === 'mentors' && e.email === db.me.email ? '' : `<div class="row"><button class="textbtn" type="button" data-remove="${esc(e.id)}" data-list="${list}" data-name="${esc(e.name)}">${esc(A.remove)}<span class="vh"> ${esc(e.name)}</span></button></div>`}</details></li>`).join('')}</ul>` : `<p class="sub">${esc(C.empty)}</p>`}</section>`;
 }
 
+/** what the unassigned people make, in words */
+function splitHint(n: number) {
+  const A = t.admin, { threes, fours, over } = splitTeams(n);
+  if (!n) return '';
+  const made = [threes && fill(A.threes, { n: threes }), fours && fill(A.fours, { n: fours })].filter(Boolean).join(A.and);
+  const rest = over ? fill(made ? A.restToo : A.rest, { n: over }) : '';
+  return `<p class="sub">${esc([made && fill(A.split, { n, made }), rest].filter(Boolean).join(' '))}</p>`;
+}
+const uncovered = (team: MentorTeam) => ROLES.filter((r) => !team.members.some((m) => m.role === r));
+
 function teamsView() {
   const A = t.admin;
   const people = db.unassigned.map((p): [string, string] => [p.id, `${p.name} (${roleName(p.role)})`]);
   const current = db.teams.map((team, i) => `<details data-team-edit="${esc(team.name)}"${openTeams.has(team.name) ? ' open' : ''}>
-    <summary><b>${esc(team.name)}</b> ${team.rules?.out ? pill(t.review.out) : ''}</summary>
+    <summary><b>${esc(team.name)}</b> <span class="sub">${esc(fill(A.size, { n: team.members.length }))}</span> ${team.rules?.out ? pill(t.review.out) : ''}</summary>
+    ${uncovered(team).map((r) => `<p class="alert">${esc(fill(A.noRole, { role: roleName(r) }))}</p>`).join('')}
     <ul class="rows">${team.members.map((m) => `<li><b>${esc(m.name)}</b> <span class="sub">${esc([roleName(m.role), m.email, m.studentId].filter(Boolean).join(' · '))}</span>
+      <form data-role-form="${esc(team.name)}" data-member="${esc(m.id)}" novalidate>
+        ${field(`rl-${i}-${esc(m.id)}`, fill(A.roleOf, { name: m.name }), `<select class="input" id="rl-${i}-${esc(m.id)}" name="role">${ROLES.map((r) => `<option value="${r}"${m.role === r ? ' selected' : ''}>${esc(roleName(r))}</option>`).join('')}</select>`)}
+        <div class="row"><button class="btn-quiet" type="submit">${esc(A.setRole)}<span class="vh"> ${esc(m.name)}</span></button></div></form>
       <div class="row"><button class="textbtn" type="button" data-waive="${esc(m.id)}" data-team="${esc(team.name)}" data-on="${team.rules?.waived.includes(m.id) ? '' : '1'}">${esc(team.rules?.waived.includes(m.id) ? A.unwaive : A.waive)}<span class="vh"> ${esc(m.name)}</span></button></div></li>`).join('')}</ul>
     <form data-edit-form="${esc(team.name)}" novalidate>
       ${field(`ed-name-${i}`, A.teamName, `<input class="input" id="ed-name-${i}" name="name" maxlength="40" autocomplete="off" value="${esc(team.name)}">`)}
       <div class="row"><button class="btn-quiet primary" type="submit">${esc(A.save)}</button></div></form>
+    ${people.length && team.members.length < TEAM_MAX ? `<form data-add-form="${esc(team.name)}" novalidate>
+      ${field(`ad-${i}`, A.fourth, `<select class="input" id="ad-${i}" name="id">${options(people, A.pick)}</select>`)}
+      <div class="row"><button class="btn-quiet" type="submit">${esc(A.addMember)}</button></div></form>` : ''}
     ${people.length ? `<form data-swap-form="${esc(team.name)}" novalidate>
       ${field(`sw-out-${i}`, A.leaves, `<select class="input" id="sw-out-${i}" name="out">${options(team.members.map((m) => [m.id, m.name]), A.pick)}</select>`)}
       ${field(`sw-in-${i}`, A.joins, `<select class="input" id="sw-in-${i}" name="in">${options(people, A.pick)}</select>`)}
@@ -153,9 +170,10 @@ function teamsView() {
     <div class="row"><button class="textbtn" type="button" data-disband="${esc(team.name)}">${esc(A.disband)}<span class="vh"> ${esc(team.name)}</span></button></div>
   </details>`).join('');
   return `<section class="card"><h2>${esc(A.teams)}</h2>
-      ${people.length < 3 ? `<p class="sub">${esc(A.need)}</p>` : `<form data-team-form novalidate>
+      ${splitHint(people.length)}
+      ${people.length < TEAM_MIN ? `<p class="sub">${esc(A.need)}</p>` : `<form data-team-form novalidate>
         ${field('tm-name', A.teamName, '<input class="input" id="tm-name" name="name" maxlength="40" autocomplete="off">')}
-        ${[1, 2, 3].map((n) => field(`tm-${n}`, fill(A.member, { n }), `<select class="input" id="tm-${n}" name="m${n}">${options(people, A.pick)}</select>`)).join('')}
+        ${[1, 2, 3, 4].slice(0, Math.min(people.length, TEAM_MAX)).map((n) => field(`tm-${n}`, fill(n > TEAM_MIN ? A.memberOptional : A.member, { n }), `<select class="input" id="tm-${n}" name="m${n}">${options(people, n > TEAM_MIN ? A.nobody : A.pick)}</select>`)).join('')}
         <div class="row"><button class="btn-quiet primary" type="submit">${esc(A.create)}</button></div></form>`}
     </section>
     <section class="card"><h2>${esc(A.current)}</h2>${current || `<p class="sub">${esc(A.noTeams)}</p>`}</section>`;
@@ -224,7 +242,9 @@ document.addEventListener('submit', async (e) => {
     act(() => mentor.renameTeam(old, next), t.admin.saved);
   }
   if (form.dataset.swapForm) act(() => mentor.replaceMember(form.dataset.swapForm!, get('out'), get('in')), t.admin.replaced);
-  if (form.matches('[data-team-form]')) act(() => mentor.createTeam(get('name'), [get('m1'), get('m2'), get('m3')]), t.admin.created);
+  if (form.matches('[data-team-form]')) act(() => mentor.createTeam(get('name'), [get('m1'), get('m2'), get('m3'), get('m4')]), t.admin.created);
+  if (form.dataset.addForm) act(() => mentor.addMember(form.dataset.addForm!, get('id')), t.admin.added);
+  if (form.dataset.roleForm) act(() => mentor.setRole(form.dataset.roleForm!, form.dataset.member!, get('role') as Role), t.admin.saved);
   if (form.dataset.feedback) {
     const key = form.dataset.feedback, [team, week] = key.split('|');
     if (await act(() => mentor.setFeedback(team, Number(week), get('note')), t.review.saved)) drafts.delete(key);

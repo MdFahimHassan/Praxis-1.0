@@ -88,7 +88,7 @@
   },
   "bot": {
    "name": "bot.js",
-   "body": "// Node 18+. Run: BOT_TOKEN=your-token node bot.js\nconst api = `https://api.telegram.org/bot${process.env.BOT_TOKEN}`;\nlet offset = 0;\n\nasync function poll() {\n  const res = await fetch(`${api}/getUpdates?timeout=30&offset=${offset}`);\n  const { result = [] } = await res.json();\n  for (const u of result) {\n    offset = u.update_id + 1;\n    if (!u.message?.text) continue;\n    await fetch(`${api}/sendMessage`, {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ chat_id: u.message.chat.id, text: `You sent: ${u.message.text}` }),\n    });\n  }\n}\n\n(async () => { for (;;) await poll().catch(console.error); })();\n"
+   "body": "// Node 18+. Needs no packages.\n// On your laptop:  BOT_TOKEN=your-test-token node bot.js\n// On Render:       run \"npm init -y\" once and commit package.json. Create a free Web Service,\n//                  Build Command \"npm install\", Start Command \"node bot.js\", add BOT_TOKEN.\n// A free service sleeps after about 15 quiet minutes. Telegram calling the webhook wakes it,\n// so the first reply can take about a minute. Use a second bot (from BotFather) for your laptop.\nconst http = require('node:http');\nconst { createHash } = require('node:crypto');\n\nconst TOKEN = process.env.BOT_TOKEN;\nif (!TOKEN) throw new Error('Set BOT_TOKEN first.');\nconst PUBLIC_URL = process.env.RENDER_EXTERNAL_URL; // Render sets this for you\nconst SECRET = createHash('sha256').update(TOKEN).digest('hex'); // proves a call came from Telegram\n\nasync function telegram(method, body) {\n  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n  const data = await res.json();\n  if (!data.ok) throw new Error(`${method}: ${data.description}`);\n  return data.result;\n}\n\n// your bot's behaviour goes here\nasync function handle(update) {\n  const message = update.message;\n  if (!message?.text) return;\n  await telegram('sendMessage', { chat_id: message.chat.id, text: `You sent: ${message.text}` });\n}\n\nconst server = http.createServer(async (req, res) => {\n  if (req.method === 'GET' && req.url === '/health') {\n    res.writeHead(200, { 'Content-Type': 'application/json' });\n    return res.end('{\"ok\":true}');\n  }\n  if (req.method !== 'POST' || req.url !== '/telegram' || req.headers['x-telegram-bot-api-secret-token'] !== SECRET) {\n    res.writeHead(404);\n    return res.end();\n  }\n  try {\n    let body = '';\n    for await (const chunk of req) body += chunk;\n    await handle(JSON.parse(body));\n  } catch (err) {\n    console.error(err.message);\n  }\n  res.end(); // always answer, or Telegram keeps sending the same message\n});\n\n// on your laptop there is no public address, so ask Telegram for messages instead\nasync function poll() {\n  let offset = 0;\n  for (;;) {\n    try {\n      for (const update of await telegram('getUpdates', { timeout: 30, offset })) {\n        offset = update.update_id + 1;\n        await handle(update);\n      }\n    } catch (err) {\n      console.error(err.message);\n      await new Promise((done) => setTimeout(done, 5000));\n    }\n  }\n}\n\nserver.listen(process.env.PORT || 3000, () => {\n  console.log('Bot running');\n  if (!PUBLIC_URL) return poll();\n  telegram('setWebhook', { url: `${PUBLIC_URL}/telegram`, secret_token: SECRET }).catch((err) => {\n    console.error(err.message);\n    process.exit(1);\n  });\n});\n"
   },
   "env": {
    "name": "env.example",
@@ -131,7 +131,7 @@
      "resource": "gh",
      "file": "pitch",
      "trap": "Choosing an idea with five features instead of one.",
-     "proof": "The sentence is in the README and all three of you agree.",
+     "proof": "The sentence is in the README and the whole team agrees.",
      "id": "w1-team-1"
     },
     {
@@ -142,7 +142,7 @@
      "resource": "branch",
      "file": "rules",
      "trap": "Everyone pushing straight to main.",
-     "proof": "All three are collaborators and the rules are in the repo.",
+     "proof": "Everyone on the team is a collaborator and the rules are in the repo.",
      "id": "w1-team-2"
     },
     {
@@ -190,8 +190,8 @@
        "title": "Deploy the bot to Render",
        "resource": "render",
        "file": "bot",
-       "trap": "Running a second copy locally, so the two fight over messages.",
-       "proof": "The bot replies while your laptop is closed."
+       "trap": "Testing on your laptop with the live bot’s token. Make a second bot for testing.",
+       "proof": "After 20 quiet minutes, with your laptop closed, the bot still replies. The first reply can take a minute."
       }
      },
      "id": "w1-leaf-5"
@@ -585,7 +585,7 @@
      "why": "Clear handovers save seconds and nerves.",
      "resource": "board",
      "file": "script",
-     "trap": "All three answering at once in Q&A.",
+     "trap": "Everyone answering at once in Q&A.",
      "proof": "The script has a name on every line.",
      "id": "w4-team-2"
     },

@@ -5,12 +5,10 @@ import content from '../data/tasks.json';
 import { auth, pathFor } from '../lib/auth';
 import { portal, type Dashboard, type GateStatus, type Stack, type Task, type TaskRole, type WeekInfo } from '../lib/portal';
 import { $, $$, fill, showView, reduced, groupButton } from './auth-ui';
-import { HOURS_48, isLate, waited } from '../lib/rules';
+import { HOURS_48, isLate, proofsFor, ROLES, waited, type Proof } from '../lib/rules';
 import { go } from './gust';
 import * as garden from './garden';
 
-type Proof = { id: string; label: string; hint: string; type: 'url' | 'prs' | 'text' | 'number' | 'check'; count?: number; max?: number };
-const proofs = d.gate.proofs as Record<string, Proof[]>;
 const roleName = (r: TaskRole) => d.roles[r as keyof typeof d.roles].name;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -124,6 +122,12 @@ function stackPicker() {
   return `<fieldset class="stack"><legend>${esc(S.label)}</legend><div class="opts">${S.options.map(([v, l]) => `<label class="chip"><input class="sr" type="radio" name="stack" id="st-${v}" value="${v}"${db.stack === v ? ' checked' : ''}><span class="box">${esc(l)}</span></label>`).join('')}</div><p class="sub">${esc(S.hint)}</p><p class="alert" data-stack-error role="alert" hidden></p></fieldset>`;
 }
 
+/** two people with the same role both get its tasks, so say how that works */
+function roleNote() {
+  const mates = db.team?.members.filter((m) => !m.you && m.role === db.me.role) ?? [];
+  return mates.length ? `<p class="pnote">${esc(fill(d.week.sharedRole, { role: roleName(db.me.role), names: mates.map((m) => m.name).join(', ') }))}</p>` : '';
+}
+
 function week() {
   const el = $('[data-week]')!;
   const focus = (document.activeElement as HTMLElement | null)?.id || '';
@@ -166,7 +170,7 @@ function week() {
 
   el.innerHTML = `<div class="chead"><h2 id="week-h">${esc(info.title)}</h2>${pill}</div>${tabs()}
     <div class="wpanel" id="wk-panel" role="tabpanel" aria-labelledby="wk-${n}">
-      ${top}${mid}${sharedBlock}${stackPicker()}
+      ${top}${mid}${sharedBlock}${stackPicker()}${roleNote()}
       <h3 class="tasks-h">${esc(fill(W.tasks, { n: list.length }))}</h3>
       <p class="alert" data-task-error role="alert" hidden></p>
       <ul class="tcards">${list.map((t) => taskCard(t, tickable)).join('')}</ul>
@@ -234,7 +238,7 @@ function check(p: Proof, raw: string, checked: boolean): string {
 }
 
 function summary(w: WeekInfo) {
-  const rows = proofs[w.n].map((p) => {
+  const rows = proofsFor(w.n, 'bot' in w.gate.values).map((p) => {
     const v = w.gate.values[p.id] ?? '';
     let dd = '';
     if (p.type === 'url') dd = `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v.replace(/^https:\/\//, ''))}<span class="vh"> (opens in a new tab)</span></a>`;
@@ -276,7 +280,7 @@ function gateCard() {
   if (showForm) {
     body += '<div data-missing></div>';
     const vals = w.gate.values;
-    body += `<form novalidate data-gate-form autocomplete="off">${proofs[n].map((p) => field(p, vals[p.id] ?? '')).join('')}
+    body += `<form novalidate data-gate-form autocomplete="off">${proofsFor(n, db.stack === 'bot').map((p) => field(p, vals[p.id] ?? '')).join('')}
       <div class="send"><p class="alert" data-form-error role="alert" hidden></p><div class="row"><button class="btn" type="submit"><span>${esc(st === 'needs-fixes' || formOpen ? G.resend : G.send)}</span>${leafBtn}</button>${formOpen ? `<button class="textbtn" type="button" data-cancel-edit>Cancel</button>` : ''}</div>${teamNote}</div></form>`;
   } else {
     body += summary(w);
@@ -299,7 +303,7 @@ function paintMissing(n: number) {
 function wireForm(n: number) {
   const form = $<HTMLFormElement>('[data-gate-form]');
   if (!form) return;
-  const list = proofs[n];
+  const list = proofsFor(n, db.stack === 'bot');
   const read = (p: Proof) => {
     const c = form.elements.namedItem(p.id) as HTMLInputElement;
     return { v: p.type === 'check' ? String(c.checked) : c.value, checked: c.checked };
@@ -417,9 +421,11 @@ function team() {
   }
   const t = db.team;
   h.textContent = t.name;
-  const links = [t.links.live && `<a class="btn-quiet" href="${esc(t.links.live)}" target="_blank" rel="noopener noreferrer">${esc(T.live)}<span class="vh"> (opens in a new tab)</span></a>`, t.links.repo && `<a class="btn-quiet" href="${esc(t.links.repo)}" target="_blank" rel="noopener noreferrer">${esc(T.repo)}<span class="vh"> (opens in a new tab)</span></a>`].filter(Boolean).join('');
+  const gaps = ROLES.filter((r) => !t.members.some((m) => m.role === r)).map((r) => `<p class="pnote">${esc(fill(T.noRole, { role: roleName(r) }))}</p>`).join('');
+  const liveLabel = db.stack === 'bot' ? T.bot : T.live;
+  const links = [t.links.live && `<a class="btn-quiet" href="${esc(t.links.live)}" target="_blank" rel="noopener noreferrer">${esc(liveLabel)}<span class="vh"> (opens in a new tab)</span></a>`, t.links.repo && `<a class="btn-quiet" href="${esc(t.links.repo)}" target="_blank" rel="noopener noreferrer">${esc(T.repo)}<span class="vh"> (opens in a new tab)</span></a>`].filter(Boolean).join('');
   el.innerHTML = `<ul class="mem">${t.members.map((m) => `<li><span class="gl" aria-hidden="true">${glyph(m.role)}</span><span class="nm">${esc(m.name)}${m.you ? `<em>${esc(T.you)}</em>` : ''}</span><span class="rl">${esc(roleName(m.role))}, <a href="https://github.com/${encodeURIComponent(m.github)}" target="_blank" rel="noopener noreferrer">@${esc(m.github)}<span class="vh"> (opens in a new tab)</span></a></span></li>`).join('')}</ul>
-    ${help}
+    ${gaps}${help}
     <div><p class="sub" style="margin-bottom:8px">${esc(T.links)}</p>${links ? `<div class="plinks">${links}</div>` : `<p class="sub">${esc(T.noLinks)}</p>`}</div>`;
 }
 
@@ -489,7 +495,16 @@ document.addEventListener('change', async (e) => {
   const r = e.target as HTMLInputElement;
   if (r.name !== 'stack') return;
   const before = db.stack;
-  const set = (v: Stack) => { db.stack = v; week(); team(); };
+  // the gate's fields depend on the stack, so redraw them and keep what was already typed
+  const set = (v: Stack) => {
+    db.stack = v;
+    const typed = $$<HTMLInputElement>('[data-gate-form] .input').map((x) => [x.name, x.value] as const);
+    week(); gateCard(); team();
+    for (const [name, value] of typed) {
+      const box = $<HTMLInputElement>(`[data-gate-form] .input[name="${name}"]`);
+      if (box && value) { box.value = value; box.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+  };
   set(r.value as Stack);
   try { await portal.setStack(db.stack); } catch {
     set(before);
@@ -530,6 +545,7 @@ function previewPanel() {
   el.innerHTML = `<summary>${esc(P.open)}</summary><form class="box2"><div class="field"><label class="lab" for="pv-stage">${esc(P.stage)}</label><select class="input" id="pv-stage">${opt([['', 'Real date (today)'], ...P.stages], q.get('stage') || '')}</select></div>
     <div class="field"><label class="lab" for="pv-gate">${esc(P.gate)}</label><select class="input" id="pv-gate">${opt(P.gates, q.get('gate') || '')}</select><p class="hint">Needs a week selected above.</p></div>
     <div class="field"><label class="lab" for="pv-day">${esc(P.day)}</label><select class="input" id="pv-day">${opt([1, 2, 3, 4, 5, 6, 7].map((i) => [String(i), `Day ${i}`]), q.get('day') || '4')}</select></div>
+    <div class="field"><label class="lab" for="pv-mix">${esc(P.mix)}</label><select class="input" id="pv-mix">${opt(P.mixes, q.get('mix') || '')}</select></div>
     <button class="btn" type="submit"><span>${esc(P.apply)}</span>${leafBtn}</button><p class="small">${esc(P.note)}</p></form>`;
   document.body.append(el);
   $('form', el)!.addEventListener('submit', (e) => {
@@ -539,6 +555,8 @@ function previewPanel() {
     stage ? n.set('stage', stage) : n.delete('stage');
     gate ? n.set('gate', gate) : n.delete('gate');
     n.set('day', ($('#pv-day', el) as HTMLSelectElement).value);
+    const mix = ($('#pv-mix', el) as HTMLSelectElement).value;
+    mix ? n.set('mix', mix) : n.delete('mix');
     location.search = n.toString();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.open) { el.open = false; ($('summary', el) as HTMLElement).focus(); } });

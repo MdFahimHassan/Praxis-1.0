@@ -33,7 +33,7 @@
       "Build it.",
       "Ship it."
     ],
-    "intro": "A four-week online bootcamp where three beginners grow one idea into a live product."
+    "intro": "A four-week online bootcamp where beginners in teams of 3 or 4 grow one idea into a live product."
   },
   "about": {
     "title": "Most ideas stay seeds. Yours won't.",
@@ -53,8 +53,8 @@
     ]
   },
   "roles": {
-    "title": "Three of you. One plant.",
-    "intro": "Every team has three roles. Pick the one that sounds like you; teams are balanced after registration.",
+    "title": "Three roles. One plant.",
+    "intro": "Every team covers three roles, and in a team of four, two people share one. Pick the one that sounds like you; teams are balanced after registration.",
     "items": [
       {
         "id": "leaf",
@@ -90,7 +90,7 @@
         "metaphor": "roots take hold",
         "goal": "Agree on a small idea, set up Git, write the data contract and deploy something on day one.",
         "proof": [
-          "Live frontend URL",
+          "Live frontend URL or bot link",
           "Working /health URL",
           "3 merged PRs",
           "1-sentence pitch"
@@ -206,7 +206,7 @@
       },
       {
         "name": "Team coordination",
-        "text": "Did all three of you grow it?"
+        "text": "Did the whole team grow it?"
       }
     ]
   },
@@ -223,7 +223,7 @@
       },
       {
         "q": "Do I need to bring a team?",
-        "a": "No. Register on your own. Teams of three, balanced by role and skill, are announced on 24 January."
+        "a": "No. Register on your own. Teams of 3 or 4, balanced by role and skill, are announced on 24 January."
       },
       {
         "q": "Who can register?",
@@ -299,7 +299,7 @@
     ],
     [
       "Meet your team",
-      "Teams of three are announced on 24 January."
+      "Teams of 3 or 4 are announced on 24 January."
     ]
   ],
   "stacks": [
