@@ -2,7 +2,7 @@
 // Navbar for the signed-in pages. Same pill shape as Nav.astro; links come from dashboard.json.
 // Shelter is the blossom button from the plan (always one tap away). The account circle shows the member's initial once script knows it.
 import d from '../data/dashboard.json';
-const { current } = Astro.props as { current?: 'dashboard' | 'account' };
+const { current } = Astro.props as { current?: 'dashboard' | 'account' | 'mentor' | 'shelter' };
 const here = (href: string) => (current === 'dashboard' && href === '/dashboard' ? 'page' : undefined);
 ---
 <header class="pnav">
@@ -14,7 +14,7 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
     <nav class="links" aria-label="Main">
       {d.nav.map((l) => <a href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
     </nav>
-    <a class="shelter" href="/shelter">Shelter</a>
+    <a class="shelter" href="/shelter" aria-current={current === 'shelter' ? 'page' : undefined}>Shelter</a>
     <a class="me" href="/account" aria-label="Your account" aria-current={current === 'account' ? 'page' : undefined} data-me><span data-me-initial aria-hidden="true"></span></a>
     <button class="menu" aria-expanded="false" aria-controls="pdrawer">Menu</button>
   </div>
@@ -48,6 +48,7 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
   @media (hover: hover) and (pointer: fine) { .links a:hover { background: var(--leaf-pale); } }
   .shelter { display: inline-flex; align-items: center; min-height: 44px; padding: 0 17px; border-radius: 999px; background: var(--blossom); text-decoration: none; font-weight: 600; font-size: .97rem; transition: transform 160ms var(--ease-out); }
   .shelter:active { transform: scale(.97); }
+  .shelter[aria-current] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--shimul); }
   .me { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--forest); color: var(--mist); text-decoration: none; font: 400 1.15rem/1 var(--display); transition: transform 160ms var(--ease-out), box-shadow 200ms ease; }
   .me:active { transform: scale(.94); }
   .me[aria-current] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--leaf); }

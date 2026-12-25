@@ -139,3 +139,21 @@ Routes (`groupOf` in `gust.ts`): public = landing and anything else not listed, 
 Done: `/dashboard` (plant, this week, gate form, progress, mentor note, team, all states), `/account`, portal shell and nav, data seam in `src/lib/portal.ts`. See `DASHBOARD.md` for the file list and how to connect the backend.
 Checked: ticks save and survive reload, gate validation and send, account save, sign-out, route guard, 360 px width with no sideways scroll, keyboard focus kept after re-render.
 Next: `/mentor`, `/week/n`, `/journey`, then Library, Shelter, Garden, Demo Day, Help.
+
+## Dashboard: task cards and weeks (frontend, mock data)
+- [x] Expandable task cards (why, resource, starter file, beginner trap, proof of done), content in `src/data/tasks.json`
+- [x] Copy-link per task (`/dashboard#task-w2-leaf-3`), kept through sign-in in the same tab
+- [x] Week tabs, Cut Line per week, stack selector (saved in this browser), mentor contact in the team card
+- [ ] Team to review task text, links and starter files
+- [ ] Backend: `setStack`, `allTasks`
+
+## Mentor desk `/mentor` (frontend, mock data)
+- [x] Review queue (assigned teams), approve or send back with a note
+- [x] Stuck / not submitted list
+- [x] Admin: approve registrations, create teams, unlock dates, open a week by hand
+- [x] Students see a "for mentors" screen
+- [ ] Backend: real client for `src/lib/mentor.ts`, and row-level security that enforces mentor/admin access (the page check alone protects nothing)
+
+## Shelter `/shelter`
+- [x] I'm behind, code broken, deploy failed, teammate missing, how to ask a mentor (`src/data/shelter.json`)
+- [ ] Mentors to review the advice

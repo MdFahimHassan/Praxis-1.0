@@ -1,0 +1,76 @@
+{
+  "title": "Mentor desk",
+  "hello": "Signed in as {name} ({staff}).",
+  "loading": "Loading the mentor desk",
+  "tabs": {
+    "review": "Review queue",
+    "stuck": "Stuck or not sent",
+    "admin": "Admin"
+  },
+  "review": {
+    "empty": "Nothing to review. New gates show up here.",
+    "sent": "Sent {date}",
+    "note": "Note to the team",
+    "noteHint": "Needed if you send it back.",
+    "approve": "Approve gate",
+    "back": "Send back",
+    "needNote": "Write a note so the team knows what to fix.",
+    "approved": "Approved {team}, week {week}.",
+    "returned": "Sent back to {team}, week {week}."
+  },
+  "stuck": {
+    "empty": "Every team has sent its current gate.",
+    "fixes": "Sent back, not resent",
+    "overdue": "Past the deadline",
+    "soon": "Closes within 2 days",
+    "notSent": "Not submitted",
+    "notOpen": "Week not open yet",
+    "closes": "Gate closes {date}",
+    "note": "Last note: {note}",
+    "email": "Members"
+  },
+  "admin": {
+    "registrations": "Registrations",
+    "noRegistrations": "No registrations are waiting.",
+    "approve": "Approve",
+    "decline": "Decline",
+    "approved": "Registration approved.",
+    "declined": "Registration declined.",
+    "teams": "Create a team",
+    "need": "You need three unassigned people to make a team.",
+    "teamName": "Team name",
+    "mentor": "Mentor",
+    "member": "Member {n}",
+    "pick": "Choose a person",
+    "create": "Create team",
+    "created": "Team created.",
+    "dates": "Unlock dates",
+    "datesHint": "Dhaka time. Each gate closes 7 days after its week opens.",
+    "week": "Week {n} opens",
+    "saveDates": "Save dates",
+    "savedDates": "Dates saved.",
+    "manual": "Open a week by hand",
+    "manualHint": "For a blocked team. It ignores the date and the previous gate.",
+    "team": "Team",
+    "weekPick": "Week",
+    "open": "Open week",
+    "opened": "Week opened.",
+    "close": "Undo",
+    "closed": "Back to the normal schedule.",
+    "openList": "Opened by hand: week {week}, {team}"
+  },
+  "blocked": {
+    "title": "This page is for mentors",
+    "text": "Your account does not have mentor access.",
+    "home": "Go to my dashboard",
+    "mentor": "Preview as mentor",
+    "admin": "Preview as admin"
+  },
+  "error": {
+    "title": "We could not load this page",
+    "text": "Check your connection, then try again.",
+    "retry": "Try again",
+    "action": "That did not save. Try again."
+  },
+  "preview": "Preview mode: sample data, saved only in this browser."
+}

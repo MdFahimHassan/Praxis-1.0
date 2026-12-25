@@ -1,8 +1,9 @@
 /* /dashboard: loads everything from `portal`, paints six cards, handles ticks and the gate form.
    All words live in src/data/dashboard.json. All data comes from src/lib/portal.ts (mock until the backend is connected). */
 import d from '../data/dashboard.json';
+import content from '../data/tasks.json';
 import { auth, pathFor } from '../lib/auth';
-import { portal, type Dashboard, type GateStatus, type TaskRole, type WeekInfo } from '../lib/portal';
+import { portal, type Dashboard, type GateStatus, type Stack, type Task, type TaskRole, type WeekInfo } from '../lib/portal';
 import { $, $$, fill, showView, reduced } from './auth-ui';
 import { go } from './gust';
 import * as garden from './garden';
@@ -52,6 +53,9 @@ const bar = (done: number, total: number, you = false) => `<span class="leafbar$
 
 let db: Dashboard;
 let formOpen = false;
+let sel = 1; // week shown in the tabs
+const openCards = new Set<string>();
+let shared = ''; // a linked task that is not one of this member's own
 
 /* ------------------------------------------------------------------ cards */
 
@@ -69,51 +73,139 @@ function lockedBlock(title: string, text: string) {
   return `<div class="locked-note">${budSvg}<h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
 }
 
+type Res = { label: string; url: string };
+type Starter = { name: string; body: string };
+const resources = content.resources as Record<string, Res>;
+const files = content.files as Record<string, Starter>;
+/** the task as this team's stack sees it */
+const forStack = (t: Task): Task => ({ ...t, ...t.byStack?.[db.stack] });
+const nowWeek = () => db.current ?? (db.phase === 'finished' ? 4 : 1);
+const mineIn = (n: number) => db.allTasks.filter((t) => t.week === n && (t.role === 'team' || t.role === db.me.role));
+const roleLabel = (r: TaskRole) => (r === 'team' ? d.roles.team.name : roleName(r));
+
+/** One expandable card. The tick sits outside <details> so ticking never opens or closes it. */
+function taskCard(raw: Task, tickable: boolean) {
+  const t = forStack(raw), C = d.card, res = resources[t.resource], file = files[t.file];
+  const box = tickable
+    ? `<label class="tick"><input type="checkbox" id="t-${t.id}" data-task="${t.id}"${t.done ? ' checked' : ''} aria-label="${esc(fill(C.done, { title: t.title }))}"><span class="sq">${tickSvg}</span></label>`
+    : '<span class="nobox" aria-hidden="true"></span>';
+  return `<li class="tcard${tickable && t.done ? ' is-done' : ''}" id="task-${t.id}">${box}
+    <details data-card="${t.id}"${openCards.has(t.id) ? ' open' : ''}>
+      <summary id="s-${t.id}"><b>${esc(t.title)}</b><small class="nums">${esc(roleLabel(t.role))} · ${esc(mins(t.minutes))} · ${t.kind === 'core' ? 'Core' : 'Stretch'}</small></summary>
+      <div class="tbody">
+        <dl>
+          <div><dt>${esc(C.why)}</dt><dd>${esc(t.why)}</dd></div>
+          <div><dt>${esc(C.resource)}</dt><dd><a class="link" href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">${esc(res.label)}<span class="vh"> (opens in a new tab)</span></a></dd></div>
+          <div><dt>${esc(C.file)}</dt><dd><button class="textbtn" type="button" data-starter="${t.file}">${esc(fill(C.download, { name: file.name }))}</button></dd></div>
+          <div><dt>${esc(C.trap)}</dt><dd>${esc(t.trap)}</dd></div>
+          <div><dt>${esc(C.proof)}</dt><dd>${esc(t.proof)}</dd></div>
+        </dl>
+        <div class="row"><button class="btn-quiet small" type="button" id="c-${t.id}" data-copy-task="${t.id}">${esc(C.copy)}</button><span class="sub" role="status" data-copy-out></span></div>
+      </div>
+    </details></li>`;
+}
+
+function tabs() {
+  const W = d.week;
+  return `<div class="wtabs" role="tablist" aria-label="${esc(W.tabs)}">${db.weeks.map((w) => {
+    const on = w.n === sel;
+    const mark = w.state === 'passed' ? statusIcon.passed : '';
+    const extra = w.state === 'passed' ? ', passed' : w.n === db.current ? `, ${W.nowTab}` : w.state === 'locked' ? ', not open yet' : '';
+    return `<button type="button" role="tab" id="wk-${w.n}" data-week-tab="${w.n}" aria-selected="${on}" aria-controls="wk-panel" tabindex="${on ? 0 : -1}" class="${w.n === db.current ? 'now' : ''}">${mark}<span>${esc(fill(W.tab, { n: w.n }))}</span><span class="vh">${esc(extra)}</span></button>`;
+  }).join('')}</div>`;
+}
+
+function cutLine(n: number) {
+  const c = content.weeks[n - 1].cut, C = d.cut;
+  return `<section class="cut" aria-labelledby="cut-h"><h3 id="cut-h">${esc(C.title)}</h3><p>${esc(C.lead)}</p><ul>${c.skip.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p><strong>${esc(fill(C.keep, { keep: c.keep }))}</strong></p></section>`;
+}
+
+function stackPicker() {
+  const S = d.stack;
+  return `<fieldset class="stack"><legend>${esc(S.label)}</legend><div class="opts">${S.options.map(([v, l]) => `<label class="chip"><input class="sr" type="radio" name="stack" id="st-${v}" value="${v}"${db.stack === v ? ' checked' : ''}><span class="box">${esc(l)}</span></label>`).join('')}</div><p class="sub">${esc(S.hint)}</p><p class="alert" data-stack-error role="alert" hidden></p></fieldset>`;
+}
+
 function week() {
   const el = $('[data-week]')!;
-  const keep = { open: $<HTMLDetailsElement>('.tasks', el)?.open ?? false, focus: (document.activeElement as HTMLElement | null)?.id || '' };
-  const W = d.week;
-  let html = '';
-  if (db.phase === 'before-teams') {
-    html = `<div class="chead"><h2 id="week-h">${esc(W.label)}</h2><span class="pill s-locked">${esc(W.waiting)}</span></div>${lockedBlock(W.noTeam, fill(W.noTeamText, { teams: dayOnly(db.dates.teams) }))}`;
-  } else if (db.phase === 'finished') {
-    html = `<div class="chead"><h2 id="week-h">${esc(W.label)}</h2><span class="pill s-passed">${statusIcon.passed}${esc(W.finished)}</span></div><p>${esc(W.finishedText)}</p><div class="row"><a class="btn" href="/demo-day"><span>Demo Day</span>${leafBtn}</a></div>`;
+  const focus = (document.activeElement as HTMLElement | null)?.id || '';
+  const W = d.week, n = sel, info = d.weeks[n - 1], wk = db.weeks[n - 1];
+  const isNow = n === db.current;
+  const tickable = !!db.team && wk.state !== 'locked';
+  const list = mineIn(n);
+
+  const pill = wk.state === 'locked'
+    ? `<span class="pill s-locked">${esc(wk.lockedBy === 'gate' ? W.locked.gate : fill(W.locked.date, { date: shortDay(wk.opens) }))}</span>`
+    : statusPill(wk.gate.status);
+  let top = '';
+  if (db.phase === 'before-teams') top = lockedBlock(W.noTeam, fill(W.noTeamText, { teams: dayOnly(db.dates.teams) }));
+  else if (db.phase === 'finished') top = `<p>${esc(W.finishedText)}</p><div class="row"><a class="btn" href="/#demo-day"><span>Demo Day</span>${leafBtn}</a></div>`;
+
+  let mid = '';
+  if (isNow && wk.state === 'open') {
+    const lf = left(wk.closes, db.now);
+    const done = list.filter((t) => t.done).length, total = list.length;
+    const next = [...list].sort((a, b) => Number(a.kind === 'stretch') - Number(b.kind === 'stretch')).find((t) => !t.done);
+    const coreLeft = list.filter((t) => !t.done && t.kind === 'core').reduce((s, t) => s + t.minutes, 0);
+    mid = `<p class="when"><span>${esc(fill(W.deadline, { date: '' }).trim())} <strong class="nums">${esc(dayTime(wk.closes))}</strong></span><span class="left${lf.over ? ' over' : ''}">${esc(lf.text)}</span></p>
+      ${next ? `<div class="next">
+          <p class="k">${esc(W.next)}</p>
+          <h3 id="next-title">${esc(forStack(next).title)}</h3>
+          <div class="meta"><span class="tag">${esc(roleLabel(next.role))}</span><span class="tag nums">${esc(mins(next.minutes))}</span><span class="tag ${next.kind}">${next.kind === 'core' ? 'Core' : 'Stretch'}</span></div>
+          <div class="row"><button class="btn" type="button" data-open-task="${next.id}" aria-describedby="next-title"><span>${esc(W.continue)}</span>${leafBtn}</button></div>
+        </div>`
+        : `<div class="next"><h3>${esc(W.allDone)}</h3><p>${esc(W.allDoneText)}</p></div>`}
+      <div class="nums-row">
+        <div class="line"><span class="nums">${esc(fill(W.tasksDone, { done, total }))}</span><span class="nums">${coreLeft ? esc(`About ${mins(coreLeft)} of core work left`) : ''}</span></div>
+        ${bar(done, total)}
+      </div>`;
   } else {
-    const n = db.current ?? 1;
-    const info = d.weeks[n - 1];
-    const wk = db.weeks[n - 1];
-    if (wk.state === 'locked') {
-      const byDate = wk.lockedBy !== 'gate';
-      html = `<div class="chead"><h2 id="week-h">${esc(info.title)}</h2><span class="pill s-locked">${esc(byDate ? fill(W.locked.date, { date: shortDay(wk.opens) }) : W.locked.gate)}</span></div>
-        ${lockedBlock(byDate ? fill(W.locked.date, { date: dayOnly(wk.opens) }) : W.locked.gate, byDate ? fill(W.locked.dateText, { date: dayOnly(wk.opens) }) : fill(W.locked.gateText, { prev: d.weeks[n - 2].title }))}
-        <p class="sub">${esc(info.goal)}</p>`;
-    } else {
-      const lf = left(wk.closes, db.now);
-      const done = db.tasks.filter((t) => t.done).length, total = db.tasks.length;
-      const order = [...db.tasks].sort((a, b) => Number(a.kind === 'stretch') - Number(b.kind === 'stretch'));
-      const next = order.find((t) => !t.done);
-      const coreLeft = db.tasks.filter((t) => !t.done && t.kind === 'core').reduce((s, t) => s + t.minutes, 0);
-      html = `<div class="chead"><h2 id="week-h">${esc(info.title)}</h2>${statusPill(wk.gate.status)}</div>
-        <p class="when"><span>${esc(fill(W.deadline, { date: '' }).trim())} <strong class="nums">${esc(dayTime(wk.closes))}</strong></span><span class="left${lf.over ? ' over' : ''}">${esc(lf.text)}</span></p>
-        ${next ? `<div class="next">
-            <p class="k">${esc(W.next)}</p>
-            <h3 id="next-title">${esc(next.title)}</h3>
-            <div class="meta"><span class="tag">${esc(next.role === 'team' ? d.roles.team.name : roleName(next.role))}</span><span class="tag nums">${esc(mins(next.minutes))}</span><span class="tag ${next.kind}">${next.kind === 'core' ? 'Core' : 'Stretch'}</span></div>
-            <div class="row"><a class="btn" href="/week/${n}#${next.id}" aria-describedby="next-title"><span>${esc(W.continue)}</span>${leafBtn}</a><a class="link" href="/week/${n}">${esc(fill(W.seeWeek, { n }))}</a></div>
-          </div>`
-          : `<div class="next"><h3>${esc(W.allDone)}</h3><p>${esc(W.allDoneText)}</p><div class="row"><a class="link" href="/week/${n}">${esc(fill(W.seeWeek, { n }))}</a></div></div>`}
-        <div class="nums-row">
-          <div class="line"><span class="nums">${esc(fill(W.tasksDone, { done, total }))}</span><span class="nums">${coreLeft ? esc(`About ${mins(coreLeft)} of core work left`) : ''}</span></div>
-          ${bar(done, total)}
-        </div>
-        <details class="tasks"${keep.open ? ' open' : ''}><summary>All my tasks this week (${total})</summary>
-          <ul>${db.tasks.map((t) => `<li><label class="tick"><input type="checkbox" id="t-${t.id}" data-task="${t.id}"${t.done ? ' checked' : ''}><span class="sq">${tickSvg}</span><span class="tt"><b>${esc(t.title)}</b><small class="nums">${esc(t.role === 'team' ? d.roles.team.name : roleName(t.role))} · ${esc(mins(t.minutes))} · ${t.kind === 'core' ? 'Core' : 'Stretch'}</small></span></label></li>`).join('')}</ul>
-        </details>
-        <p class="alert" data-task-error role="alert" hidden></p>`;
-    }
+    const note = wk.state === 'passed' ? W.revisit : wk.lockedBy === 'gate' ? W.previewGate : fill(W.preview, { date: dayOnly(wk.opens) });
+    mid = `<p class="sub">${esc(info.goal)}</p><p class="pnote">${esc(note)}</p>${db.current && !isNow ? `<div class="row"><button class="textbtn" type="button" data-week-tab="${db.current}">${esc(W.back)}</button></div>` : ''}`;
   }
-  el.innerHTML = html;
-  if (keep.focus) $<HTMLElement>(`#${CSS.escape(keep.focus)}`, el)?.focus({ preventScroll: true });
+
+  const other = db.allTasks.find((t) => t.id === shared && t.week === n);
+  const sharedBlock = other ? `<div class="shared"><h3>${esc(d.card.shared)}</h3><p class="sub">${esc(fill(d.card.sharedText, { role: roleLabel(other.role), week: n }))}</p><ul class="tcards">${taskCard(other, false)}</ul></div>` : '';
+
+  el.innerHTML = `<div class="chead"><h2 id="week-h">${esc(info.title)}</h2>${pill}</div>${tabs()}
+    <div class="wpanel" id="wk-panel" role="tabpanel" aria-labelledby="wk-${n}">
+      ${top}${mid}${sharedBlock}${stackPicker()}
+      <h3 class="tasks-h">${esc(fill(W.tasks, { n: list.length }))}</h3>
+      <p class="alert" data-task-error role="alert" hidden></p>
+      <ul class="tcards">${list.map((t) => taskCard(t, tickable)).join('')}</ul>
+      ${cutLine(n)}
+    </div>`;
+  if (focus) $<HTMLElement>(`#${CSS.escape(focus)}`, el)?.focus({ preventScroll: true });
+}
+
+/* ---- task links: /dashboard#task-w2-leaf-3 opens that week and that card ---- */
+const PENDING = 'praxis.task'; // remembers a task link across the sign-in redirect
+function openTask(id: string) {
+  const t = db.allTasks.find((x) => x.id === id);
+  if (!t) {
+    const e = $('[data-task-error]')!; e.hidden = false; e.textContent = d.card.missing;
+    return;
+  }
+  sel = t.week;
+  shared = t.role === 'team' || t.role === db.me.role ? '' : t.id;
+  openCards.add(t.id);
+  week(); gateCard();
+  const li = $(`#task-${CSS.escape(t.id)}`)!;
+  $<HTMLElement>('summary', li)!.focus({ preventScroll: true });
+  li.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+}
+const fromHash = () => /^#task-([\w-]+)$/.exec(location.hash)?.[1];
+
+async function copy(text: string, out: HTMLElement, ok: string) {
+  try { await navigator.clipboard.writeText(text); out.textContent = ok; }
+  catch { out.textContent = `${d.card.copyFail}: ${text}`; }
+}
+
+function download(f: Starter) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([f.body], { type: 'text/plain' }));
+  a.download = f.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 /* ---- gate ---- */
@@ -159,7 +251,7 @@ function summary(w: WeekInfo) {
 function gateCard() {
   const el = $('[data-gate]')!;
   const G = d.gate;
-  const n = db.current ?? (db.phase === 'finished' ? 4 : 1);
+  const n = db.weeks[sel - 1].state !== 'locked' ? sel : db.current ?? nowWeek();
   const info = d.weeks[n - 1], w = db.weeks[n - 1];
   const head = (pill: string) => `<div class="chead"><div><h2 id="gate-h">${esc(G.label)}</h2><p class="sub">${esc(info.title)}</p></div>${pill}</div>`;
   if (!db.team) {
@@ -300,9 +392,10 @@ function note() {
 function stuck(email: string, teamName: string) {
   const next = db.tasks.find((x) => !x.done && x.kind === 'core') ?? db.tasks.find((x) => !x.done);
   if (!next) return '';
-  const body = `Hi,\n\nOur team is stuck on: ${next.title}\n\nCan you help us with the next step?`;
-  const href = `mailto:${email}?subject=${encodeURIComponent(`${teamName} is stuck: ${next.title}`)}&body=${encodeURIComponent(body)}`;
-  return `<a class="btn-quiet" href="${esc(href)}">${esc(d.team.message)}</a>`;
+  const title = forStack(next).title;
+  const body = `Hi,\n\nOur team is stuck on: ${title}\n\nCan you help us with the next step?`;
+  const href = `mailto:${email}?subject=${encodeURIComponent(`${teamName} is stuck: ${title}`)}&body=${encodeURIComponent(body)}`;
+  return `<a class="btn-quiet" href="${esc(href)}">${esc(d.team.stuck)}</a>`;
 }
 
 function team() {
@@ -317,11 +410,12 @@ function team() {
   h.textContent = t.name;
   const links = [t.links.live && `<a class="btn-quiet" href="${esc(t.links.live)}" target="_blank" rel="noopener noreferrer">${esc(T.live)}<span class="vh"> (opens in a new tab)</span></a>`, t.links.repo && `<a class="btn-quiet" href="${esc(t.links.repo)}" target="_blank" rel="noopener noreferrer">${esc(T.repo)}<span class="vh"> (opens in a new tab)</span></a>`].filter(Boolean).join('');
   el.innerHTML = `<ul class="mem">${t.members.map((m) => `<li><span class="gl" aria-hidden="true">${glyph(m.role)}</span><span class="nm">${esc(m.name)}${m.you ? `<em>${esc(T.you)}</em>` : ''}</span><span class="rl">${esc(roleName(m.role))}, <a href="https://github.com/${encodeURIComponent(m.github)}" target="_blank" rel="noopener noreferrer">@${esc(m.github)}<span class="vh"> (opens in a new tab)</span></a></span></li>`).join('')}</ul>
-    <p class="mentor"><span>${esc(T.mentor)}</span><b>${esc(t.mentor.name)}</b><a class="link" href="mailto:${esc(t.mentor.email)}?subject=${encodeURIComponent(t.name)}">${esc(T.message)}</a></p>${stuck(t.mentor.email, t.name)}
+    <div class="mentor"><span>${esc(T.mentor)}</span><b>${esc(t.mentor.name)}</b><span class="sub">${esc(T.contact)}: <a class="link" href="mailto:${esc(t.mentor.email)}?subject=${encodeURIComponent(t.name)}">${esc(t.mentor.email)}</a></span>
+      <div class="row"><a class="link" href="mailto:${esc(t.mentor.email)}?subject=${encodeURIComponent(t.name)}">${esc(T.message)}</a><button class="textbtn" type="button" data-copy-email="${esc(t.mentor.email)}">${esc(T.copyEmail)}</button><span class="sub" role="status" data-copy-out></span></div></div>${stuck(t.mentor.email, t.name)}
     <div><p class="sub" style="margin-bottom:8px">${esc(T.links)}</p>${links ? `<div class="plinks">${links}</div>` : `<p class="sub">${esc(T.noLinks)}</p>`}</div>`;
 }
 
-function paint() { hello(); week(); gateCard(); progress(); plant(); note(); team(); garden.ready(db); }
+function paint() { sel = nowWeek(); hello(); week(); gateCard(); progress(); plant(); note(); team(); garden.ready(db); }
 /* runs after the page is visible, so the sun, plants and bee animate in from their resting state */
 function arrive() { setTimeout(() => { garden.sky(db); garden.pond(db); garden.ripple(db); }, reduced() ? 0 : 380); }
 
@@ -330,13 +424,15 @@ document.addEventListener('change', async (e) => {
   const box = e.target as HTMLInputElement;
   const id = box.dataset?.task;
   if (!id) return;
-  const t = db.tasks.find((x) => x.id === id)!;
-  const err = $('[data-task-error]')!;
-  err.hidden = true;
-  t.done = box.checked;
-  recount(); week(); progress(); garden.pond(db); team();
-  try { await portal.setTask(id, t.done); } catch {
-    t.done = !t.done; recount(); week(); progress(); garden.pond(db); team();
+  const set = (v: boolean) => {
+    // the current week's list and the all-weeks list may be separate objects with a live backend
+    for (const x of [...db.tasks, ...db.allTasks]) if (x.id === id) x.done = v;
+    recount(); week(); progress(); garden.pond(db); team();
+  };
+  const v = box.checked;
+  set(v);
+  try { await portal.setTask(id, v); } catch {
+    set(!v);
     const e2 = $('[data-task-error]')!; e2.hidden = false; e2.textContent = 'We could not save that tick. Check your connection and try again.';
   }
 });
@@ -350,20 +446,63 @@ function recount() {
 }
 document.addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
+  const tab = t.closest<HTMLElement>('[data-week-tab]');
+  if (tab) { sel = Number(tab.dataset.weekTab); shared = ''; formOpen = false; week(); gateCard(); $(`#wk-${sel}`)?.focus({ preventScroll: true }); }
+  const open = t.closest<HTMLElement>('[data-open-task]');
+  if (open) openTask(open.dataset.openTask!);
+  const link = t.closest<HTMLElement>('[data-copy-task]');
+  if (link) copy(`${location.origin}${location.pathname}#task-${link.dataset.copyTask}`, $('[data-copy-out]', link.parentElement!)!, d.card.copied);
+  const mail = t.closest<HTMLElement>('[data-copy-email]');
+  if (mail) copy(mail.dataset.copyEmail!, $('[data-copy-out]', mail.parentElement!)!, d.team.emailCopied);
+  const starter = t.closest<HTMLElement>('[data-starter]');
+  if (starter) download(files[starter.dataset.starter!]);
   if (t.closest('[data-edit-gate]')) { formOpen = true; gateCard(); ($('[data-gate-form] .input') as HTMLElement | null)?.focus(); }
 });
+
+// `toggle` does not bubble, so listen in the capture phase to remember which cards are open across repaints
+document.addEventListener('toggle', (e) => {
+  const c = e.target as HTMLDetailsElement;
+  if (!c.dataset?.card) return;
+  if (c.open) openCards.add(c.dataset.card); else openCards.delete(c.dataset.card);
+}, true);
+document.addEventListener('keydown', (e) => {
+  const tab = (e.target as HTMLElement).closest?.('[role="tab"]');
+  if (!tab) return;
+  const to = e.key === 'ArrowRight' ? (sel % 4) + 1 : e.key === 'ArrowLeft' ? ((sel + 2) % 4) + 1 : e.key === 'Home' ? 1 : e.key === 'End' ? 4 : 0;
+  if (!to) return;
+  e.preventDefault();
+  sel = to; shared = ''; formOpen = false; week(); gateCard(); $(`#wk-${to}`)?.focus();
+});
+document.addEventListener('change', async (e) => {
+  const r = e.target as HTMLInputElement;
+  if (r.name !== 'stack') return;
+  const before = db.stack;
+  const set = (v: Stack) => { db.stack = v; week(); team(); };
+  set(r.value as Stack);
+  try { await portal.setStack(db.stack); } catch {
+    set(before);
+    const err = $('[data-stack-error]')!; err.hidden = false; err.textContent = d.stack.failed;
+  }
+});
+window.addEventListener('hashchange', () => { const id = fromHash(); if (id && db) openTask(id); });
 
 /* ------------------------------------------------------------------ boot */
 async function boot() {
   showView('loading');
   try {
     const s = await auth.getState();
-    if (s.status !== 'approved') { const to = pathFor(s.status); return go(to, to === '/login' ? 'Welcome back' : 'Almost there', { replace: true }); }
+    if (s.status !== 'approved') {
+      try { const id = fromHash(); if (id) sessionStorage.setItem(PENDING, id); } catch { /* storage blocked */ }
+      const to = pathFor(s.status); return go(to, to === '/login' ? 'Welcome back' : 'Almost there', { replace: true });
+    }
     db = await portal.getDashboard();
   } catch { return showView('error'); }
   paint();
   showView('ready');
   arrive();
+  let linked = fromHash();
+  try { linked ??= sessionStorage.getItem(PENDING) ?? undefined; sessionStorage.removeItem(PENDING); } catch { /* storage blocked */ }
+  if (linked) openTask(linked);
   if (portal.mode === 'mock') previewPanel();
   if (!document.activeElement || document.activeElement === document.body) $('#main')?.focus({ preventScroll: true });
 }

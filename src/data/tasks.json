@@ -1,0 +1,707 @@
+{
+ "resources": {
+  "gh": {
+   "label": "GitHub: get started",
+   "url": "https://docs.github.com/en/get-started"
+  },
+  "branch": {
+   "label": "GitHub: protected branches",
+   "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+  },
+  "board": {
+   "label": "GitHub: about Projects",
+   "url": "https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects"
+  },
+  "review": {
+   "label": "GitHub: pull request reviews",
+   "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews"
+  },
+  "vite": {
+   "label": "Vite: getting started",
+   "url": "https://vite.dev/guide/"
+  },
+  "vercel": {
+   "label": "Vercel: deployments",
+   "url": "https://vercel.com/docs/deployments"
+  },
+  "express": {
+   "label": "Express: hello world",
+   "url": "https://expressjs.com/en/starter/hello-world.html"
+  },
+  "routing": {
+   "label": "Express: routing",
+   "url": "https://expressjs.com/en/guide/routing.html"
+  },
+  "render": {
+   "label": "Render: web services",
+   "url": "https://render.com/docs/web-services"
+  },
+  "fetch": {
+   "label": "MDN: using Fetch",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+  },
+  "status": {
+   "label": "MDN: HTTP status codes",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+  },
+  "cors": {
+   "label": "MDN: CORS",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+  },
+  "media": {
+   "label": "MDN: media queries",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries"
+  },
+  "network": {
+   "label": "Chrome DevTools: network panel",
+   "url": "https://developer.chrome.com/docs/devtools/network"
+  },
+  "bot": {
+   "label": "Telegram: bot tutorial",
+   "url": "https://core.telegram.org/bots/tutorial"
+  }
+ },
+ "files": {
+  "pitch": {
+   "name": "pitch.md",
+   "body": "# One-sentence pitch\n\nFor [who], who [problem], our product [does what].\n\nThree ideas we considered:\n1.\n2.\n3.\n"
+  },
+  "rules": {
+   "name": "CONTRIBUTING.md",
+   "body": "# How we work\n\n- Branch names: name/short-task\n- No direct pushes to main\n- One teammate reviews every pull request\n- Pull requests stay small\n"
+  },
+  "contract": {
+   "name": "data-contract.md",
+   "body": "# Data contract\n\n## Request\nPOST /api/____\n```json\n{ \"text\": \"example input\" }\n```\n## Success (200)\n```json\n{ \"result\": \"example output\" }\n```\n## Failure (400 / 500)\n```json\n{ \"error\": \"What went wrong, in plain words\" }\n```\n"
+  },
+  "page": {
+   "name": "index.html",
+   "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Our product</title>\n</head>\n<body>\n  <h1>One-sentence pitch goes here</h1>\n  <input id=\"text\" aria-label=\"Your input\">\n  <button id=\"go\">Try it</button>\n  <p id=\"out\" role=\"status\"></p>\n  <script src=\"loop.js\"></script>\n</body>\n</html>\n"
+  },
+  "loop": {
+   "name": "loop.js",
+   "body": "const API = 'http://localhost:3000'; // change to your deployed server\nconst out = document.querySelector('#out');\n\ndocument.querySelector('#go').addEventListener('click', async () => {\n  out.textContent = 'Loading...';\n  try {\n    const res = await fetch(`${API}/api/run`, {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ text: document.querySelector('#text').value }),\n    });\n    const data = await res.json();\n    if (!res.ok) throw new Error(data.error);\n    out.textContent = data.result;\n  } catch (err) {\n    out.textContent = 'That did not work. Please try again.';\n    console.error(err);\n  }\n});\n"
+  },
+  "server": {
+   "name": "server.js",
+   "body": "// npm install express cors   then: node server.js\nconst express = require('express');\nconst cors = require('cors');\nconst app = express();\napp.use(cors(), express.json());\n\napp.get('/health', (req, res) => res.json({ ok: true }));\n\napp.post('/api/run', (req, res) => {\n  const text = String(req.body?.text ?? '').trim();\n  if (!text) return res.status(400).json({ error: 'Type something first.' });\n  res.json({ result: `You sent: ${text}` });\n});\n\napp.listen(process.env.PORT || 3000, () => console.log('Server running'));\n"
+  },
+  "bot": {
+   "name": "bot.js",
+   "body": "// Node 18+. Run: BOT_TOKEN=your-token node bot.js\nconst api = `https://api.telegram.org/bot${process.env.BOT_TOKEN}`;\nlet offset = 0;\n\nasync function poll() {\n  const res = await fetch(`${api}/getUpdates?timeout=30&offset=${offset}`);\n  const { result = [] } = await res.json();\n  for (const u of result) {\n    offset = u.update_id + 1;\n    if (!u.message?.text) continue;\n    await fetch(`${api}/sendMessage`, {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ chat_id: u.message.chat.id, text: `You sent: ${u.message.text}` }),\n    });\n  }\n}\n\n(async () => { for (;;) await poll().catch(console.error); })();\n"
+  },
+  "env": {
+   "name": "env.example",
+   "body": "# Copy to .env and fill in. Never commit .env.\nPORT=3000\nAPI_KEY=\nDATABASE_URL=\n"
+  },
+  "board": {
+   "name": "board.md",
+   "body": "# Project board\n\nColumns: To do | Doing | In review | Done\n\nEach card has one owner and fits in one 2-hour sprint.\n"
+  },
+  "outline": {
+   "name": "pitch-outline.md",
+   "body": "# Pitch outline (3 minutes)\n\n1. The person and their problem (30 s)\n2. Live demo (90 s)\n3. How we built it (30 s)\n4. What comes next (30 s)\n"
+  },
+  "checks": {
+   "name": "test-checklist.md",
+   "body": "# End-to-end check\n\n- [ ] Normal input works\n- [ ] Empty input shows a message\n- [ ] Server off shows a message\n- [ ] Works on a phone\n"
+  },
+  "bugs": {
+   "name": "bug-log.md",
+   "body": "# Bug log\n\n| Bug | Steps to see it | Severity | Owner |\n|---|---|---|---|\n|  |  |  |  |\n"
+  },
+  "plan": {
+   "name": "decision.md",
+   "body": "# Team decision\n\nWhat we are choosing:\nWhy:\nWhat we are NOT doing:\nWho owns it:\n"
+  },
+  "script": {
+   "name": "demo-script.md",
+   "body": "# Demo script\n\n| Time | Who | Says | Clicks |\n|---|---|---|---|\n| 0:00 |  |  |  |\n"
+  }
+ },
+ "weeks": [
+  {
+   "n": 1,
+   "tasks": [
+    {
+     "role": "team",
+     "title": "Pick one small idea and write the one-sentence pitch",
+     "minutes": 30,
+     "kind": "core",
+     "why": "A small idea is one you can finish in four weeks.",
+     "resource": "gh",
+     "file": "pitch",
+     "trap": "Choosing an idea with five features instead of one.",
+     "proof": "The sentence is in the README and all three of you agree.",
+     "id": "w1-team-1"
+    },
+    {
+     "role": "team",
+     "title": "Create the repo and agree on branch rules",
+     "minutes": 30,
+     "kind": "core",
+     "why": "Shared rules stop you overwriting each other’s work.",
+     "resource": "branch",
+     "file": "rules",
+     "trap": "Everyone pushing straight to main.",
+     "proof": "All three are collaborators and the rules are in the repo.",
+     "id": "w1-team-2"
+    },
+    {
+     "role": "team",
+     "title": "Write the one-page data contract",
+     "minutes": 45,
+     "kind": "core",
+     "why": "Frontend and backend can work at the same time once the data shape is agreed.",
+     "resource": "status",
+     "file": "contract",
+     "trap": "Changing a field name without telling the others.",
+     "proof": "The contract is committed, with one example request and reply.",
+     "id": "w1-team-3"
+    },
+    {
+     "role": "leaf",
+     "title": "Run the frontend starter on your laptop",
+     "minutes": 40,
+     "kind": "core",
+     "why": "Finding setup problems now costs less than finding them in week 3.",
+     "resource": "vite",
+     "file": "page",
+     "trap": "Opening the wrong folder in the terminal.",
+     "proof": "The page opens in your browser.",
+     "byStack": {
+      "bot": {
+       "title": "Run the bot starter on your laptop",
+       "resource": "bot",
+       "file": "bot",
+       "trap": "Committing the bot token to GitHub.",
+       "proof": "The bot replies to your message."
+      }
+     },
+     "id": "w1-leaf-4"
+    },
+    {
+     "role": "leaf",
+     "title": "Deploy the first page to Vercel",
+     "minutes": 30,
+     "kind": "core",
+     "why": "A live link on day one makes every later change easy to check.",
+     "resource": "vercel",
+     "file": "page",
+     "trap": "Leaving deployment until Demo Day week.",
+     "proof": "The URL opens on a phone.",
+     "byStack": {
+      "bot": {
+       "title": "Deploy the bot to Render",
+       "resource": "render",
+       "file": "bot",
+       "trap": "Running a second copy locally, so the two fight over messages.",
+       "proof": "The bot replies while your laptop is closed."
+      }
+     },
+     "id": "w1-leaf-5"
+    },
+    {
+     "role": "leaf",
+     "title": "Add a loading state to the first page",
+     "minutes": 25,
+     "kind": "stretch",
+     "why": "People click twice when nothing seems to happen.",
+     "resource": "fetch",
+     "file": "loop",
+     "trap": "Showing the loading text and never clearing it.",
+     "proof": "A slow click shows that something is happening.",
+     "byStack": {
+      "bot": {
+       "title": "Send a “working on it” reply",
+       "resource": "bot",
+       "file": "bot",
+       "proof": "A slow request gets an immediate reply."
+      }
+     },
+     "id": "w1-leaf-6"
+    },
+    {
+     "role": "root",
+     "title": "Start the server with a /health route",
+     "minutes": 40,
+     "kind": "core",
+     "why": "One tiny route proves the server is running.",
+     "resource": "express",
+     "file": "server",
+     "trap": "Hard-coding the port, which breaks on the host.",
+     "proof": "/health returns an OK message on your laptop.",
+     "id": "w1-root-7"
+    },
+    {
+     "role": "root",
+     "title": "Deploy the server",
+     "minutes": 30,
+     "kind": "core",
+     "why": "Problems that only happen online show up early.",
+     "resource": "render",
+     "file": "server",
+     "trap": "Forgetting to set environment variables on the host.",
+     "proof": "The live /health URL opens in a browser.",
+     "id": "w1-root-8"
+    },
+    {
+     "role": "root",
+     "title": "Add a .env.example file",
+     "minutes": 15,
+     "kind": "stretch",
+     "why": "Teammates learn which settings they need without seeing your secrets.",
+     "resource": "gh",
+     "file": "env",
+     "trap": "Committing the real .env file.",
+     "proof": ".env.example is in the repo and .env is in .gitignore.",
+     "id": "w1-root-9"
+    },
+    {
+     "role": "vine",
+     "title": "Open the GitHub project board",
+     "minutes": 30,
+     "kind": "core",
+     "why": "Everyone can see who is doing what.",
+     "resource": "board",
+     "file": "board",
+     "trap": "Cards so big that they never move.",
+     "proof": "Every week 1 task has a card with an owner.",
+     "id": "w1-vine-10"
+    },
+    {
+     "role": "vine",
+     "title": "Review and merge three pull requests",
+     "minutes": 40,
+     "kind": "core",
+     "why": "The gate needs them, and review catches mistakes.",
+     "resource": "review",
+     "file": "rules",
+     "trap": "Approving without running the code.",
+     "proof": "Three merged pull request links.",
+     "id": "w1-vine-11"
+    },
+    {
+     "role": "vine",
+     "title": "Draft the pitch outline",
+     "minutes": 25,
+     "kind": "stretch",
+     "why": "Knowing the story shows which feature matters.",
+     "resource": "board",
+     "file": "outline",
+     "trap": "Starting with the tech stack instead of the problem.",
+     "proof": "Four headings are filled with one line each.",
+     "id": "w1-vine-12"
+    }
+   ],
+   "cut": {
+    "skip": [
+     "The loading state on the first page",
+     "The .env.example file (still keep .env out of Git)",
+     "The pitch outline"
+    ],
+    "keep": "A live link and the data contract."
+   }
+  },
+  {
+   "n": 2,
+   "tasks": [
+    {
+     "role": "team",
+     "title": "Choose the one loop you will make work",
+     "minutes": 30,
+     "kind": "core",
+     "why": "One working path beats three half-built ones.",
+     "resource": "status",
+     "file": "plan",
+     "trap": "Picking login as the loop. It does not show your idea.",
+     "proof": "One sentence: the user does X and sees Y.",
+     "id": "w2-team-1"
+    },
+    {
+     "role": "team",
+     "title": "Walk through the loop together on a call",
+     "minutes": 30,
+     "kind": "core",
+     "why": "Gaps between frontend and backend show up when you talk it through.",
+     "resource": "network",
+     "file": "contract",
+     "trap": "Assuming the others read the contract the same way.",
+     "proof": "Each person can explain their step.",
+     "id": "w2-team-2"
+    },
+    {
+     "role": "leaf",
+     "title": "Build the screen for the loop",
+     "minutes": 50,
+     "kind": "core",
+     "why": "This is what the judges will see.",
+     "resource": "vite",
+     "file": "page",
+     "trap": "Styling for hours before anything works.",
+     "proof": "The input and button are on screen.",
+     "byStack": {
+      "bot": {
+       "title": "Add the command for the loop",
+       "resource": "bot",
+       "file": "bot",
+       "trap": "Handling every command before one works.",
+       "proof": "The command gets a reply."
+      }
+     },
+     "id": "w2-leaf-3"
+    },
+    {
+     "role": "leaf",
+     "title": "Call the server from the screen",
+     "minutes": 40,
+     "kind": "core",
+     "why": "This joins the two halves of the product.",
+     "resource": "fetch",
+     "file": "loop",
+     "trap": "Leaving a localhost address in the deployed page.",
+     "proof": "A click shows the server’s reply.",
+     "byStack": {
+      "bot": {
+       "title": "Call the server from the bot",
+       "file": "bot",
+       "proof": "The bot’s reply comes from your server."
+      }
+     },
+     "id": "w2-leaf-4"
+    },
+    {
+     "role": "leaf",
+     "title": "Show an error message when the call fails",
+     "minutes": 25,
+     "kind": "stretch",
+     "why": "A silent failure looks like a broken product.",
+     "resource": "fetch",
+     "file": "loop",
+     "trap": "Printing the error only in the console.",
+     "proof": "With the server off, a clear message appears.",
+     "id": "w2-leaf-5"
+    },
+    {
+     "role": "root",
+     "title": "Build the route for the loop",
+     "minutes": 50,
+     "kind": "core",
+     "why": "The screen needs something real to talk to.",
+     "resource": "routing",
+     "file": "server",
+     "trap": "A route name or method that differs from the contract.",
+     "proof": "A test request returns the agreed shape.",
+     "byStack": {
+      "web-ai": {
+       "trap": "Putting the AI API key in frontend code. Keep it on the server."
+      }
+     },
+     "id": "w2-root-6"
+    },
+    {
+     "role": "root",
+     "title": "Save and return real data",
+     "minutes": 40,
+     "kind": "core",
+     "why": "Fake data hides the hardest bugs.",
+     "resource": "routing",
+     "file": "server",
+     "trap": "Keeping data only in memory, so a restart wipes it.",
+     "proof": "The data is still there after a restart.",
+     "byStack": {
+      "web-ai": {
+       "title": "Return a real AI reply",
+       "file": "env",
+       "trap": "Committing the API key.",
+       "proof": "Two different inputs give two different replies."
+      }
+     },
+     "id": "w2-root-7"
+    },
+    {
+     "role": "root",
+     "title": "Return clear error codes",
+     "minutes": 25,
+     "kind": "stretch",
+     "why": "The screen can only explain what the server tells it.",
+     "resource": "status",
+     "file": "server",
+     "trap": "Sending 200 for a failure.",
+     "proof": "Empty input returns 400 with a message.",
+     "id": "w2-root-8"
+    },
+    {
+     "role": "vine",
+     "title": "Test the loop end to end",
+     "minutes": 45,
+     "kind": "core",
+     "why": "Parts that work alone can still fail together.",
+     "resource": "network",
+     "file": "checks",
+     "trap": "Testing only on localhost.",
+     "proof": "The checklist passes on the live link.",
+     "id": "w2-vine-9"
+    },
+    {
+     "role": "vine",
+     "title": "Record the 45-second demo",
+     "minutes": 35,
+     "kind": "core",
+     "why": "It is your week 2 gate proof.",
+     "resource": "network",
+     "file": "script",
+     "trap": "Recording a mock-up instead of the live product.",
+     "proof": "A shareable video link that opens without signing in.",
+     "id": "w2-vine-10"
+    },
+    {
+     "role": "vine",
+     "title": "Write down three bugs you found",
+     "minutes": 20,
+     "kind": "stretch",
+     "why": "Written bugs get fixed. Remembered ones get lost.",
+     "resource": "board",
+     "file": "bugs",
+     "trap": "Writing “it is broken” with no steps.",
+     "proof": "Three rows with steps to repeat each bug.",
+     "id": "w2-vine-11"
+    }
+   ],
+   "cut": {
+    "skip": [
+     "Detailed error messages and codes",
+     "The written bug list",
+     "Any second feature"
+    ],
+    "keep": "One loop that works on the live link."
+   }
+  },
+  {
+   "n": 3,
+   "tasks": [
+    {
+     "role": "team",
+     "title": "Agree on the one plug-in to add",
+     "minutes": 30,
+     "kind": "core",
+     "why": "One addition can be finished. Three cannot.",
+     "resource": "board",
+     "file": "plan",
+     "trap": "Choosing something that needs payment or approval.",
+     "proof": "The choice and its owner are written down.",
+     "id": "w3-team-1"
+    },
+    {
+     "role": "team",
+     "title": "Hold the feature freeze meeting",
+     "minutes": 30,
+     "kind": "core",
+     "why": "After the freeze you only fix, so the demo stays stable.",
+     "resource": "board",
+     "file": "plan",
+     "trap": "Sneaking in “just one small feature”.",
+     "proof": "A list of what is in and what is out.",
+     "id": "w3-team-2"
+    },
+    {
+     "role": "leaf",
+     "title": "Polish the main screen on a phone",
+     "minutes": 50,
+     "kind": "core",
+     "why": "Judges and friends will open it on a phone.",
+     "resource": "media",
+     "file": "checks",
+     "trap": "Testing only by shrinking the desktop window.",
+     "proof": "No sideways scroll on a real phone.",
+     "byStack": {
+      "bot": {
+       "title": "Make the bot’s replies easy to read",
+       "resource": "bot",
+       "file": "checks",
+       "trap": "Sending one very long message.",
+       "proof": "Each reply fits on a phone screen."
+      }
+     },
+     "id": "w3-leaf-3"
+    },
+    {
+     "role": "leaf",
+     "title": "Fix the three ugliest details",
+     "minutes": 40,
+     "kind": "core",
+     "why": "Small flaws make working software look unfinished.",
+     "resource": "media",
+     "file": "bugs",
+     "trap": "Redesigning the whole page.",
+     "proof": "Before and after screenshots for three fixes.",
+     "id": "w3-leaf-4"
+    },
+    {
+     "role": "root",
+     "title": "Add the plug-in or API call",
+     "minutes": 55,
+     "kind": "core",
+     "why": "It is the extra that makes the product stand out.",
+     "resource": "routing",
+     "file": "server",
+     "trap": "No fallback when the other service is down.",
+     "proof": "It works live and fails politely.",
+     "id": "w3-root-5"
+    },
+    {
+     "role": "root",
+     "title": "Check the server on a slow connection",
+     "minutes": 30,
+     "kind": "stretch",
+     "why": "Venue wifi is often slow.",
+     "resource": "network",
+     "file": "checks",
+     "trap": "Never testing the first request after the server has slept.",
+     "proof": "The loop still finishes with slow throttling on.",
+     "id": "w3-root-6"
+    },
+    {
+     "role": "vine",
+     "title": "Build the draft deck",
+     "minutes": 50,
+     "kind": "core",
+     "why": "It is part of the week 3 gate.",
+     "resource": "board",
+     "file": "outline",
+     "trap": "Slides full of text.",
+     "proof": "A shareable slide link.",
+     "id": "w3-vine-7"
+    },
+    {
+     "role": "vine",
+     "title": "Log and rank every bug",
+     "minutes": 35,
+     "kind": "core",
+     "why": "You fix what matters first.",
+     "resource": "board",
+     "file": "bugs",
+     "trap": "Marking everything as critical.",
+     "proof": "Three or fewer critical bugs are left.",
+     "id": "w3-vine-8"
+    }
+   ],
+   "cut": {
+    "skip": [
+     "The slow-connection check",
+     "The plug-in, if the main loop is still shaky",
+     "Animations and extra pages"
+    ],
+    "keep": "A stable live product and a draft deck."
+   }
+  },
+  {
+   "n": 4,
+   "tasks": [
+    {
+     "role": "team",
+     "title": "Run a full rehearsal with a timer",
+     "minutes": 40,
+     "kind": "core",
+     "why": "The pitch is three minutes and always runs long.",
+     "resource": "network",
+     "file": "script",
+     "trap": "Practising the slides but not the live demo.",
+     "proof": "One full run finishes under three minutes.",
+     "id": "w4-team-1"
+    },
+    {
+     "role": "team",
+     "title": "Agree who says what in the three minutes",
+     "minutes": 25,
+     "kind": "core",
+     "why": "Clear handovers save seconds and nerves.",
+     "resource": "board",
+     "file": "script",
+     "trap": "All three answering at once in Q&A.",
+     "proof": "The script has a name on every line.",
+     "id": "w4-team-2"
+    },
+    {
+     "role": "leaf",
+     "title": "Fix the last visual bugs",
+     "minutes": 45,
+     "kind": "core",
+     "why": "The first impression is visual.",
+     "resource": "media",
+     "file": "bugs",
+     "trap": "Changing layout the night before.",
+     "proof": "No open visual bug marked critical.",
+     "id": "w4-leaf-3"
+    },
+    {
+     "role": "leaf",
+     "title": "Prepare the demo account and data",
+     "minutes": 30,
+     "kind": "core",
+     "why": "An empty app is hard to understand.",
+     "resource": "gh",
+     "file": "checks",
+     "trap": "Demo data full of “asdf”.",
+     "proof": "Sensible sample data is ready.",
+     "id": "w4-leaf-4"
+    },
+    {
+     "role": "root",
+     "title": "Fix the last server bugs",
+     "minutes": 45,
+     "kind": "core",
+     "why": "A crash on stage ends the demo.",
+     "resource": "status",
+     "file": "bugs",
+     "trap": "Deploying a risky change on the day.",
+     "proof": "No open server bug marked critical.",
+     "id": "w4-root-5"
+    },
+    {
+     "role": "root",
+     "title": "Check every link works from a fresh browser",
+     "minutes": 30,
+     "kind": "core",
+     "why": "Your own browser remembers logins that judges do not have.",
+     "resource": "network",
+     "file": "checks",
+     "trap": "Sharing links that need your account.",
+     "proof": "All links open in a private window.",
+     "id": "w4-root-6"
+    },
+    {
+     "role": "vine",
+     "title": "Finish the final deck",
+     "minutes": 50,
+     "kind": "core",
+     "why": "It is part of the final gate.",
+     "resource": "board",
+     "file": "outline",
+     "trap": "Adding slides instead of cutting them.",
+     "proof": "The final slide link is shared.",
+     "id": "w4-vine-7"
+    },
+    {
+     "role": "vine",
+     "title": "Record the backup video",
+     "minutes": 40,
+     "kind": "core",
+     "why": "If the wifi fails, you still have a demo.",
+     "resource": "network",
+     "file": "script",
+     "trap": "Keeping the only copy on one laptop.",
+     "proof": "The video link opens on another device.",
+     "id": "w4-vine-8"
+    }
+   ],
+   "cut": {
+    "skip": [
+     "New features of any kind",
+     "Cosmetic bugs nobody will see in three minutes"
+    ],
+    "keep": "A rehearsal and a backup video."
+   }
+  }
+ ]
+}

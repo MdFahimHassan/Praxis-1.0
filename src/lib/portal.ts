@@ -10,12 +10,14 @@
  * - getDashboard() returns everything the dashboard shows, already filtered for this member by row-level security.
  *   The backend decides which week is current, what is locked and what each teammate has done. The page does no date maths.
  * - setTask() saves one tick for the signed-in member only.
+ * - setStack() saves the stack for the whole team.
  * - submitGate() saves one set of proof links for the member's team. It may reject one field
  *   ({ ok: false, field, message }). A gate only counts as passed after a mentor approves it (the page never sets "passed").
  */
 import { auth, type RoleId } from './auth';
 import d from '../data/dashboard.json';
 import landing from '../data/landing.json';
+import content from '../data/tasks.json';
 
 export type GateStatus = 'not-sent' | 'in-review' | 'needs-fixes' | 'passed';
 export type Role = 'leaf' | 'root' | 'vine';
@@ -28,6 +30,10 @@ export interface Gate {
   values: Record<string, string>;
   /** ISO time the team last sent it */
   sentAt?: string;
+  /** the mentor's answer */
+  note?: string;
+  reviewer?: string;
+  reviewedAt?: string;
 }
 export interface WeekInfo {
   n: 1 | 2 | 3 | 4;
@@ -39,7 +45,15 @@ export interface WeekInfo {
   lockedBy?: 'date' | 'gate';
   gate: Gate;
 }
-export interface Task { id: string; role: TaskRole; title: string; minutes: number; kind: 'core' | 'stretch'; done: boolean }
+export type Stack = 'web-ai' | 'crud' | 'bot';
+export interface Task {
+  id: string; week: number; role: TaskRole; title: string; minutes: number; kind: 'core' | 'stretch'; done: boolean;
+  why: string; trap: string; proof: string;
+  /** keys into `resources` and `files` in src/data/tasks.json */
+  resource: string; file: string;
+  /** fields that replace the ones above for a given stack */
+  byStack?: Partial<Record<Stack, Partial<Pick<Task, 'title' | 'why' | 'trap' | 'proof' | 'resource' | 'file'>>>>;
+}
 export interface Member { name: string; github: string; role: Role; you: boolean }
 export interface Team {
   name: string;
@@ -71,6 +85,9 @@ export interface Dashboard {
   weeks: WeekInfo[];
   /** this member's tasks for the current week: Team Sync plus their role */
   tasks: Task[];
+  /** every task of all four weeks, all roles: used by the week tabs and shared task links */
+  allTasks: Task[];
+  stack: Stack;
   progress: ProgressRow[];
   team: Team | null;
   note: MentorNote | null;
@@ -82,6 +99,7 @@ export interface PortalClient {
   readonly mode: 'mock' | 'live';
   getDashboard(): Promise<Dashboard>;
   setTask(taskId: string, done: boolean): Promise<void>;
+  setStack(stack: Stack): Promise<void>;
   submitGate(week: number, values: Record<string, string>): Promise<SubmitGateResult>;
 }
 
@@ -89,44 +107,24 @@ export interface PortalClient {
 
 const DAY = 864e5;
 const KEY = 'praxis.mock.portal.v1';
-interface Saved { ticks: string[]; gates: Record<number, Gate> }
+interface Saved {
+  ticks: string[]; gates: Record<number, Gate>; stack?: Stack;
+  /** set by admins: week number -> ISO opening time */
+  unlock?: Record<number, string>;
+  /** set by admins: weeks opened by hand, per team name */
+  forced?: Record<string, number[]>;
+}
 let memory: Saved = { ticks: [], gates: {} };
 function read(): Saved {
   try { const raw = localStorage.getItem(KEY); if (raw) return { ...memory, ...JSON.parse(raw) }; } catch { /* storage blocked */ }
   return memory;
 }
 function write(next: Saved) { memory = next; try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ } }
+/** Mock only: the mentor mock (lib/mentor.ts) reads and writes the same store, so its decisions show here. */
+export const readMockPortal = read;
+export const writeMockPortal = write;
+export const MOCK_TEAM = 'Team Shimul';
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-// Sample tasks. The real ones will come from the week content files (src/data/weeks/*.json) when /week/n is built.
-type T = [role: TaskRole, title: string, minutes: number, kind?: 'stretch'];
-const TASKS: Record<number, T[]> = {
-  1: [
-    ['team', 'Pick one small idea and write the one-sentence pitch', 30], ['team', 'Create the repo and agree on branch rules', 30], ['team', 'Write the one-page data contract', 45],
-    ['leaf', 'Run the frontend starter on your laptop', 40], ['leaf', 'Deploy the first page to Vercel', 30], ['leaf', 'Add a loading state to the first page', 25, 'stretch'],
-    ['root', 'Start the server with a /health route', 40], ['root', 'Deploy the server', 30], ['root', 'Add a .env.example file', 15, 'stretch'],
-    ['vine', 'Open the GitHub project board', 30], ['vine', 'Review and merge three pull requests', 40], ['vine', 'Draft the pitch outline', 25, 'stretch'],
-  ],
-  2: [
-    ['team', 'Choose the one loop you will make work', 30], ['team', 'Walk through the loop together on a call', 30],
-    ['leaf', 'Build the screen for the loop', 50], ['leaf', 'Call the server from the screen', 40], ['leaf', 'Show an error message when the call fails', 25, 'stretch'],
-    ['root', 'Build the route for the loop', 50], ['root', 'Save and return real data', 40], ['root', 'Return clear error codes', 25, 'stretch'],
-    ['vine', 'Test the loop end to end', 45], ['vine', 'Record the 45-second demo', 35], ['vine', 'Write down three bugs you found', 20, 'stretch'],
-  ],
-  3: [
-    ['team', 'Agree on the one plug-in to add', 30], ['team', 'Hold the feature freeze meeting', 30],
-    ['leaf', 'Polish the main screen on a phone', 50], ['leaf', 'Fix the three ugliest details', 40],
-    ['root', 'Add the plug-in or API call', 55], ['root', 'Check the server on a slow connection', 30, 'stretch'],
-    ['vine', 'Build the draft deck', 50], ['vine', 'Log and rank every bug', 35],
-  ],
-  4: [
-    ['team', 'Run a full rehearsal with a timer', 40], ['team', 'Agree who says what in the three minutes', 25],
-    ['leaf', 'Fix the last visual bugs', 45], ['leaf', 'Prepare the demo account and data', 30],
-    ['root', 'Fix the last server bugs', 45], ['root', 'Check every link works from a fresh browser', 30],
-    ['vine', 'Finish the final deck', 50], ['vine', 'Record the backup video', 40],
-  ],
-};
-const taskId = (w: number, i: number) => `w${w}-${TASKS[w][i][0]}-${i + 1}`;
 
 const SAMPLE_VALUES: Record<number, Record<string, string>> = {
   1: { live: 'https://shimul-notes.vercel.app', health: 'https://shimul-api.onrender.com/health', prs: 'https://github.com/team-shimul/notes/pull/1\nhttps://github.com/team-shimul/notes/pull/2\nhttps://github.com/team-shimul/notes/pull/3', pitch: 'Notes for students that turns a lecture photo into a checklist.' },
@@ -154,8 +152,8 @@ const mock: PortalClient = {
     const name = state.profile?.name ?? 'Test Student';
 
     const teamsAt = new Date(landing.dates.find((x) => x[1] === 'Teams announced')![3]).getTime();
-    const launch = new Date(landing.launch.date).getTime();
-    const open = (n: number) => launch + (n - 1) * d.weekLengthDays * DAY;
+    const open = (n: number) => saved.unlock?.[n] ? new Date(saved.unlock[n]).getTime() : new Date(landing.launch.date).getTime() + (n - 1) * d.weekLengthDays * DAY;
+    const launch = open(1);
     const close = (n: number) => open(n) + d.weekLengthDays * DAY - 60_000;
     const wk = /^w([1-4])$/.exec(stage);
     const now = stage === 'before-teams' ? teamsAt - 3 * DAY
@@ -180,14 +178,16 @@ const mock: PortalClient = {
     const gatesPassed = gates.filter((g) => g.status === 'passed').length;
     const hasTeam = now >= teamsAt;
     const firstOpen = gates.findIndex((g) => g.status !== 'passed');
-    const current = (firstOpen === -1 || !hasTeam || now < launch ? null : (firstOpen + 1)) as Dashboard['current'];
-    const phase: Phase = !hasTeam ? 'before-teams' : gatesPassed === 4 ? 'finished' : now < launch ? 'before-launch' : 'week';
+    // a week opened by hand wins over the date and the previous gate
+    const forced = (saved.forced?.[MOCK_TEAM] ?? []).filter((n) => gates[n - 1].status !== 'passed');
+    const current = (firstOpen === -1 || !hasTeam ? null : forced.length ? Math.max(...forced) : now < launch ? null : firstOpen + 1) as Dashboard['current'];
+    const phase: Phase = !hasTeam ? 'before-teams' : gatesPassed === 4 ? 'finished' : current === null ? 'before-launch' : 'week';
 
     const weeks: WeekInfo[] = [1, 2, 3, 4].map((n) => {
       const g = gates[n - 1];
       const prevOk = n === 1 || gates[n - 2].status === 'passed';
       const dateOk = now >= open(n);
-      const state = g.status === 'passed' ? 'passed' : dateOk && prevOk ? 'open' : 'locked';
+      const state = g.status === 'passed' ? 'passed' : (dateOk && prevOk) || (hasTeam && forced.includes(n)) ? 'open' : 'locked';
       return { n: n as WeekInfo['n'], opens: new Date(open(n)).toISOString(), closes: new Date(close(n)).toISOString(), state, lockedBy: state === 'locked' ? (dateOk ? 'gate' : 'date') : undefined, gate: g };
     });
 
@@ -200,11 +200,16 @@ const mock: PortalClient = {
       if (who === 'me') return ticks.has(id) || (!!wk && hash(id) % 3 === 0);
       return hash(id) % 3 !== 0;
     };
-    const all = w ? TASKS[w].map((t, i) => ({ id: taskId(w, i), role: t[0], title: t[1], minutes: t[2], kind: (t[3] ?? 'core') as Task['kind'] })) : [];
-    const tasks: Task[] = all.filter((t) => t.role === 'team' || t.role === myRole).map((t) => ({ ...t, done: doneFor(t.id, 'me') }));
+    // preview mode treats passed weeks as fully done; otherwise a tick is whatever this member saved
+    const allTasks = content.weeks.flatMap((x) => x.tasks.map((t) => ({
+      ...t, week: x.n,
+      done: previewing && x.n <= lastPassed ? true : x.n === w && (t.role === 'team' || t.role === myRole) ? doneFor(t.id, 'me') : ticks.has(t.id),
+    }))) as Task[];
+    const all = allTasks.filter((t) => t.week === w);
+    const tasks = all.filter((t) => t.role === 'team' || t.role === myRole);
 
     const team: Team | null = hasTeam ? {
-      name: 'Team Shimul',
+      name: MOCK_TEAM,
       mentor: { name: 'Samia Karim', email: landing.contact },
       members: [
         { name: myRole === 'leaf' ? name : 'Nusrat Jahan', github: myRole === 'leaf' ? (reg?.github ?? 'octocat') : 'nusrat-j', role: 'leaf', you: myRole === 'leaf' },
@@ -227,13 +232,16 @@ const mock: PortalClient = {
 
     let note: MentorNote | null = null;
     const cur = w ? gates[w - 1] : null;
-    if (cur && (cur.status === 'passed' || cur.status === 'needs-fixes')) note = { week: w, mentor: 'Samia Karim', text: NOTES[cur.status], at: new Date(now - 3 * 36e5).toISOString(), verdict: cur.status };
+    // a real mentor answer (from /mentor) beats the sample notes
+    const answered = gates.map((g, i) => ({ g, week: i + 1 })).filter((x) => x.g.note && x.g.reviewedAt).sort((a, b) => b.g.reviewedAt!.localeCompare(a.g.reviewedAt!))[0];
+    if (answered) note = { week: answered.week, mentor: answered.g.reviewer!, text: answered.g.note!, at: answered.g.reviewedAt!, verdict: answered.g.status === 'passed' ? 'passed' : 'needs-fixes' };
+    else if (cur && (cur.status === 'passed' || cur.status === 'needs-fixes')) note = { week: w, mentor: 'Samia Karim', text: NOTES[cur.status], at: new Date(now - 3 * 36e5).toISOString(), verdict: cur.status };
     else if (gatesPassed > 0) note = { week: gatesPassed, mentor: 'Samia Karim', text: NOTES.passed, at: new Date(close(gatesPassed) - 1 * DAY).toISOString(), verdict: 'passed' };
 
     return {
       me: { name, first: name.split(' ')[0], role: myRole }, phase, now: new Date(now).toISOString(),
       dates: { teams: new Date(teamsAt).toISOString(), launch: new Date(launch).toISOString() },
-      gatesPassed, current, weeks, tasks, progress, team, note,
+      gatesPassed, current, weeks, tasks, allTasks, stack: saved.stack ?? 'web-ai', progress, team, note,
     };
   },
 
@@ -243,6 +251,11 @@ const mock: PortalClient = {
     const ticks = new Set(s.ticks);
     if (done) ticks.add(id); else ticks.delete(id);
     write({ ...s, ticks: [...ticks] });
+  },
+
+  async setStack(stack) {
+    await wait(120);
+    write({ ...read(), stack });
   },
 
   async submitGate(week, values) {

@@ -36,7 +36,11 @@ export interface AuthState {
   status: Status;
   profile: Profile | null;
   registration: Registration | null;
+  /** set for mentors and admins only. The backend decides this, never the page. */
+  staff?: Staff | null;
 }
+
+export type Staff = 'mentor' | 'admin';
 
 export type SubmitResult = { ok: true } | { ok: false; field?: keyof Registration; message: string };
 
@@ -64,7 +68,7 @@ export function pathFor(status: Status): string {
 /* ------------------------------------------------------------------ mock */
 
 const KEY = 'praxis.mock.v1';
-interface Saved { signedIn: boolean; registration: Registration | null; approved?: boolean }
+interface Saved { signedIn: boolean; registration: Registration | null; approved?: boolean; staff?: Staff | null }
 let memory: Saved = { signedIn: false, registration: null };
 
 function read(): Saved {
@@ -78,6 +82,11 @@ function write(next: Saved) {
   memory = next;
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ }
 }
+/** Mock only: lets the mock admin screens see and approve this browser's applicant. */
+export const readMockAuth = read;
+export const writeMockAuth = write;
+/** Mock only: look at /mentor as a mentor or admin. Delete along with the mock. */
+export function previewStaff(staff: Staff) { write({ ...read(), signedIn: true, staff }); }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const fakeProfile: Profile = { name: 'Test Student', email: 'test.student@example.com' };
@@ -86,24 +95,27 @@ const fakeReg: Registration = {
   github: 'octocat', role: 'any', skill: 2, availability: ['weekend'],
 };
 
+async function mockState(): Promise<AuthState> {
+  await wait(120);
+  // Preview any screen: /waiting?state=pending | not-listed | approved, /register?state=new
+  const forced = new URLSearchParams(location.search).get('state') as Status | null;
+  if (forced && ['new', 'pending', 'not-listed', 'approved'].includes(forced)) {
+    // viewing ?state=approved once keeps you approved in this browser, so "Go to dashboard" and the portal pages work afterwards
+    if (forced === 'approved' && !read().approved) write({ signedIn: true, registration: read().registration ?? fakeReg, approved: true });
+    return { status: forced, profile: fakeProfile, registration: forced === 'new' ? null : { ...fakeReg, ...(read().registration ?? {}) } };
+  }
+  const s = read();
+  if (!s.signedIn) return { status: 'signed-out', profile: null, registration: null };
+  if (s.approved && s.registration) return { status: 'approved', profile: fakeProfile, registration: s.registration };
+  return { status: s.registration ? 'pending' : 'new', profile: fakeProfile, registration: s.registration };
+}
+
 const mock: AuthClient = {
   mode: 'mock',
 
   async getState() {
-    await wait(120);
-    // Preview any screen: /waiting?state=pending | not-listed | approved, /register?state=new
-    const forced = new URLSearchParams(location.search).get('state') as Status | null;
-    if (forced && ['new', 'pending', 'not-listed', 'approved'].includes(forced)) {
-      // viewing ?state=approved once keeps you approved in this browser, so "Go to dashboard" and the portal pages work afterwards
-      if (forced === 'approved' && !read().approved) write({ signedIn: true, registration: read().registration ?? fakeReg, approved: true });
-      return { status: forced, profile: fakeProfile, registration: forced === 'new' ? null : { ...fakeReg, ...(read().registration ?? {}) } };
-    }
-    const s = read();
-    if (!s.signedIn) return { status: 'signed-out', profile: null, registration: null };
-    if (s.approved && s.registration) return { status: 'approved', profile: fakeProfile, registration: s.registration };
-    return { status: s.registration ? 'pending' : 'new', profile: fakeProfile, registration: s.registration };
+    return { ...(await mockState()), staff: read().signedIn ? read().staff ?? null : null };
   },
-
   async signInWithGoogle(returnTo) {
     await wait(1500); // long enough for the login gate to finish opening before the page changes
     write({ ...read(), signedIn: true });

@@ -1,25 +1,62 @@
 {
   "nav": [
-    { "label": "Dashboard", "href": "/dashboard" },
-    { "label": "Journey", "href": "/journey" },
-    { "label": "Library", "href": "/library" },
-    { "label": "Garden", "href": "/garden" },
-    { "label": "Demo Day", "href": "/demo-day" }
+    {
+      "label": "Dashboard",
+      "href": "/dashboard"
+    }
   ],
   "weekLengthDays": 7,
   "hoursPerWeek": 6,
   "weeks": [
-    { "n": 1, "title": "Week 1: Setup", "short": "Setup", "goal": "Agree on a small idea, set up Git, write the data contract and deploy something on day one." },
-    { "n": 2, "title": "Week 2: Core Loop", "short": "Core Loop", "goal": "Make one feature work end to end: a click on the screen reaches the server and comes back." },
-    { "n": 3, "title": "Week 3: Polish", "short": "Polish", "goal": "Add one plug-in, fix the rough edges, then freeze features." },
-    { "n": 4, "title": "Week 4: Demo", "short": "Demo", "goal": "Squash the last bugs, rehearse the pitch and record a backup video." }
+    {
+      "n": 1,
+      "title": "Week 1: Setup",
+      "short": "Setup",
+      "goal": "Agree on a small idea, set up Git, write the data contract and deploy something on day one."
+    },
+    {
+      "n": 2,
+      "title": "Week 2: Core Loop",
+      "short": "Core Loop",
+      "goal": "Make one feature work end to end: a click on the screen reaches the server and comes back."
+    },
+    {
+      "n": 3,
+      "title": "Week 3: Polish",
+      "short": "Polish",
+      "goal": "Add one plug-in, fix the rough edges, then freeze features."
+    },
+    {
+      "n": 4,
+      "title": "Week 4: Demo",
+      "short": "Demo",
+      "goal": "Squash the last bugs, rehearse the pitch and record a backup video."
+    }
   ],
-  "stages": ["Still water", "First pads", "First lotus", "Filling up", "Full pond"],
+  "stages": [
+    "Still water",
+    "First pads",
+    "First lotus",
+    "Filling up",
+    "Full pond"
+  ],
   "roles": {
-    "leaf": { "name": "Frontend", "metaphor": "Leaf" },
-    "root": { "name": "Backend", "metaphor": "Root" },
-    "vine": { "name": "Integration & Pitch", "metaphor": "Vine" },
-    "team": { "name": "Whole team", "metaphor": "Team" }
+    "leaf": {
+      "name": "Frontend",
+      "metaphor": "Leaf"
+    },
+    "root": {
+      "name": "Backend",
+      "metaphor": "Root"
+    },
+    "vine": {
+      "name": "Integration & Pitch",
+      "metaphor": "Vine"
+    },
+    "team": {
+      "name": "Whole team",
+      "metaphor": "Team"
+    }
   },
   "greeting": {
     "title": "Your garden",
@@ -30,7 +67,13 @@
     "finished": "All four gates passed. Demo Day is next."
   },
   "plant": {
-    "captions": ["Still water, waiting for week 1.", "One lotus is open.", "Two lotuses are open.", "Three lotuses are open.", "All four lotuses are open."],
+    "captions": [
+      "Still water, waiting for week 1.",
+      "One lotus is open.",
+      "Two lotuses are open.",
+      "Three lotuses are open.",
+      "All four lotuses are open."
+    ],
     "label": "Your lily pond",
     "caption": "A lotus opens each time a mentor passes your team's gate."
   },
@@ -43,19 +86,31 @@
       "gateText": "This week opens once a mentor passes {prev}. If that is stuck, ask a gardener."
     },
     "next": "Next task",
-    "continue": "Continue",
+    "continue": "Open task",
     "allDone": "Every task for you this week is ticked.",
     "allDoneText": "Send your gate when the team is ready.",
     "deadline": "Gate closes {date}",
-    "left": { "days": "{n} days left", "day": "1 day left", "hours": "{n} hours left", "over": "Past the deadline" },
+    "left": {
+      "days": "{n} days left",
+      "day": "1 day left",
+      "hours": "{n} hours left",
+      "over": "Past the deadline"
+    },
     "budget": "{done} of {total} hours planned",
     "tasksDone": "{done} of {total} tasks done",
-    "seeWeek": "See all of week {n}",
     "finished": "Journey complete",
-    "finishedText": "All four gates are passed. Check the Demo Day page for the running order.",
+    "finishedText": "All four gates are passed. See how Demo Day works.",
     "noTeam": "Your team shows up here",
     "waiting": "Waiting for teams",
-    "noTeamText": "Admins build teams of three after registration closes. You will see your teammates, mentor and first task on {teams}."
+    "noTeamText": "Admins build teams of three after registration closes. You will see your teammates, mentor and first task on {teams}.",
+    "tabs": "Choose a week",
+    "tab": "Week {n}",
+    "nowTab": "current",
+    "preview": "Preview. Tasks can be ticked once this week opens on {date}.",
+    "previewGate": "Preview. Tasks can be ticked once last week’s gate is passed.",
+    "revisit": "You passed this week. Look back any time.",
+    "tasks": "My tasks this week ({n})",
+    "back": "Back to this week"
   },
   "progress": {
     "label": "Progress",
@@ -68,10 +123,22 @@
   "gate": {
     "label": "Gate",
     "statuses": {
-      "not-sent": { "name": "Not sent", "text": "Send your links when the team is ready. One person can send them for everyone." },
-      "in-review": { "name": "In review", "text": "A mentor is looking at your links. You will see their answer here." },
-      "needs-fixes": { "name": "Needs fixes", "text": "Your mentor sent this back with a note. Fix it, then send the links again." },
-      "passed": { "name": "Passed", "text": "A mentor approved this gate. Your plant grew one stage." }
+      "not-sent": {
+        "name": "Not sent",
+        "text": "Send your links when the team is ready. One person can send them for everyone."
+      },
+      "in-review": {
+        "name": "In review",
+        "text": "A mentor is looking at your links. You will see their answer here."
+      },
+      "needs-fixes": {
+        "name": "Needs fixes",
+        "text": "Your mentor sent this back with a note. Fix it, then send the links again."
+      },
+      "passed": {
+        "name": "Passed",
+        "text": "A mentor approved this gate. Your plant grew one stage."
+      }
     },
     "send": "Send for review",
     "resend": "Send again",
@@ -89,25 +156,94 @@
     "fixMany": "Fix {n} fields to send.",
     "proofs": {
       "1": [
-        { "id": "live", "label": "Live frontend URL", "hint": "The page your team deployed, for example https://your-app.vercel.app", "type": "url" },
-        { "id": "health", "label": "Server /health URL", "hint": "Opening it in a browser should show a short OK message.", "type": "url" },
-        { "id": "prs", "label": "Three merged pull requests", "hint": "One GitHub pull request link per line.", "type": "prs", "count": 3 },
-        { "id": "pitch", "label": "One-sentence pitch", "hint": "Who is it for, and what does it help them do?", "type": "text", "max": 160 }
+        {
+          "id": "live",
+          "label": "Live frontend URL",
+          "hint": "The page your team deployed, for example https://your-app.vercel.app",
+          "type": "url"
+        },
+        {
+          "id": "health",
+          "label": "Server /health URL",
+          "hint": "Opening it in a browser should show a short OK message.",
+          "type": "url"
+        },
+        {
+          "id": "prs",
+          "label": "Three merged pull requests",
+          "hint": "One GitHub pull request link per line.",
+          "type": "prs",
+          "count": 3
+        },
+        {
+          "id": "pitch",
+          "label": "One-sentence pitch",
+          "hint": "Who is it for, and what does it help them do?",
+          "type": "text",
+          "max": 160
+        }
       ],
       "2": [
-        { "id": "recording", "label": "45-second recording", "hint": "A link to the video. Show one click going from screen to server and back.", "type": "url" },
-        { "id": "prs", "label": "Three merged pull requests", "hint": "One GitHub pull request link per line.", "type": "prs", "count": 3 }
+        {
+          "id": "recording",
+          "label": "45-second recording",
+          "hint": "A link to the video. Show one click going from screen to server and back.",
+          "type": "url"
+        },
+        {
+          "id": "prs",
+          "label": "Three merged pull requests",
+          "hint": "One GitHub pull request link per line.",
+          "type": "prs",
+          "count": 3
+        }
       ],
       "3": [
-        { "id": "live", "label": "Live URL", "hint": "The deployed product after your polish week.", "type": "url" },
-        { "id": "deck", "label": "Draft deck", "hint": "A shareable link to the slides.", "type": "url" },
-        { "id": "bugs", "label": "Critical bugs left", "hint": "Be honest. Three or fewer passes this gate.", "type": "number", "max": 3 }
+        {
+          "id": "live",
+          "label": "Live URL",
+          "hint": "The deployed product after your polish week.",
+          "type": "url"
+        },
+        {
+          "id": "deck",
+          "label": "Draft deck",
+          "hint": "A shareable link to the slides.",
+          "type": "url"
+        },
+        {
+          "id": "bugs",
+          "label": "Critical bugs left",
+          "hint": "Be honest. Three or fewer passes this gate.",
+          "type": "number",
+          "max": 3
+        }
       ],
       "4": [
-        { "id": "live", "label": "Working demo URL", "hint": "The version you will show on stage.", "type": "url" },
-        { "id": "deck", "label": "Final deck", "hint": "A shareable link to the slides.", "type": "url" },
-        { "id": "video", "label": "Backup video", "hint": "A link to the recording you will use if the wifi fails.", "type": "url" },
-        { "id": "rehearsal", "label": "We did one full rehearsal", "hint": "Tick this once the whole team has run the pitch start to finish.", "type": "check" }
+        {
+          "id": "live",
+          "label": "Working demo URL",
+          "hint": "The version you will show on stage.",
+          "type": "url"
+        },
+        {
+          "id": "deck",
+          "label": "Final deck",
+          "hint": "A shareable link to the slides.",
+          "type": "url"
+        },
+        {
+          "id": "video",
+          "label": "Backup video",
+          "hint": "A link to the recording you will use if the wifi fails.",
+          "type": "url"
+        },
+        {
+          "id": "rehearsal",
+          "label": "We did one full rehearsal",
+          "hint": "Tick this once the whole team has run the pitch start to finish.",
+          "type": "check"
+        }
       ]
     },
     "errors": {
@@ -124,9 +260,15 @@
     "from": "From {mentor}",
     "empty": "No note yet",
     "emptyText": "Your gardener replies after you send a gate. Their feedback shows up here first.",
-    "verdicts": { "passed": "Passed", "needs-fixes": "Sent back", "comment": "Comment" }
+    "verdicts": {
+      "passed": "Passed",
+      "needs-fixes": "Sent back",
+      "comment": "Comment"
+    }
   },
-  "team": {"stuck": "Stuck? Ask your gardener", "stuckBody": "What I tried:\n\nWhat happened:\n", 
+  "team": {
+    "stuck": "Stuck? Ask your gardener",
+    "stuckBody": "What I tried:\n\nWhat happened:\n",
     "label": "Your team",
     "mentor": "Gardener",
     "you": "you",
@@ -136,31 +278,75 @@
     "noLinks": "Links appear here after your first gate.",
     "emptyTitle": "No team yet",
     "emptyText": "Teams of three are announced on {teams}. Role and skill are balanced.",
-    "message": "Message your gardener"
+    "message": "Message your gardener",
+    "contact": "Contact",
+    "copyEmail": "Copy email",
+    "emailCopied": "Email copied"
   },
   "states": {
-    "error": { "title": "We could not load your dashboard", "text": "Check your connection, then try again.", "retry": "Try again" },
+    "error": {
+      "title": "We could not load your dashboard",
+      "text": "Check your connection, then try again.",
+      "retry": "Try again"
+    },
     "loading": "Loading your dashboard"
   },
   "preview": {
     "label": "Preview",
-    "day": "Day of the week", "stage": "Time of the bootcamp",
+    "day": "Day of the week",
+    "stage": "Time of the bootcamp",
     "gate": "Gate status this week",
     "stages": [
-      ["before-teams", "Before teams are announced"],
-      ["before-launch", "Teams announced, before week 1"],
-      ["w1", "Week 1"],
-      ["w2", "Week 2"],
-      ["w3", "Week 3"],
-      ["w4", "Week 4"],
-      ["done", "All gates passed"]
+      [
+        "before-teams",
+        "Before teams are announced"
+      ],
+      [
+        "before-launch",
+        "Teams announced, before week 1"
+      ],
+      [
+        "w1",
+        "Week 1"
+      ],
+      [
+        "w2",
+        "Week 2"
+      ],
+      [
+        "w3",
+        "Week 3"
+      ],
+      [
+        "w4",
+        "Week 4"
+      ],
+      [
+        "done",
+        "All gates passed"
+      ]
     ],
     "gates": [
-      ["", "As saved in this browser"],
-      ["not-sent", "Not sent"],
-      ["in-review", "In review"],
-      ["needs-fixes", "Needs fixes"],
-      ["passed", "Passed"]
+      [
+        "",
+        "As saved in this browser"
+      ],
+      [
+        "not-sent",
+        "Not sent"
+      ],
+      [
+        "in-review",
+        "In review"
+      ],
+      [
+        "needs-fixes",
+        "Needs fixes"
+      ],
+      [
+        "passed",
+        "Passed"
+      ]
     ],
     "apply": "Apply",
     "open": "Preview controls",
@@ -197,6 +383,89 @@
     "signOut": "Sign out",
     "signOutText": "You will need to use Google again next time."
   },
-  "plot": {"key": "Lily pads by role", "waiting": "Soon", "note": "New note", "sky": {"dawn": "Dawn", "noon": "Midday", "evening": "Golden evening", "left": "{sky}. {n} days to the gate.", "last": "{sky}. Last day for the gate.", "over": "{sky}. The deadline has passed."}},
-  "ready": {"label": "Get ready", "items": [{"id": "github", "title": "Join GitHub", "hint": "Your team shares one repo.", "href": "https://github.com/signup", "link": "Sign up"}, {"id": "journey", "title": "Read the Journey", "hint": "See what each of the four weeks asks for.", "href": "/#journey", "link": "Read it"}, {"id": "git", "title": "Check Git is installed", "hint": "Run git --version in a terminal.", "href": "https://git-scm.com/downloads", "link": "Get Git"}, {"id": "stack", "title": "Pick your stack", "hint": "Choose what you want to build with.", "href": "", "link": ""}]}
+  "plot": {
+    "key": "Lily pads by role",
+    "waiting": "Soon",
+    "note": "New note",
+    "sky": {
+      "dawn": "Dawn",
+      "noon": "Midday",
+      "evening": "Golden evening",
+      "left": "{sky}. {n} days to the gate.",
+      "last": "{sky}. Last day for the gate.",
+      "over": "{sky}. The deadline has passed."
+    }
+  },
+  "ready": {
+    "label": "Get ready",
+    "items": [
+      {
+        "id": "github",
+        "title": "Join GitHub",
+        "hint": "Your team shares one repo.",
+        "href": "https://github.com/signup",
+        "link": "Sign up"
+      },
+      {
+        "id": "journey",
+        "title": "Read the Journey",
+        "hint": "See what each of the four weeks asks for.",
+        "href": "/#journey",
+        "link": "Read it"
+      },
+      {
+        "id": "git",
+        "title": "Check Git is installed",
+        "hint": "Run git --version in a terminal.",
+        "href": "https://git-scm.com/downloads",
+        "link": "Get Git"
+      },
+      {
+        "id": "stack",
+        "title": "Pick your stack",
+        "hint": "Choose what you want to build with.",
+        "href": "",
+        "link": ""
+      }
+    ]
+  },
+  "card": {
+    "why": "Why it matters",
+    "resource": "Resource",
+    "file": "Starter file",
+    "trap": "Beginner trap",
+    "proof": "Proof of done",
+    "download": "Download {name}",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFail": "Copy this link",
+    "done": "Mark done: {title}",
+    "shared": "Shared with you",
+    "sharedText": "This is a {role} task from week {week}. Your teammate ticks it off.",
+    "missing": "That task link does not match any task."
+  },
+  "cut": {
+    "title": "Safe to skip (Cut Line)",
+    "lead": "Behind? Drop these first.",
+    "keep": "Do not skip: {keep}"
+  },
+  "stack": {
+    "label": "Team stack",
+    "options": [
+      [
+        "web-ai",
+        "Web + AI API"
+      ],
+      [
+        "crud",
+        "Full-stack CRUD"
+      ],
+      [
+        "bot",
+        "Automation / Bot"
+      ]
+    ],
+    "hint": "Changes the starter files and tips on some tasks.",
+    "failed": "We could not save the stack. Try again."
+  }
 }

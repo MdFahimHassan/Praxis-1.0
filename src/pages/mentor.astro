@@ -1,0 +1,40 @@
+---
+import Portal from '../layouts/Portal.astro';
+import d from '../data/mentor.json';
+---
+<Portal title="Mentor desk | Praxis 1.0" description="Review gates and manage teams." current="mentor">
+  <div class="card wide" data-view="loading" aria-busy="true"><p>{d.loading}</p></div>
+
+  <section class="card wide" data-view="blocked" hidden aria-labelledby="blk-h">
+    <h1 id="blk-h">{d.blocked.title}</h1>
+    <p class="lede">{d.blocked.text}</p>
+    <div class="row"><a class="link" href="/dashboard">{d.blocked.home}</a></div>
+    <div class="row" data-preview-staff hidden>
+      <button class="btn-quiet" type="button" data-as="mentor">{d.blocked.mentor}</button>
+      <button class="btn-quiet" type="button" data-as="admin">{d.blocked.admin}</button>
+    </div>
+  </section>
+
+  <section class="card wide" data-view="error" hidden aria-labelledby="err-h">
+    <h1 id="err-h">{d.error.title}</h1>
+    <p class="lede">{d.error.text}</p>
+    <div class="row"><button class="btn-quiet" type="button" data-retry>{d.error.retry}</button></div>
+  </section>
+
+  <div class="desk" data-view="ready" hidden>
+    <header class="hello">
+      <h1>{d.title}</h1>
+      <p class="lede" data-who></p>
+      <p class="preview-note" data-preview hidden></p>
+    </header>
+    <div class="desk-tabs" role="tablist" aria-label={d.title} data-tabs></div>
+    <p class="sent-ok" role="status" data-done hidden></p>
+    <p class="alert" role="alert" data-fail hidden></p>
+    <div class="desk-panel" id="desk-panel" role="tabpanel" data-panel></div>
+  </div>
+
+  <noscript><div class="card wide"><h1>This page needs JavaScript</h1></div></noscript>
+</Portal>
+<script>
+  import '../scripts/mentor';
+</script>

@@ -1,0 +1,63 @@
+---
+// Help page. Built at build time and readable without signing in: it holds no member data.
+import Portal from '../layouts/Portal.astro';
+import d from '../data/shelter.json';
+import tasks from '../data/tasks.json';
+import dash from '../data/dashboard.json';
+import landing from '../data/landing.json';
+const a = d.ask;
+---
+<Portal title="The Shelter | Praxis 1.0" description="Help for when you are behind or stuck." current="shelter">
+  <div class="shelter-page">
+    <header class="hello">
+      <h1>{d.title}</h1>
+      <p class="lede">{d.lede}</p>
+    </header>
+    <nav class="jump" aria-label={d.jump}>
+      {d.sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+    </nav>
+
+    {d.sections.map((s) => (
+      <section class="card" id={s.id} aria-labelledby={`h-${s.id}`}>
+        <h2 id={`h-${s.id}`}>{s.title}</h2>
+        <p>{s.intro}</p>
+        {s.items.map((x) => (
+          <details open={s.items.length === 1}>
+            <summary>{x.q}</summary>
+            <ol>{x.steps.map((step) => <li>{step}</li>)}</ol>
+          </details>
+        ))}
+        {s.id === 'behind' && (
+          <div>
+            <h3>{d.cut.title}</h3>
+            {tasks.weeks.map((w) => (
+              <details>
+                <summary>{dash.weeks[w.n - 1].title}</summary>
+                <ul>{w.cut.skip.map((x) => <li>{x}</li>)}</ul>
+                <p><strong>{d.cut.keep.replace('{keep}', w.cut.keep)}</strong></p>
+              </details>
+            ))}
+          </div>
+        )}
+        {s.id === 'mentor' && (
+          <div class="ask">
+            <label class="lab" for="ask-text">{a.label}</label>
+            <textarea class="input" id="ask-text" rows="11">{a.template}</textarea>
+            <p class="sub">{a.warn}</p>
+            <div class="row"><button class="btn-quiet" type="button" data-copy-ask data-ok={a.copied} data-fail={a.failed}>{a.copy}</button><span class="sub" role="status" data-copy-out></span></div>
+            <p><a class="link" href="/dashboard#team-h">{a.team}</a></p>
+            <p class="sub">{a.fallback}: <a class="link" href={`mailto:${landing.contact}`}>{landing.contact}</a></p>
+          </div>
+        )}
+      </section>
+    ))}
+  </div>
+</Portal>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-copy-ask]')!;
+  btn.addEventListener('click', async () => {
+    const box = document.querySelector<HTMLTextAreaElement>('#ask-text')!, out = document.querySelector('[data-copy-out]')!;
+    try { await navigator.clipboard.writeText(box.value); out.textContent = btn.dataset.ok!; }
+    catch { box.select(); out.textContent = btn.dataset.fail!; }
+  });
+</script>
