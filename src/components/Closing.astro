@@ -9,7 +9,8 @@ import CalmSwitch from './CalmSwitch.astro';
     <div class="copy">
       <h2>{d.closing.title}</h2>
       <p>{d.closing.text}</p>
-      <div class="actions"><Cta /><a href={`mailto:${d.contact}`}>Questions? Email us</a></div>
+      <div class="actions"><Cta /><a href="/rulebook.pdf" target="_blank">Rulebook</a>
+        <a href={`mailto:${d.contact}`}>Questions? Email us</a></div>
     </div>
     <div class="tree"><Plant stage={4} /></div>
   </div>

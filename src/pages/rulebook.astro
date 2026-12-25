@@ -1,0 +1,123 @@
+---
+// Source of public/rulebook.pdf. After changing rules or dates: npm run build, then python3 tools/rulebook-pdf.py
+import Base from '../layouts/Base.astro';
+import land from '../data/landing.json';
+import dash from '../data/dashboard.json';
+import tasks from '../data/tasks.json';
+import acc from '../data/accounts.json';
+import { DATES, longDay } from '../lib/dates';
+import { TEAM_MIN, TEAM_MAX, HOURS_48, proofsFor } from '../lib/rules';
+const day = (ms: number) => longDay(new Date(ms).toISOString());
+const year = DATES.week1.slice(0, 4), len = DATES.gateDays * 864e5, start = +new Date(DATES.week1), h = HOURS_48 / 36e5;
+const demo = DATES.demoDay ? longDay(DATES.demoDay) : '';
+const total = land.demo.format.reduce((a, f) => a + f.mins, 0);
+const status = dash.gate.statuses;
+---
+<Base title="Praxis 1.0 Rulebook" description="The rules of the Praxis 1.0 bootcamp by BUCC R&D." noindex>
+<main>
+<section class="page cover">
+  <img src="/praxis-logo.svg" alt="Praxis" class="logo" />
+  <p class="hand">{land.hero.presents}</p>
+  <h1>Praxis 1.0<br />Rulebook</h1>
+  <p class="tag">{land.hero.tagline.join(' ')}</p>
+  <p>{land.hero.intro}</p>
+  <p class="draft">Temporary draft. Items marked <em>Not decided yet</em> can change.</p>
+  <img src="/bucc-logo.png" alt="BUCC" class="bucc" />
+</section>
+
+<section class="page">
+  <h2>1. Joining</h2>
+  <div class="card"><ul>
+    <li>For BUCC R&amp;D members on the approved list. Beginners are welcome.</li>
+    <li>Completely free: no registration or joining fee.</li>
+    <li>Registration runs from <b>{longDay(DATES.regOpen)}</b> to <b>{longDay(DATES.regClose)} {year}</b> (Bangladesh time).</li>
+    <li>Sign in with the Google account on the member list. A mentor approves or declines each registration.</li>
+    <li>University ID is 8 or 10 digits. A GitHub account is required.</li>
+    <li>Email and University ID are locked. Name, department, batch, preferred role and skill can be changed until registration closes; GitHub any time.</li>
+  </ul></div>
+  <h2>2. Teams</h2>
+  <div class="card"><ul>
+    <li>Register on your own. Mentors build teams of {TEAM_MIN} or {TEAM_MAX}, balanced by role and skill, announced on <b>{longDay(DATES.teams)}</b>.</li>
+    <li>Roles: {land.roles.items.map((r) => r.name).join(', ')}. In a team of {TEAM_MAX}, two people share one.</li>
+    <li>Mentors set roles, and can replace members or disband a team.</li>
+  </ul></div>
+  <h2>What we collect</h2>
+  <div class="card"><p>{acc.register.consent.body}</p></div>
+</section>
+
+<section class="page">
+  <h2>3. The four weeks</h2>
+  <p>A week opens when its date has come <b>and</b> a mentor has cleared the previous gate. Each gate closes {DATES.gateDays} days after the week's date, at 11:59 PM. About 6 hours a week is usually enough; there is no time limit on tasks.</p>
+  {dash.weeks.map((w, i) => (
+    <div class="card">
+      <h3>{w.title} <small>{day(start + i * len)} to {day(start + (i + 1) * len - 60000)}</small></h3>
+      <p>{w.goal} {w.n === 1 && <em>Wording not final</em>}</p>
+      <p><b>Send:</b> {proofsFor(w.n, false).map((p) => p.label).join(' · ')}</p>
+      <p><b>Safe to skip:</b> {tasks.weeks[i].cut.skip.join(' · ')}</p>
+    </div>
+  ))}
+  <p class="note">Bot teams send a bot link and a /health URL instead of a frontend URL.</p>
+</section>
+
+<section class="page">
+  <h2>4. The weekly gate</h2>
+  <div class="card"><ul>
+    <li>One member sends the links for the whole team, after every member has ticked their core tasks. A mentor can waive this for someone who has left.</li>
+    <li>A mentor clears the gate or asks for changes within {h} hours. A cleared gate makes a lotus bloom.</li>
+  </ul>
+  <dl>{Object.values(status).map((s) => (<><dt>{s.name}</dt><dd>{s.text}</dd></>))}</dl></div>
+  <h2>5. Deadlines and disqualification</h2>
+  <div class="card"><ul>
+    <li>A gate first sent after its deadline is accepted and marked <b>Late</b>.</li>
+    <li>A mentor can record a valid reason and extend the deadline.</li>
+    <li>If nothing is sent {h} hours after the deadline and there is no valid reason, a mentor can disqualify the team. A mentor can undo this.</li>
+    <li>Tell a mentor early if you will be late.</li>
+  </ul>
+  <p><em>Not decided yet</em> These late rules are provisional: when the {h} hours start, who confirms a disqualification, and whether “Needs changes” gets extra time.</p></div>
+</section>
+
+<section class="page">
+  <h2>6. Demo Day</h2>
+  <div class="card">
+    <p><b>Date:</b> {demo || <em>Not decided yet</em>}</p>
+    <p>Each team has {total} minutes: {land.demo.format.map((f) => `${f.name} ${f.mins}`).join(', ')}.</p>
+    <p><b>Judges look for:</b></p>
+    <ul>{land.demo.judged.map((j) => <li><b>{j.name}.</b> {j.text}</li>)}</ul>
+    <p><em>Not decided yet</em> Running order, venue or platform, marks for each point, and prizes. There is no ranking for now.</p>
+  </div>
+  <h2>7. Certificates</h2>
+  <div class="card"><p>Every participant gets a digital certificate after the bootcamp ends.</p>
+    <p><em>Not decided yet</em> What it says, how it is sent, and whether a disqualified team's members receive one.</p></div>
+  <h2>8. Help and feedback</h2>
+  <div class="card"><ul>
+    <li>Ask in the group chat. Common fixes are in its pinned file. <em>Group link not added yet</em></li>
+    <li>Mentors give short written feedback on your gate; it appears on your dashboard.</li>
+    <li>Email: {land.contact}</li>
+  </ul></div>
+  <h2>9. Still to be decided</h2>
+  <div class="card"><p>No rules have been set yet for conduct, plagiarism, use of AI tools, reuse of old code, ownership of your project, open-source licence, photo and publicity use, or appeals.</p></div>
+</section>
+</main>
+</Base>
+<style>
+  main { display: grid; justify-content: center; gap: 24px; padding: 24px 12px; }
+  .page { width: min(210mm, 100vw - 24px); min-height: 297mm; padding: 14mm; background: var(--mist); border: 1px solid var(--leaf-pale); display: flex; flex-direction: column; gap: 12px; font-size: 10.5pt; line-height: 1.5; }
+  h2 { font-size: 20pt; margin-top: 4px; border-bottom: 3px solid var(--leaf-light); padding-bottom: 6px; }
+  h3 { font-size: 13pt; }
+  small { font: 500 10pt var(--hand); color: var(--shimul-deep); margin-left: 8px; }
+  .card { background: var(--paper); border-radius: var(--r-card); padding: 14px 20px; display: grid; gap: 6px; break-inside: avoid; }
+  ul { margin: 0; padding-left: 18px; } li::marker { color: var(--shimul); }
+  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; } dt { font-weight: 700; } dd { margin: 0; }
+  em { font: 600 9pt var(--body); background: var(--marigold); border-radius: 99px; padding: 1px 9px; white-space: nowrap; }
+  .note { font-family: var(--hand); }
+  .cover { justify-content: center; align-items: center; text-align: center; background: linear-gradient(#FAF0D8, #F8CDA9 60%, #F4B6C2); }
+  .cover h1 { font: 400 46pt/1.1 var(--display); margin: 0; font-variant-numeric: lining-nums; }
+  .cover .tag { font: 500 18pt var(--hand); color: var(--shimul-deep); }
+  .logo { width: 55mm; } .bucc { width: 20mm; background: #fff; border-radius: 10px; padding: 6px; margin-top: 30px; }
+  .draft { background: var(--paper); border-radius: 99px; padding: 6px 18px; }
+  @page { size: A4; margin: 0; }
+  @media print {
+    main { display: block; padding: 0; }
+    .page { width: 210mm; height: 297mm; min-height: 0; border: 0; overflow: hidden; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>

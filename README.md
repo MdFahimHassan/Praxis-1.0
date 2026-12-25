@@ -6,7 +6,7 @@ The web portal for Praxis 1.0, a four-week online bootcamp by BUCC R&D in which 
 
 **Live site:** https://bucc-praxis-1.vercel.app
 
-> **Project status (26 December 2026):** the screens are built and run on sample data. Sign-in, GitHub connect, saving and mentor actions are simulated in the browser; no backend is connected. Do not collect real registrations yet. Registration follows the dates in `src/data/dates.json` and opens on 19 January 2027. Certificates are announced on the landing page but not made yet, and the rulebook is not added. See [PROGRESS.md](PROGRESS.md).
+> **Project status (26 December 2026):** the screens are built and run on sample data. Sign-in, GitHub connect, saving and mentor actions are simulated in the browser; no backend is connected. Do not collect real registrations yet. Registration follows the dates in `src/data/dates.json` and opens on 19 January 2027. Certificates are announced on the landing page but not made yet, and the rulebook (`public/rulebook.pdf`) is a temporary draft: rebuild it with `npm run build && python3 tools/rulebook-pdf.py`. See [PROGRESS.md](PROGRESS.md).
 
 ## Features
 

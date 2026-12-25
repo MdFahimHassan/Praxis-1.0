@@ -229,6 +229,11 @@
         "a": "BUCC R&D members on the approved list. Registration runs from {regRange}."
       },
       {
+        "q": "Where are the rules?",
+        "a": "The rulebook has them all. It is a temporary draft, and open points are marked.",
+        "link": ["Read the rulebook (PDF)", "/rulebook.pdf"]
+      },
+      {
         "q": "What if I miss a week?",
         "a": "Say so in the group chat. Each week has a Cut Line to help you catch up."
       },

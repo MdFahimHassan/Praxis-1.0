@@ -413,7 +413,7 @@ function note() {
 function team() {
   const el = $('[data-team]')!, T = d.team;
   const h = $('[data-team-h]')!;
-  const help = `<div><p class="sub" style="margin-bottom:8px">${esc(T.stuck)}</p>${groupButton(db.groupLink)}</div>`;
+  const help = `<div><p class="sub" style="margin-bottom:8px">${esc(T.stuck)}</p><p class="sub" style="margin-bottom:8px"><a href="/rulebook.pdf" target="_blank">Read the rulebook (PDF)</a></p>${groupButton(db.groupLink)}</div>`;
   if (!db.team) {
     h.textContent = T.label;
     el.innerHTML = `<div class="empty">${budSvg}<b>${esc(T.emptyTitle)}</b><p>${esc(fill(T.emptyText, { teams: dayOnly(db.dates.teams) }))}</p></div>${help}`;

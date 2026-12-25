@@ -11,7 +11,7 @@ import { withDates } from '../lib/dates';
       {d.faq.items.map((f) => (
         <details name="faq">
           <summary>{f.q}<svg viewBox="0 -30 100 60" aria-hidden="true"><use href="#k-leaf" y="-30" width="100" height="60"/></svg></summary>
-          <p>{withDates(f.a)}</p>
+          <p>{withDates(f.a)}{f.link && <> <a href={f.link[1]} target="_blank">{f.link[0]}</a></>}</p>
         </details>
       ))}
     </div>

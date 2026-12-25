@@ -99,7 +99,7 @@
       }
     ],
     "consent": {
-      "label": "I agree to share these details with BUCC R&D for Praxis 1.0.",
+      "label": "I accept the rulebook and agree to share these details with BUCC R&D for Praxis 1.0.",
       "summary": "What we collect and who sees it",
       "body": "We collect your name, university ID, department, batch, GitHub username, role preference and skill level, along with your Google email. Mentors can see all of it. Your teammates see your name, role and GitHub username. If your team has not sent a weekly gate 48 hours after its deadline, without a valid reason, it can be disqualified."
     },
@@ -128,7 +128,7 @@
       "github": "Enter your GitHub username, like octocat. Letters, numbers and single hyphens only.",
       "role": "Choose a role, or pick No preference.",
       "skill": "Choose the level that fits you best.",
-      "consent": "Tick the box to continue."
+      "consent": "Accept the rulebook to continue."
     }
   },
   "waiting": {
