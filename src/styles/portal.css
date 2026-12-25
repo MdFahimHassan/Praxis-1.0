@@ -236,6 +236,9 @@
 .desk-panel { display: grid; gap: 18px; }
 .desk .sent-ok[hidden] { display: none; }
 .desk form { gap: 16px; }
+.desk .rows .sum + .row { margin-top: 14px; }
+.desk details > summary { cursor: pointer; min-height: 44px; align-content: center; }
+.desk details > form, .desk details > .row, .desk details > p { margin-top: 16px; }
 .desk textarea.input { resize: vertical; font-family: var(--body); }
 .desk .rows { list-style: none; margin: 0; padding: 0; display: grid; }
 .desk .rows > li { padding: 14px 0; overflow-wrap: anywhere; }

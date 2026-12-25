@@ -19,7 +19,7 @@ if (clock) {
       now < o ? ['Registration opens in', o, 'Registration opens 19 Jan', '#dates'] :
       now <= c ? ['Registration closes in', c, 'Register now', '/register'] :
       now < st ? ['Week 1 begins in', st, 'Registration closed', '#dates'] :
-      ['Praxis is live.', 0, 'Enter the journey', '/journey'];
+      ['Praxis is live.', 0, 'Enter the journey', '/dashboard'];
     note.textContent = text as string;
     document.querySelectorAll<HTMLAnchorElement>('[data-cta]').forEach((a) => {
       a.setAttribute('href', href as string);

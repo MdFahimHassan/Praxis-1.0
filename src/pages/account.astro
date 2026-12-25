@@ -104,7 +104,7 @@ const f = a.register;
   $('[data-signout]')!.addEventListener('click', () => signOutAndGo('/login'));
 
   auth.getState().then((s) => {
-    if (s.status !== 'approved') return go(pathFor(s.status), s.status === 'signed-out' ? 'Welcome back' : 'Almost there', { replace: true });
+    if (s.status !== 'approved') return go(pathFor(s.status, s.staff), s.status === 'signed-out' ? 'Welcome back' : 'Almost there', { replace: true });
     const r = s.registration!, p = s.profile!;
     $('[data-av]')!.textContent = p.name[0].toUpperCase();
     $('[data-name]')!.textContent = p.name;

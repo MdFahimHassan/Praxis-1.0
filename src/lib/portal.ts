@@ -142,7 +142,8 @@ const mock: PortalClient = {
 
   async getDashboard() {
     await wait(260);
-    const q = new URLSearchParams(location.search);
+    // ?stage= / ?gate= / ?day= work on the dev server only
+    const q = new URLSearchParams(import.meta.env.DEV ? location.search : '');
     const stage = q.get('stage') || '';
     const forcedGate = (q.get('gate') || '') as GateStatus | '';
     const saved = read();

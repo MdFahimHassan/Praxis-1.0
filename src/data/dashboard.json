@@ -379,7 +379,7 @@
     "adminMailSubject": "Praxis 1.0: change to my details",
     "adminMail": "Email an admin to change something else",
     "privacy": "Who sees what",
-    "privacyText": "Admins and your assigned mentors see all of this. Your teammates see your name, role and GitHub username. Your team name and project links appear in the Garden for signed-in members.",
+    "privacyText": "Admins and your assigned mentors see all of this. Your teammates see your name, role and GitHub username.",
     "signOut": "Sign out",
     "signOutText": "You will need to use Google again next time."
   },

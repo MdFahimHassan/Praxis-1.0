@@ -9,10 +9,12 @@ import d from '../data/mentor.json';
     <h1 id="blk-h">{d.blocked.title}</h1>
     <p class="lede">{d.blocked.text}</p>
     <div class="row"><a class="link" href="/dashboard">{d.blocked.home}</a></div>
-    <div class="row" data-preview-staff hidden>
-      <button class="btn-quiet" type="button" data-as="mentor">{d.blocked.mentor}</button>
-      <button class="btn-quiet" type="button" data-as="admin">{d.blocked.admin}</button>
-    </div>
+    {import.meta.env.DEV && (
+      <div class="row" data-preview-staff hidden>
+        <button class="btn-quiet" type="button" data-as="mentor">{d.blocked.mentor}</button>
+        <button class="btn-quiet" type="button" data-as="admin">{d.blocked.admin}</button>
+      </div>
+    )}
   </section>
 
   <section class="card wide" data-view="error" hidden aria-labelledby="err-h">

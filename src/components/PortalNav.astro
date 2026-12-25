@@ -13,6 +13,7 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
     </a>
     <nav class="links" aria-label="Main">
       {d.nav.map((l) => <a href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
+      <a href="/mentor" aria-current={current === 'mentor' ? 'page' : undefined} data-staff hidden>Mentor desk</a>
     </nav>
     <a class="shelter" href="/shelter" aria-current={current === 'shelter' ? 'page' : undefined}>Shelter</a>
     <a class="me" href="/account" aria-label="Your account" aria-current={current === 'account' ? 'page' : undefined} data-me><span data-me-initial aria-hidden="true"></span></a>
@@ -20,6 +21,7 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
   </div>
   <nav id="pdrawer" class="drawer" aria-label="Mobile" hidden>
     {d.nav.map((l) => <a href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
+    <a href="/mentor" aria-current={current === 'mentor' ? 'page' : undefined} data-staff hidden>Mentor desk</a>
     <a href="/account" aria-current={current === 'account' ? 'page' : undefined}>Account</a>
   </nav>
 </header>
@@ -31,6 +33,7 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { set(false); b.focus(); } });
   m.addEventListener('click', () => set(false));
   auth.getState().then((s) => {
+    if (s.staff) document.querySelectorAll<HTMLElement>('.pnav [data-staff]').forEach((a) => { a.hidden = false; });
     const n = s.profile?.name.trim();
     if (n) document.querySelector('[data-me-initial]')!.textContent = n[0].toUpperCase();
   }).catch(() => {});
@@ -52,6 +55,7 @@ const here = (href: string) => (current === 'dashboard' && href === '/dashboard'
   .me { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--forest); color: var(--mist); text-decoration: none; font: 400 1.15rem/1 var(--display); transition: transform 160ms var(--ease-out), box-shadow 200ms ease; }
   .me:active { transform: scale(.94); }
   .me[aria-current] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--leaf); }
+  .links a[hidden], .drawer a[hidden] { display: none; }
   .menu { display: none; }
   .drawer { display: none; }
   @media (max-width: 900px) {

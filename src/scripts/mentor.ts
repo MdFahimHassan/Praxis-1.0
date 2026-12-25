@@ -8,6 +8,7 @@ import { $, $$, fill, showView, showPreviewNote } from './auth-ui';
 type Tab = keyof typeof t.tabs;
 let db: MentorData;
 let tab: Tab = 'review';
+const openTeams = new Set<string>(); // team editors stay open across a repaint
 const drafts = new Map<string, string>(); // unsent notes survive a repaint
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -64,12 +65,37 @@ function stuckView() {
 const options = (list: [string, string][], first = '') => (first ? `<option value="">${esc(first)}</option>` : '') + list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
 const field = (id: string, label: string, control: string) => `<div class="field"><label class="lab" for="${id}">${esc(label)}</label>${control}</div>`;
 
+/** what an admin needs to check someone against the member list */
+function contact(p: MentorData['applicants'][number]) {
+  const A = t.admin;
+  const rows: [string, string | undefined][] = [[A.email, p.email], [A.studentId, p.studentId], [A.dept, [p.department, p.batch].filter(Boolean).join(', ')], [A.github, p.github]];
+  return `<dl class="sum">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd><span>${esc(v || A.missing)}</span></dd></div>`).join('')}</dl>`;
+}
+
+function teamsView(people: [string, string][]) {
+  const A = t.admin;
+  if (!db.teams.length) return `<p class="sub">${esc(A.noTeams)}</p>`;
+  return db.teams.map((team, i) => `<details data-team-edit="${esc(team.name)}"${openTeams.has(team.name) ? ' open' : ''}>
+    <summary><b>${esc(team.name)}</b> <span class="sub">${esc(team.mentor)}</span></summary>
+    <ul class="rows">${team.members.map((m) => `<li><b>${esc(m.name)}</b> <span class="sub">${esc([roleName(m.role), m.email, m.studentId].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>
+    <form data-edit-form="${esc(team.name)}" novalidate>
+      ${field(`ed-name-${i}`, A.teamName, `<input class="input" id="ed-name-${i}" name="name" maxlength="40" autocomplete="off" value="${esc(team.name)}">`)}
+      ${field(`ed-mentor-${i}`, A.mentor, `<select class="input" id="ed-mentor-${i}" name="mentor">${db.mentors.map((m) => `<option${m === team.mentor ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select>`)}
+      <div class="row"><button class="btn-quiet primary" type="submit">${esc(A.save)}</button></div></form>
+    ${people.length ? `<form data-swap-form="${esc(team.name)}" novalidate>
+      ${field(`sw-out-${i}`, A.leaves, `<select class="input" id="sw-out-${i}" name="out">${options(team.members.map((m) => [m.id, m.name]), A.pick)}</select>`)}
+      ${field(`sw-in-${i}`, A.joins, `<select class="input" id="sw-in-${i}" name="in">${options(people, A.pick)}</select>`)}
+      <div class="row"><button class="btn-quiet" type="submit">${esc(A.replace)}</button></div></form>` : `<p class="sub">${esc(A.noSpare)}</p>`}
+    <div class="row"><button class="textbtn" type="button" data-disband="${esc(team.name)}">${esc(A.disband)}<span class="vh"> ${esc(team.name)}</span></button></div>
+  </details>`).join('');
+}
+
 function adminView() {
   const A = t.admin;
   const people = db.unassigned.map((p): [string, string] => [p.id, `${p.name} (${roleName(p.role)})`]);
   const opened = db.teams.flatMap((team) => team.forced.map((week) => ({ team: team.name, week })));
   return `<section class="card" aria-labelledby="a-reg"><h2 id="a-reg">${esc(A.registrations)}</h2>
-      ${db.applicants.length ? `<ul class="rows">${db.applicants.map((p) => `<li class="chead"><span><b>${esc(p.name)}</b> <span class="sub">${esc(roleName(p.role))}</span></span><span class="row"><button class="btn-quiet primary" type="button" data-approve="${esc(p.id)}">${esc(A.approve)}<span class="vh"> ${esc(p.name)}</span></button><button class="btn-quiet" type="button" data-decline="${esc(p.id)}">${esc(A.decline)}<span class="vh"> ${esc(p.name)}</span></button></span></li>`).join('')}</ul>` : `<p class="sub">${esc(A.noRegistrations)}</p>`}
+      ${db.applicants.length ? `<ul class="rows">${db.applicants.map((p) => `<li><p><b>${esc(p.name)}</b> <span class="sub">${esc(roleName(p.role))}</span></p>${contact(p)}<span class="row"><button class="btn-quiet primary" type="button" data-approve="${esc(p.id)}">${esc(A.approve)}<span class="vh"> ${esc(p.name)}</span></button><button class="btn-quiet" type="button" data-decline="${esc(p.id)}">${esc(A.decline)}<span class="vh"> ${esc(p.name)}</span></button></span></li>`).join('')}</ul>` : `<p class="sub">${esc(A.noRegistrations)}</p>`}
     </section>
     <section class="card" aria-labelledby="a-team"><h2 id="a-team">${esc(A.teams)}</h2>
       ${people.length < 3 ? `<p class="sub">${esc(A.need)}</p>` : `<form data-team-form novalidate>
@@ -78,6 +104,7 @@ function adminView() {
         ${[1, 2, 3].map((n) => field(`tm-${n}`, fill(A.member, { n }), `<select class="input" id="tm-${n}" name="m${n}">${options(people, A.pick)}</select>`)).join('')}
         <div class="row"><button class="btn-quiet primary" type="submit">${esc(A.create)}</button></div></form>`}
     </section>
+    <section class="card" aria-labelledby="a-edit"><h2 id="a-edit">${esc(A.current)}</h2>${teamsView(people)}</section>
     <section class="card" aria-labelledby="a-date"><h2 id="a-date">${esc(A.dates)}</h2><p class="sub">${esc(A.datesHint)}</p>
       <form data-dates-form novalidate>${db.unlock.map((iso, i) => field(`dt-${i}`, fill(A.week, { n: i + 1 }), `<input class="input" id="dt-${i}" name="d${i}" type="datetime-local" value="${toLocal(iso)}">`)).join('')}
         <div class="row"><button class="btn-quiet primary" type="submit">${esc(A.saveDates)}</button></div></form>
@@ -124,6 +151,10 @@ async function act(run: () => Promise<Result>, ok: string) {
 
 function select(next: Tab) { tab = next; message('', ''); paint(); $(`#tab-${next}`)?.focus(); }
 
+document.addEventListener('toggle', (e) => {
+  const el = e.target as HTMLDetailsElement, name = el.dataset?.teamEdit;
+  if (name) el.open ? openTeams.add(name) : openTeams.delete(name);
+}, true);
 document.addEventListener('input', (e) => {
   const el = e.target as HTMLTextAreaElement, key = el.closest<HTMLElement>('[data-review]')?.dataset.review;
   if (key) drafts.set(key, el.value);
@@ -142,6 +173,12 @@ document.addEventListener('submit', async (e) => {
     const key = form.dataset.review;
     if (await act(() => mentor.review(team, Number(week), verdict, note), fill(verdict === 'passed' ? t.review.approved : t.review.returned, { team, week }))) drafts.delete(key);
   }
+  if (form.dataset.editForm) {
+    const old = form.dataset.editForm, next = get('name').trim();
+    openTeams.add(next); // keep it open under its new name
+    act(() => mentor.updateTeam(old, next, get('mentor')), t.admin.saved);
+  }
+  if (form.dataset.swapForm) act(() => mentor.replaceMember(form.dataset.swapForm!, get('out'), get('in')), t.admin.replaced);
   if (form.matches('[data-team-form]')) act(() => mentor.createTeam(get('name'), get('mentor'), [get('m1'), get('m2'), get('m3')]), t.admin.created);
   if (form.matches('[data-dates-form]')) act(() => mentor.setUnlock([0, 1, 2, 3].map((i) => fromLocal(get(`d${i}`)))), t.admin.savedDates);
   if (form.matches('[data-open-form]')) act(() => mentor.setWeekOpen(get('team'), Number(get('week')), true), t.admin.opened);
@@ -153,8 +190,9 @@ document.addEventListener('click', (e) => {
   if (s.tab) select(s.tab as Tab);
   if (s.approve) act(() => mentor.approve(s.approve!, true), t.admin.approved);
   if (s.decline) act(() => mentor.approve(s.decline!, false), t.admin.declined);
+  if (s.disband && confirm(fill(t.admin.confirmDisband, { team: s.disband }))) act(() => mentor.disbandTeam(s.disband!), t.admin.disbanded);
   if (s.closeWeek) act(() => mentor.setWeekOpen(s.team!, Number(s.closeWeek), false), t.admin.closed);
-  if (s.as) { previewStaff(s.as as Staff); location.reload(); }
+  if (import.meta.env.DEV && s.as) { previewStaff(s.as as Staff); location.reload(); }
 });
 document.addEventListener('keydown', (e) => {
   if (!(e.target as HTMLElement).closest?.('[data-tabs]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -169,7 +207,8 @@ async function boot() {
     const s = await auth.getState();
     // nothing is loaded or drawn for students
     if (!s.staff) {
-      $('[data-preview-staff]')!.hidden = auth.mode !== 'mock';
+      const tools = $('[data-preview-staff]'); // only in the dev build
+      if (tools) tools.hidden = auth.mode !== 'mock';
       return showView('blocked');
     }
     db = await mentor.load();

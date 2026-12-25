@@ -333,7 +333,7 @@ const client = { errors: t.errors, progress: t.progress, captions: t.captions, i
 
   /* ---------- which view? ---------- */
   function windowState(): 'soon' | 'open' | 'closed' {
-    const p = new URLSearchParams(location.search).get('preview'); // mock only: ?preview=soon|open|closed
+    const p = new URLSearchParams(import.meta.env.DEV ? location.search : '').get('preview'); // dev server only: ?preview=soon|open|closed
     if (auth.mode === 'mock' && (p === 'soon' || p === 'open' || p === 'closed')) return p;
     if (copy.forceOpen) return 'open';
     const now = Date.now();

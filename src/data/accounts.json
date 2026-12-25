@@ -121,7 +121,7 @@
     "consent": {
       "label": "I agree to share these details with BUCC R&D for Praxis 1.0.",
       "summary": "What we collect and who sees it",
-      "body": "We collect your name, university ID, department, batch, GitHub username, role preference, skill level and availability. Admins and your assigned mentors can see all of it. Your teammates see your name, role and GitHub username. Your team name and project links appear in the Garden for signed-in members."
+      "body": "We collect your name, university ID, department, batch, GitHub username, role preference, skill level and availability. Admins and your assigned mentors can see all of it. Your teammates see your name, role and GitHub username."
     },
     "progress": {
       "none": "0 of 4 parts done",

@@ -2,64 +2,121 @@
 
 **Learn it. Build it. Ship it.**
 
-Website for Praxis 1.0, a four-week online bootcamp by BUCC R&D where teams of three beginners take one idea to a live product.
+The web portal for Praxis 1.0, a four-week online bootcamp by BUCC R&D in which teams of three beginners take one idea to a live product.
 
 **Live site:** https://bucc-praxis-1.vercel.app
 
-## Status
+> **Project status:** the frontend runs on sample data. Sign-in, saving and mentor actions are simulated in the browser until the backend is connected. Do not collect real registrations yet. See [PROGRESS.md](PROGRESS.md).
 
-The landing page is built (first draft), with a cinematic intro that opens into it. The account screens (`/login`, `/register`, `/waiting`) are built as frontend with a simulated sign-in; see [ACCOUNTS.md](ACCOUNTS.md). Dashboard, week pages and the other routes are not built yet, so their links show a "Still growing" page. See [PROGRESS.md](PROGRESS.md).
+## Features
+
+**For students**
+- Registration with Google sign-in (simulated) and an approval waiting screen
+- Dashboard with a plant that grows as the team passes each weekly gate
+- Week-by-week task cards: why it matters, resource, starter file, common mistake and proof of done
+- Shareable task links, a team stack selector and a "Cut Line" of what is safe to skip
+- Gate submission, mentor feedback and team progress
+- The Shelter: practical help for common problems
+
+**For mentors and admins**
+- Gate review queue with approve and send-back
+- List of teams that are stuck or have not submitted
+- Registration approval with applicant details
+- Team creation, editing, member replacement and disbanding
+- Week unlock controls
+
+## Routes
+
+| Route | Purpose | Intended access |
+|---|---|---|
+| `/` | Landing page | Public |
+| `/login`, `/register`, `/waiting` | Sign-in and registration | Public |
+| `/shelter` | Troubleshooting help | Public |
+| `/dashboard`, `/account` | Student portal | Approved members |
+| `/mentor` | Mentor desk | Mentors and admins |
+
+Access is currently checked only in the browser. It must be enforced by the backend before launch.
 
 ## Tech stack
 
-- [Astro](https://astro.build) with plain CSS
-- [GSAP ScrollTrigger](https://gsap.com) for scroll animations
+- [Astro 5](https://astro.build), static output
+- TypeScript and plain CSS
+- [GSAP](https://gsap.com) for animation
 - Hand-coded SVG illustrations and self-hosted fonts
-- The logo is traced vector art, animated with GSAP in the intro
 - Hosted on [Vercel](https://vercel.com)
 
-## Run locally
+## Getting started
 
-Needs Node 20+.
+Requires Node.js 20 or later.
 
 ```bash
 npm install
 npm run dev      # http://localhost:4321
-npm run build    # static site in dist/
-npm run preview  # serve the built site
+npm run build    # output in dist/
+npm run preview  # serve the build
 ```
 
-## Where to edit
+No environment variables are needed while the app uses sample data.
 
-| I want to change | Edit |
+## Previewing screens
+
+These tools work on the development server (`npm run dev`) only. Production builds ignore them.
+
+| Screen | How |
 |---|---|
-| Text, launch date, nav links | `src/data/landing.json` |
-| Account page copy, form choices, error messages | `src/data/accounts.json` |
-| Sign-in and saving (backend seam) | `src/lib/auth.ts` |
-| Form and card styles | `src/styles/auth.css` |
-| Colours, fonts, spacing tokens | `src/styles/global.css` |
-| A section's layout | `src/components/<Section>.astro` |
-| Scroll animations | `src/scripts/motion.ts` |
-| The intro (words, timing, look) | `src/components/Intro.astro` (markup, styles), `src/scripts/intro.ts` (timeline) |
-| Logo artwork | `src/data/logo.json` |
-| Favicon, touch icon, share image | `public/` (`favicon.svg`, `apple-touch-icon.png`, `og-image.png`, `icon-512.png`) |
-| Illustrations | `src/components/Kit.astro`, `src/components/Plant.astro` |
+| Registration window | `/register?preview=soon`, `open` or `closed` |
+| Registration form outside its dates | `/register?preview=open&state=new` |
+| Approval states | `/waiting?state=pending`, `not-listed` or `approved` |
+| Dashboard at a point in the programme | `/dashboard?stage=` with `before-teams`, `before-launch`, `w1` to `w4`, or `done` |
+| Gate status (with a week stage) | `/dashboard?stage=w2&gate=needs-fixes` |
+| Mentor desk | Open `/mentor`, then choose mentor or admin |
+| Replay the intro | `/?intro` |
 
-## Page transition (gust)
+Visit `/waiting?state=approved` once to enter the student portal. While sign-in is simulated, the portal and mentor desk cannot be reached on a production build.
 
-Moving between the public site, the account pages and the portal plays a ~1.9 s "gust": a leaf leads a wall of sakura petals across the screen, a blossom mist covers the page while it loads, then lifts. Code: `src/scripts/gust.ts` (animation and click handling), the small script in `src/layouts/Base.astro` plus `.gust` / `gust-in` rules in `src/styles/global.css` (no flash on the new page), `src/scripts/petal-sprites.ts` (shared petal and leaf sprites).
+## Project structure
 
-- Which routes gust: `groupOf` in `gust.ts`. Login, register and waiting do not gust between themselves; sign-out always does.
-- A link's cover title comes from `data-gust-title`, otherwise its text. Add `data-no-gust` to a link (or its parent) to skip the effect.
-- In scripts, use `go(url, title, { replace, force })` from `gust.ts` instead of `location.assign`.
-- Reduced motion turns it off. Back/forward never plays it.
+```
+src/
+  pages/        One file per route
+  layouts/      Page shells: public, auth, portal
+  components/   Landing sections and SVG illustrations
+  scripts/      Page behaviour and animation
+  lib/          Data layer (auth, portal, mentor)
+  data/         Copy and content in JSON
+  styles/       Global and page styles
+public/         Images and icons
+```
 
-## The intro
+## Editing content
 
-When the site opens, a ~7.5 second intro plays: "BUCC R&D presents" in a dark forest, dawn breaks, the Praxis logo grows itself, then the golden seed opens like a sunrise into the landing page.
+| To change | Edit in `src/data/` |
+|---|---|
+| Landing text, dates, FAQ, contact email | `landing.json` |
+| Tasks, resources, starter files, Cut Line | `tasks.json` |
+| Dashboard and account text, gate proofs | `dashboard.json` |
+| Sign-in and registration text | `accounts.json` |
+| Mentor desk text | `mentor.json` |
+| Shelter advice | `shelter.json` |
 
-- Plays once per browser session. Open the site with `?intro` (for example `http://localhost:4321/?intro`) to replay it.
-- Skip with the Skip button, a tap, or any key. People with reduced motion set never see it.
-- The words come from `hero.presents` and `hero.tagline` in `landing.json`.
-- To make it faster or slower, change the `SLOW` value at the top of `run()` in `src/scripts/intro.ts` (1 is normal, 1.3 is 30% slower).
-- It uses only transforms, opacity and one clip-path, so it stays light on cheap phones.
+## Connecting a backend
+
+Pages get their data through three interfaces. Write a live implementation of each and replace the mock at its export.
+
+| File | Interface | Covers |
+|---|---|---|
+| `src/lib/auth.ts` | `AuthClient` | Sign-in, registration, account updates |
+| `src/lib/portal.ts` | `PortalClient` | Dashboard data, task ticks, stack, gate submission |
+| `src/lib/mentor.ts` | `MentorClient` | Reviews, approvals, teams, unlock dates |
+
+The planned backend is Supabase with Google sign-in and row-level security. The rules it must enforce are written in the comments of each file. Some mock-only helpers are shared between these files and should be removed with the mocks.
+
+## Page transitions and intro
+
+- Moving between the public site, account pages and portal plays a petal transition (`src/scripts/gust.ts`). Add `data-no-gust` to a link to skip it.
+- The intro plays once per browser session and can be skipped (`src/scripts/intro.ts`).
+- Both are turned off for visitors who prefer reduced motion.
+
+## Contact
+
+BUCC Research & Development: rnd.bucc@gmail.com

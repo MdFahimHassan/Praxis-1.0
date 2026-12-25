@@ -55,7 +55,9 @@ export interface AuthClient {
 }
 
 /** Where each status belongs. Approved goes to the dashboard once /dashboard exists. */
-export function pathFor(status: Status): string {
+export function pathFor(status: Status, staff?: Staff | null): string {
+  // mentors and admins start at their desk, whether or not they filled in the student form
+  if (staff && status !== 'signed-out') return '/mentor';
   switch (status) {
     case 'signed-out': return '/login';
     case 'new': return '/register';
@@ -89,7 +91,9 @@ export const writeMockAuth = write;
 export function previewStaff(staff: Staff) { write({ ...read(), signedIn: true, staff }); }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const fakeProfile: Profile = { name: 'Test Student', email: 'test.student@example.com' };
+/** Mock only */
+export const MOCK_EMAIL = 'test.student@example.com';
+const fakeProfile: Profile = { name: 'Test Student', email: MOCK_EMAIL };
 const fakeReg: Registration = {
   name: 'Test Student', studentId: 'TEST0001', department: 'CSE', batch: 'Spring 2025',
   github: 'octocat', role: 'any', skill: 2, availability: ['weekend'],
@@ -97,8 +101,8 @@ const fakeReg: Registration = {
 
 async function mockState(): Promise<AuthState> {
   await wait(120);
-  // Preview any screen: /waiting?state=pending | not-listed | approved, /register?state=new
-  const forced = new URLSearchParams(location.search).get('state') as Status | null;
+  // Dev server only. Preview any screen: /waiting?state=pending | not-listed | approved, /register?state=new
+  const forced = new URLSearchParams(import.meta.env.DEV ? location.search : '').get('state') as Status | null;
   if (forced && ['new', 'pending', 'not-listed', 'approved'].includes(forced)) {
     // viewing ?state=approved once keeps you approved in this browser, so "Go to dashboard" and the portal pages work afterwards
     if (forced === 'approved' && !read().approved) write({ signedIn: true, registration: read().registration ?? fakeReg, approved: true });

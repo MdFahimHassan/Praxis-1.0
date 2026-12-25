@@ -61,7 +61,7 @@ const mail = `mailto:${d.contact}?subject=${encodeURIComponent(t.mailSubject)}`;
     }
     if (!comingIn) setPlant(1, a.login.opening);
     await new Promise((r) => setTimeout(r, reduced() ? 0 : comingIn ? 500 : 1100));
-    const to = pathFor(s.status);
+    const to = pathFor(s.status, s.staff);
     go(to, gustTitle(to), { replace: true }); // signed in: the gust carries people into the portal; login, register and waiting just load
   }).catch(() => showView('signin'));
 </script>

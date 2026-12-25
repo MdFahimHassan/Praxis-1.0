@@ -42,7 +42,7 @@ export function wireGoogle(onStart?: () => void, onFail?: () => void) {
       onStart?.();
       try {
         // in preview mode keep ?preview=... so a reviewer lands back on the same screen
-        await auth.signInWithGoogle((b.dataset.next || '/login') + (auth.mode === 'mock' ? location.search : ''));
+        await auth.signInWithGoogle((b.dataset.next || '/login') + (import.meta.env.DEV && auth.mode === 'mock' ? location.search : ''));
       } catch {
         b.removeAttribute('aria-busy');
         label.textContent = before;
@@ -66,4 +66,4 @@ export async function signOutAndGo(path = '/login') {
 }
 
 /** Where each status goes, and the word shown on the cover while it loads. */
-export const gustTitle = (path: string) => (path === '/dashboard' ? 'Your garden' : path === '/register' ? 'Join Praxis' : path === '/waiting' ? 'Almost there' : 'Welcome back');
+export const gustTitle = (path: string) => (path === '/mentor' ? 'Mentor desk' : path === '/dashboard' ? 'Your garden' : path === '/register' ? 'Join Praxis' : path === '/waiting' ? 'Almost there' : 'Welcome back');

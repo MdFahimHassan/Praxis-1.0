@@ -493,7 +493,7 @@ async function boot() {
     const s = await auth.getState();
     if (s.status !== 'approved') {
       try { const id = fromHash(); if (id) sessionStorage.setItem(PENDING, id); } catch { /* storage blocked */ }
-      const to = pathFor(s.status); return go(to, to === '/login' ? 'Welcome back' : 'Almost there', { replace: true });
+      const to = pathFor(s.status, s.staff); return go(to, to === '/login' ? 'Welcome back' : 'Almost there', { replace: true });
     }
     db = await portal.getDashboard();
   } catch { return showView('error'); }
@@ -503,7 +503,7 @@ async function boot() {
   let linked = fromHash();
   try { linked ??= sessionStorage.getItem(PENDING) ?? undefined; sessionStorage.removeItem(PENDING); } catch { /* storage blocked */ }
   if (linked) openTask(linked);
-  if (portal.mode === 'mock') previewPanel();
+  if (import.meta.env.DEV && portal.mode === 'mock') previewPanel();
   if (!document.activeElement || document.activeElement === document.body) $('#main')?.focus({ preventScroll: true });
 }
 $('[data-retry]')?.addEventListener('click', boot);
