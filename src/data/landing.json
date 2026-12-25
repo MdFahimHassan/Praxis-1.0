@@ -1,6 +1,5 @@
 {
   "launch": {
-    "forceOpen": true,
     "registerUrl": "/register",
     "journeyUrl": "/dashboard"
   },
@@ -169,7 +168,7 @@
   },
   "demo": {
     "title": "Then, one evening, it blooms.",
-    "intro": "Demo Day. Your team, your product, running live in front of the room.",
+    "intro": "Demo Day. Your team, your product, running live in front of the room. After the bootcamp ends, every participant gets a digital certificate.",
     "format": [
       {
         "mins": 3,
@@ -236,6 +235,10 @@
       {
         "q": "What if we miss a gate deadline?",
         "a": "You can still send it, marked Late. If nothing is sent 48 hours after the deadline and there is no valid reason, the team can be disqualified. Tell a mentor early."
+      },
+      {
+        "q": "Will I get a certificate?",
+        "a": "Yes. Every participant gets a digital certificate after the bootcamp ends."
       },
       {
         "q": "What do I walk away with?",

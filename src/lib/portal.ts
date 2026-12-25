@@ -4,7 +4,7 @@ import { DATES } from './dates';
  *
  * Same idea as lib/auth.ts: the pages only talk to `portal` below. Today `portal` is a MOCK that keeps its
  * state in this browser (localStorage), so the dashboard can be clicked through without a backend.
- * To connect the real backend, write another object that satisfies `PortalClient` (see DASHBOARD.md) and
+ * To connect the real backend, write another object that satisfies `PortalClient` and
  * change the last line of this file. No page needs to change.
  *
  * What the real client must do:

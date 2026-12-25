@@ -6,23 +6,22 @@ The web portal for Praxis 1.0, a four-week online bootcamp by BUCC R&D in which 
 
 **Live site:** https://bucc-praxis-1.vercel.app
 
-> **Project status:** the frontend runs on sample data. Sign-in, saving and mentor actions are simulated in the browser until the backend is connected. Do not collect real registrations yet. See [PROGRESS.md](PROGRESS.md).
+> **Project status (26 December 2026):** the screens are built and run on sample data. Sign-in, GitHub connect, saving and mentor actions are simulated in the browser; no backend is connected. Do not collect real registrations yet. Registration follows the dates in `src/data/dates.json` and opens on 19 January 2027. Certificates are announced on the landing page but not made yet, and the rulebook is not added. See [PROGRESS.md](PROGRESS.md).
 
 ## Features
 
 **For students**
-- Registration with Google sign-in (simulated) and an approval waiting screen
-- Dashboard with a plant that grows as the team passes each weekly gate
-- Week-by-week task cards: why it matters, resource, starter file, common mistake and proof of done
+- Registration with Google sign-in and GitHub connect (both simulated), then an approval waiting screen
+- Weekly tasks with no time limits: why it matters, resource, starter file, common mistake and proof of done
+- A week opens when its date has come and a mentor has cleared the previous gate
+- Gate submission, mentor feedback, team progress and a lotus for each cleared gate
 - Shareable task links, a team stack selector and a "Cut Line" of what is safe to skip
-- Gate submission, mentor feedback and team progress
 
 **For mentors**
-- Gate review queue with approve and send-back
-- List of teams that are stuck or have not submitted
-- Registration approval with applicant details
-- Team creation, editing, member replacement and disbanding
-- Week unlock controls
+- Submissions: clear or ask for changes, with short feedback; late labels and deadline extensions
+- Teams yet to send, registrations (approve or decline, with undo) and disqualification (with undo)
+- Member and mentor lists
+- Teams of 3 or 4: create, rename, set roles, replace members, waive and disband
 
 ## Routes
 
@@ -105,9 +104,19 @@ Pages get their data through three interfaces. Write a live implementation of ea
 |---|---|---|
 | `src/lib/auth.ts` | `AuthClient` | Sign-in, registration, account updates |
 | `src/lib/portal.ts` | `PortalClient` | Dashboard data, task ticks, stack, gate submission |
-| `src/lib/mentor.ts` | `MentorClient` | Reviews, approvals, teams, unlock dates |
+| `src/lib/mentor.ts` | `MentorClient` | Reviews, approvals, member and mentor lists, teams, extensions |
 
 The planned backend is Supabase with Google sign-in and row-level security. The rules it must enforce are written in the comments of each file. Some mock-only helpers are shared between these files and should be removed with the mocks.
+
+## Keeping Supabase awake
+
+Free Supabase projects pause after about a week of low database activity. `.github/workflows/keep-supabase-awake.yml` calls the database every day. To switch it on:
+
+1. Run `supabase/keepalive.sql` once in the Supabase SQL editor.
+2. In the GitHub repository, add the Actions secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+3. In the Actions tab, run "Keep Supabase awake" once by hand and check that it succeeds.
+
+Until both secrets exist, the workflow does nothing. GitHub can switch off scheduled workflows in a public repository after 60 days without activity, so check the Actions tab now and then.
 
 ## Page transitions and intro
 

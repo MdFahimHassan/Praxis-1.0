@@ -57,7 +57,7 @@
     }
   },
   "greeting": {
-    "title": "Your garden",
+    "title": "Your dashboard",
     "hello": "Hello, {first}.",
     "beforeTeams": "Your registration is approved. Teams are announced on {teams}.",
     "beforeLaunch": "You are on {team}. Week 1 opens on {launch}.",
@@ -79,7 +79,7 @@
     "label": "This week",
     "locked": {
       "date": "Opens {date}",
-      "dateText": "Your first task appears here on {date}. Until then, read the Journey page and set up GitHub.",
+      "dateText": "Your first task appears here on {date}. Until then, set up GitHub.",
       "gate": "Waiting for last week's gate",
       "gateText": "This week opens once a mentor clears {prev}. If that is stuck, ask in the group chat."
     },
@@ -417,13 +417,6 @@
         "hint": "Your team shares one repo.",
         "href": "https://github.com/signup",
         "link": "Sign up"
-      },
-      {
-        "id": "journey",
-        "title": "Read the Journey",
-        "hint": "See what each of the four weeks asks for.",
-        "href": "/#journey",
-        "link": "Read it"
       },
       {
         "id": "git",

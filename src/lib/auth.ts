@@ -4,7 +4,7 @@ import { DATES } from './dates';
  *
  * The pages (/login, /register, /waiting) only talk to `auth` below. Today `auth` is a MOCK that keeps
  * everything in this browser (localStorage), so the whole flow can be clicked through without a backend.
- * To connect the real backend, write another object that satisfies `AuthClient` (see ACCOUNTS.md) and
+ * To connect the real backend, write another object that satisfies `AuthClient` and
  * change the last line of this file. No page needs to change.
  *
  * Rules the real client must follow:
