@@ -1,7 +1,8 @@
 ---
-import '@fontsource/young-serif/latin-400.css';
-import '@fontsource-variable/figtree/wght.css';
-import '@fontsource-variable/shantell-sans/wght.css';
+import '../styles/fonts.css';
+import youngSerif from '@fontsource/young-serif/files/young-serif-latin-400-normal.woff2?url';
+import figtree from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import shantell from '@fontsource-variable/shantell-sans/files/shantell-sans-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 const { title, description, noindex = false } = Astro.props;
 // Absolute share-image URL once `site` is set in astro.config.mjs (after the domain is chosen); relative until then.
@@ -13,6 +14,7 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : '/og-im
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {[youngSerif, figtree, shantell].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -37,7 +39,7 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : '/og-im
     </script>
     <script is:inline>
       /* Gust page transition, no-flash half: if the page we came from left a fresh "gust" note, paint a plain blossom cover
-         (html.gust-in, see global.css) before anything else. src/scripts/gust.ts takes over and lifts it. A 3 s timer
+         (html.gust-in, see global.css) before anything else. src/scripts/gust.ts takes over and lifts it once the fonts are ready. A 5 s timer
          means a page can never stay covered, whatever happens to the script. */
       (function () {
         try {
@@ -47,7 +49,7 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : '/og-im
           if (!(age >= 0 && age < 8000) || (n && n.type === 'back_forward') || h.hasAttribute('data-calm') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { s.removeItem('gust'); return; }
           h.style.setProperty('--gust-title', '"' + String(d.title || '').replace(/["\\\n]/g, '') + '"'); // the cover shows the title from the first paint
           h.classList.add('gust-in');
-          window.setTimeout(function () { h.classList.remove('gust-in'); try { s.removeItem('gust'); } catch (e) {} }, 3000);
+          window.setTimeout(function () { h.classList.remove('gust-in'); try { s.removeItem('gust'); } catch (e) {} }, 5000);
         } catch (e) {}
       })();
     </script>

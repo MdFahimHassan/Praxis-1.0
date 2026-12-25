@@ -1,4 +1,5 @@
 import { reduced } from '../lib/calm';
+import { fontsReady } from '../lib/fonts';
 /* "Gust" page transition.
  *
  * A giant leaf leads a wall of sakura petals across the screen, a blossom-pink mist follows it and covers the page,
@@ -14,6 +15,7 @@ import { petalSprites, leafSprites, canBlur, LEAF_PATH } from './petal-sprites';
 const KEY = 'gust';
 const A_MS = 900, B_MS = 1000;
 const U_COVER = 1.3, U_END = 3.25;
+const FONT_WAIT = 3000, FONT_DEADLINE = 4500; // longest the cover waits for fonts; the second is from page start, inside the 5 s timer in Base.astro
 const F_FRAC = .3; // mist feather, as a share of the screen width
 const PEAK = 1; // mist alpha when fully covered: opaque, so nothing of the page shows through
 const html = document.documentElement;
@@ -62,8 +64,7 @@ const getArt = () => {
   return art;
 };
 let fontReady = false;
-const fontP = (): Promise<unknown> =>
-  (document.fonts?.load('400 48px "Young Serif"') ?? Promise.resolve()).then(() => { fontReady = true; }, () => { /* keep the fallback */ });
+const fontP = (): Promise<unknown> => fontsReady().then((ok) => { if (ok) fontReady = true; });
 const idle = (fn: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
 
 /* ---------------------------------------------------------------- the stage */
@@ -230,6 +231,7 @@ let stage: Stage | null = null;
 let raf = 0, last = 0, busy = false, leaving = false;
 let loop: ((dt: number) => boolean) | null = null; // returns false when finished
 let hardStop = 0;
+let runId = 0; // bumped by teardown, so a reveal that is still waiting knows it was cancelled
 
 const frame = (now: number) => {
   raf = 0;
@@ -244,6 +246,7 @@ const play = (fn: (dt: number) => boolean) => { loop = fn; last = performance.no
 function teardown() {
   cancelAnimationFrame(raf); raf = 0; loop = null;
   clearTimeout(hardStop);
+  runId++;
   stage?.destroy(); stage = null;
   busy = false; leaving = false;
   html.classList.remove('gust-in', 'gust-held');
@@ -285,10 +288,13 @@ function start(url: string, title: string, replace: boolean) {
 /** Phase B: runs on the new page as soon as the script is up. */
 async function reveal(title: string) {
   busy = true;
+  const run = runId;
+  // Hold the plain cover from <head> until all three fonts are ready. The stage is only built afterwards, so its leaves never sit on the cover.
+  const limit = Math.max(0, Math.min(FONT_WAIT, FONT_DEADLINE - performance.now()));
+  await Promise.race([fontP(), new Promise((r) => setTimeout(r, limit))]);
+  if (run !== runId) return; // cancelled while waiting
   const s = (stage = new Stage(title));
   hardStop = window.setTimeout(teardown, 4000);
-  await Promise.race([fontP(), new Promise((r) => setTimeout(r, 700))]); // the title needs Young Serif before it is drawn
-  if (stage !== s) return; // cancelled while waiting
   s.scatter();
   s.draw(U_COVER, true); // the held state: the pink cover from <head> is already up, so this joins it seamlessly
   html.classList.add('gust-held'); // same frame: the CSS title steps aside for the one on the canvas
@@ -340,7 +346,7 @@ document.addEventListener('click', (e) => {
 });
 
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !stage) return;
+  if (e.key !== 'Escape' || !busy) return;
   if (leaving) window.stop(); // abort the page that is still loading
   teardown();
 });

@@ -1,4 +1,5 @@
 import { reduced } from '../lib/calm';
+import { fontsReady } from '../lib/fonts';
 import { gsap } from 'gsap';
 
 /* Cinematic intro: "BUCC R&D presents" -> forest warms through marigold into cream -> the logo grows itself -> the golden seed opens into the page.
@@ -191,14 +192,15 @@ function run(root: HTMLElement) {
   }
   tl.timeScale(1 / SLOW);
 
-  /* Start only once fonts and the page underneath have settled, so their work can't drop frames
-     mid-animation. Never waits more than 0.9s. */
+  /* Start only once the three fonts and the page underneath have settled, so no fallback font is seen and their
+     work can't drop frames mid-animation. The page load is waited for up to 0.9 s, the fonts up to 3 s. */
   const loaded = new Promise<void>((done) => {
     if (document.readyState === 'complete') done();
     else window.addEventListener('load', () => done(), { once: true });
   });
   const cap = new Promise<void>((done) => window.setTimeout(done, 900));
-  Promise.race([Promise.all([loaded, document.fonts?.ready]), cap]).then(() =>
+  const fontCap = new Promise<void>((done) => window.setTimeout(done, 3000));
+  Promise.all([Promise.race([loaded, cap]), Promise.race([fontsReady(), fontCap])]).then(() =>
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (ended || opened) return; // skipped while waiting
       tl.play();
