@@ -22,9 +22,10 @@
 </style>
 
 <script>
+  import { reduced } from '../lib/calm';
   import { ribbon, streak, type Pt, type Limb } from '../lib/organic';
   import { blow, settle } from '../scripts/breeze';
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = reduced();
   const canvas = document.querySelector<HTMLCanvasElement>('.sakura')!;
   const vine = document.querySelector<HTMLElement>('.sidevine')!;
   const svg = vine.querySelector('svg')!;

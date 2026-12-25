@@ -1,0 +1,53 @@
+---
+// The "Reduce animations" switch. Shown in the landing footer and on the account page.
+---
+<div class="calm">
+  <button type="button" role="switch" aria-checked="false" data-calm-switch>
+    <span class="track" aria-hidden="true"><i></i></span>Reduce animations
+  </button>
+  <p data-calm-note role="status" hidden></p>
+</div>
+<style>
+  .calm { display: grid; justify-items: start; gap: 2px; }
+  button { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 600 1rem var(--body); cursor: pointer; }
+  button:disabled { cursor: default; }
+  .track { flex: none; width: 46px; height: 26px; border-radius: 999px; border: 2px solid currentColor; box-sizing: border-box; padding: 3px; }
+  .track i { display: block; width: 16px; height: 16px; border-radius: 50%; background: currentColor; transition: translate 160ms ease; }
+  [aria-checked="true"] .track { background: var(--leaf); }
+  [aria-checked="true"] .track i { translate: 20px 0; }
+  p { font-size: .94rem; }
+</style>
+<script>
+  import { CALM_KEY, deviceReduced, reduced } from '../lib/calm';
+  const RETURN = 'praxis-calm-back';
+  const html = document.documentElement;
+  let typed = false; // never reload over something half written
+  document.addEventListener('input', () => { typed = true; });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-calm-switch]').forEach((b) => {
+    const note = b.parentElement!.querySelector<HTMLElement>('[data-calm-note]')!;
+    const say = (text: string) => { note.textContent = text; note.hidden = false; };
+    b.setAttribute('aria-checked', String(reduced()));
+    if (deviceReduced()) { b.disabled = true; return say('Your device already asks for less motion.'); }
+    b.addEventListener('click', () => {
+      const on = !html.hasAttribute('data-calm');
+      html.toggleAttribute('data-calm', on);
+      b.setAttribute('aria-checked', String(on));
+      try {
+        on ? localStorage.setItem(CALM_KEY, '1') : localStorage.removeItem(CALM_KEY);
+        sessionStorage.setItem('praxis-intro', '1'); // switching motion back on should not replay the intro
+      } catch { return say('Your browser is blocking storage, so this lasts for this page only.'); }
+      if (typed) return say('Saved. It takes full effect on the next page you open.');
+      // the animation scripts decide what to do when they start, so start the page again
+      try { sessionStorage.setItem(RETURN, '1'); } catch { /* ignore */ }
+      location.reload();
+    });
+    // after that reload, come back to the switch (the page's height changes with the setting)
+    try {
+      if (sessionStorage.getItem(RETURN)) {
+        const back = () => { sessionStorage.removeItem(RETURN); b.scrollIntoView({ block: 'center', behavior: 'instant' }); b.focus({ preventScroll: true }); };
+        window.addEventListener('load', () => setTimeout(back, 350), { once: true });
+      }
+    } catch { /* ignore */ }
+  });
+</script>

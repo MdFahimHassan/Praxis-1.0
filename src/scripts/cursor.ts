@@ -1,3 +1,4 @@
+import { reduced } from '../lib/calm';
 /* The bee cursor.
  *
  * A small bee flies after the pointer on a spring and replaces the arrow. A marigold dot sits exactly under the pointer so aiming
@@ -10,8 +11,7 @@
 import { bee as wind } from './breeze';
 
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-if (fine.matches && !calm.matches) boot();
+if (fine.matches && !reduced()) boot();
 
 function boot() {
   const html = document.documentElement;

@@ -1,6 +1,8 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { paint } from '../lib/organic';
+import { shortDay } from '../lib/dates';
+import { reduced } from '../lib/calm';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,7 +18,7 @@ if (clock) {
     const now = Date.now();
     const [text, target, label, href] =
       forceOpen ? ['Registration is open', 0, 'Register now', '/register'] :
-      now < o ? ['Registration opens in', o, 'Registration opens 19 Jan', '#dates'] :
+      now < o ? ['Registration opens in', o, `Registration opens ${shortDay(open!)}`, '#dates'] :
       now <= c ? ['Registration closes in', c, 'Register now', '/register'] :
       now < st ? ['Week 1 begins in', st, 'Registration closed', '#dates'] :
       ['Praxis is live.', 0, 'Enter the journey', '/dashboard'];
@@ -43,10 +45,9 @@ if (clock) {
 }
 
 /* ---------- pond ripple, main buttons only ---------- */
-const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelectorAll<HTMLElement>('[data-cta]').forEach((b) =>
   b.addEventListener('pointerdown', (e) => {
-    if (calm.matches) return;
+    if (reduced()) return;
     const r = b.getBoundingClientRect(), size = r.width * 2.2;
     const el = document.createElement('span');
     el.className = 'ripple';
@@ -90,7 +91,7 @@ const heroGo = html.classList.contains('intro-on') && !html.classList.contains('
     })
   : null;
 
-mm.add(OK, () => {
+if (!reduced()) mm.add(OK, () => {
   /* hero entrance: only the illustration moves, text is never hidden */
   const hold = !!heroGo;
   const packet = gsap.from('.hero .packet-slot', { y: 36, rotate: -5, duration: 1.1, ease: 'elastic.out(1, .7)', paused: hold });
@@ -132,7 +133,7 @@ mm.add(OK, () => {
 });
 
 /* ---------- the growing vine: pinned on desktop, plain vertical vine elsewhere ---------- */
-mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
+if (!reduced()) mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
   const root = document.querySelector<HTMLElement>('[data-journey]')!;
   root.classList.add('is-pinned');
   const weeks = Array.from(root.querySelectorAll<HTMLElement>('.week'));
@@ -183,7 +184,7 @@ mm.add(`${OK} and (min-width: 1000px) and (min-height: 620px)`, () => {
 });
 
 /* ---------- desktop pointer extras ---------- */
-mm.add(`${OK} and (hover: hover) and (pointer: fine)`, () => {
+if (!reduced()) mm.add(`${OK} and (hover: hover) and (pointer: fine)`, () => {
   const ac = new AbortController(), o = { signal: ac.signal };
   document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((c) => {
     c.addEventListener('pointermove', (e) => {

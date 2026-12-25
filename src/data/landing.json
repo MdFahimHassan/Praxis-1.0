@@ -1,9 +1,5 @@
 {
   "launch": {
-    "regOpen": "2027-01-19T00:00:00+06:00",
-    "regClose": "2027-01-23T23:59:59+06:00",
-    "date": "2027-01-26T00:00:00+06:00",
-    "label": "26 January 2027",
     "forceOpen": true,
     "registerUrl": "/register",
     "journeyUrl": "/dashboard"
@@ -218,16 +214,20 @@
         "a": "Yes. Praxis is designed for beginners. Each task comes with one resource, a starter file and the mistake beginners usually make."
       },
       {
+        "q": "Does it cost anything?",
+        "a": "No. Praxis is completely free, with no registration or joining fee."
+      },
+      {
         "q": "How much time does it take?",
         "a": "About 6 hours a week is usually enough. Take as long as you need."
       },
       {
         "q": "Do I need to bring a team?",
-        "a": "No. Register on your own. Teams of 3 or 4, balanced by role and skill, are announced on 24 January."
+        "a": "No. Register on your own. Teams of 3 or 4, balanced by role and skill, are announced on {teamsDay}."
       },
       {
         "q": "Who can register?",
-        "a": "BUCC R&D members on the approved list. Registration runs from 19 to 23 January 2027."
+        "a": "BUCC R&D members on the approved list. Registration runs from {regRange}."
       },
       {
         "q": "What if I miss a week?",
@@ -249,40 +249,8 @@
   },
   "contact": "rnd.bucc@gmail.com",
   "facts": [
-    "4 weeks online",
+    "4 weeks online, free",
     "For BUCC R&D members · beginners welcome"
-  ],
-  "dates": [
-    [
-      "19 Jan",
-      "Registration opens",
-      "12:00 AM",
-      "2027-01-19T00:00:00+06:00"
-    ],
-    [
-      "23 Jan",
-      "Registration closes",
-      "11:59 PM",
-      "2027-01-23T23:59:59+06:00"
-    ],
-    [
-      "24 Jan",
-      "Teams announced",
-      "10:00 PM",
-      "2027-01-24T22:00:00+06:00"
-    ],
-    [
-      "26 Jan",
-      "Week 1 begins",
-      "12:00 AM",
-      "2027-01-26T00:00:00+06:00"
-    ],
-    [
-      "TBA",
-      "Demo Day",
-      "To be announced",
-      ""
-    ]
   ],
   "join": [
     [
@@ -299,7 +267,7 @@
     ],
     [
       "Meet your team",
-      "Teams of 3 or 4 are announced on 24 January."
+      "Teams of 3 or 4 are announced on {teamsDay}."
     ]
   ],
   "stacks": [
@@ -317,8 +285,8 @@
       "Your commits show what you contributed."
     ],
     [
-      "Cost",
-      "To be announced."
+      "Nothing to pay",
+      "The bootcamp is completely free. There is no registration or joining fee."
     ]
   ]
 }

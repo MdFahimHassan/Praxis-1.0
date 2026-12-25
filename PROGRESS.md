@@ -32,7 +32,7 @@
 - [ ] Mentors review task text, resource links, starter files and Shelter advice
 - [ ] Review landing copy, FAQ and consent wording
 - [ ] Check the university ID rule against real IDs
-- [ ] Demo Day date and participation cost
+- [ ] Demo Day date (put it in `src/data/dates.json`)
 - [ ] Footer social links
 
 ### Launch checks

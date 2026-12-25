@@ -1,5 +1,6 @@
 ---
 import Portal from '../layouts/Portal.astro';
+import CalmSwitch from '../components/CalmSwitch.astro';
 import a from '../data/accounts.json';
 import d from '../data/dashboard.json';
 import landing from '../data/landing.json';
@@ -83,7 +84,13 @@ const f = a.register;
       <p>{t.privacyText}</p>
     </section>
 
-    <section class="card signout" style="--i:5" aria-labelledby="out-h">
+    <section class="card" style="--i:5" aria-labelledby="motion-h">
+      <h2 id="motion-h">Motion</h2>
+      <p class="small">Stops moving decoration and page transitions on this device.</p>
+      <CalmSwitch />
+    </section>
+
+    <section class="card signout" style="--i:6" aria-labelledby="out-h">
       <h2 id="out-h">{t.signOut}</h2>
       <p class="sub">{t.signOutText}</p>
       <button class="btn-quiet" type="button" data-signout>{t.signOut}</button>
@@ -98,6 +105,7 @@ const f = a.register;
   import d from '../data/dashboard.json';
   import a from '../data/accounts.json';
   import landing from '../data/landing.json';
+  import { DATES } from '../lib/dates';
   import { auth, pathFor, type RoleId, type Registration } from '../lib/auth';
   import { portal } from '../lib/portal';
   import { rules, cleanGithub } from '../lib/fields';
@@ -107,7 +115,7 @@ const f = a.register;
   const t = d.account;
   const form = $<HTMLFormElement>('#acct-form')!;
   const input = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
-  const closed = () => Date.now() > Date.parse(landing.launch.regClose);
+  const closed = () => Date.now() > Date.parse(DATES.regClose);
   const lock = () => {
     $$<HTMLInputElement>('[data-until-close]', form).forEach((el) => { el.disabled = closed(); });
     $('[data-closed]')!.hidden = !closed();

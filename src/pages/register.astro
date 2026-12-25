@@ -4,13 +4,13 @@ import GoogleButton from '../components/GoogleButton.astro';
 import Limb from '../components/Limb.astro';
 import d from '../data/landing.json';
 import a from '../data/accounts.json';
+import { DATES, longDay } from '../lib/dates';
 const t = a.register;
-const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' }).format(new Date(iso));
-const openDay = day(d.launch.regOpen), closeDay = day(d.launch.regClose);
+const openDay = longDay(DATES.regOpen), closeDay = longDay(DATES.regClose);
 const roles = [...d.roles.items.map((r) => ({ id: r.id, name: r.name, meta: r.metaphor })), { id: 'any', name: 'No preference', meta: '' }];
 const mail = `mailto:${d.contact}?subject=${encodeURIComponent('Praxis 1.0 registration')}`;
 // The script needs the copy for messages and the registration window.
-const client = { errors: t.errors, progress: t.progress, captions: t.captions, invalid: t.invalidSummary, invalidOne: t.invalidSummaryOne, serverError: t.serverError, submit: t.submit, submitting: t.submitting, github: t.fields.github, preview: a.preview, open: d.launch.regOpen, close: d.launch.regClose, forceOpen: !!d.launch.forceOpen };
+const client = { errors: t.errors, progress: t.progress, captions: t.captions, invalid: t.invalidSummary, invalidOne: t.invalidSummaryOne, serverError: t.serverError, submit: t.submit, submitting: t.submitting, github: t.fields.github, preview: a.preview, open: DATES.regOpen, close: DATES.regClose, forceOpen: !!d.launch.forceOpen };
 ---
 <Auth title="Register | Praxis 1.0" description="Register for Praxis 1.0, the four-week online bootcamp by BUCC R&D." current="register" art="nest" stage={0} caption={t.captions[0]}>
   <div class="card" data-view="loading" aria-busy="true">

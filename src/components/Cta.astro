@@ -1,7 +1,7 @@
 ---
-import d from '../data/landing.json';
+import { DATES, shortDay } from '../lib/dates';
 ---
 <a class="btn" data-cta data-gust-title="Join Praxis" href="#dates">
-  <span data-cta-label>Registration opens 19 Jan</span>
+  <span data-cta-label>Registration opens {shortDay(DATES.regOpen)}</span>
   <svg viewBox="0 -30 100 60" aria-hidden="true"><path d="M0 0C20 -34 68 -34 100 0C68 34 20 34 0 0Z" fill="#8DBA6E"/></svg>
 </a>

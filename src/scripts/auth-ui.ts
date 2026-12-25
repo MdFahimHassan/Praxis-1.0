@@ -1,3 +1,4 @@
+import { reduced } from '../lib/calm';
 /* Small helpers shared by the account pages. */
 import { auth } from '../lib/auth';
 import { go } from './gust';
@@ -28,7 +29,7 @@ export function setArt(kind: string, stage: number, caption?: string) {
 /** Fill {tokens} in a copy string. */
 export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 
-export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export { reduced };
 
 /** Wire every Google button on the page. Disables itself while the sign-in is in flight. */
 export function wireGoogle(onStart?: () => void, onFail?: () => void) {

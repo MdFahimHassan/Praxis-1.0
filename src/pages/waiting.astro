@@ -2,11 +2,9 @@
 import Auth from '../layouts/Auth.astro';
 import d from '../data/landing.json';
 import a from '../data/accounts.json';
+import { DATES, longDay } from '../lib/dates';
 const t = a.waiting;
-const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' }).format(new Date(iso));
-const teamsIso = d.dates.find(([, what]) => what === 'Teams announced')![3];
-const weekIso = d.dates.find(([, what]) => what === 'Week 1 begins')![3];
-const teamsDay = day(teamsIso), weekDay = day(weekIso);
+const teamsDay = longDay(DATES.teams), weekDay = longDay(DATES.week1);
 const dates: Record<string, string> = { team: teamsDay, week1: weekDay };
 const client = { checkedLabel: t.checkedLabel, pending: t.pending, notListed: t.notListed, declined: t.declined, approved: t.approved, check: t.check, checking: t.checking, stillPending: t.stillPending, teams: teamsDay, contact: d.contact, preview: a.preview };
 ---

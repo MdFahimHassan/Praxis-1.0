@@ -88,6 +88,9 @@ a { color: inherit; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0ms !important; }
 }
+/* the same, from the "Reduce animations" switch */
+html[data-calm] { scroll-behavior: auto; }
+html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after { animation: none !important; transition-duration: 0ms !important; }
 
 /* wind: leaves and blooms rock slowly and out of step, so the page never moves in lockstep */
 .sway { transform-box: fill-box; transform-origin: 0% 50%; animation: sway var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate; }

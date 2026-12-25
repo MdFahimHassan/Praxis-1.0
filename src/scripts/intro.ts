@@ -1,3 +1,4 @@
+import { reduced } from '../lib/calm';
 import { gsap } from 'gsap';
 
 /* Cinematic intro: "BUCC R&D presents" -> forest warms through marigold into cream -> the logo grows itself -> the golden seed opens into the page.
@@ -18,7 +19,7 @@ const open = () => {
 
 if (root && html.classList.contains('intro-on')) {
   window.clearTimeout(win.__cxFs);
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (reduced()) {
     open();
     html.classList.remove('intro-on');
     root.remove();

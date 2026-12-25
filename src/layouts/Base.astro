@@ -28,6 +28,14 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : '/og-im
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline>
+      /* The "Reduce animations" switch (lib/calm.ts): marked here so nothing moves before the page scripts load. */
+      (function () {
+        function calm() { try { document.documentElement.toggleAttribute('data-calm', !!window.localStorage.getItem('praxis-calm')); } catch (e) {} }
+        calm();
+        window.addEventListener('pageshow', function (e) { if (e.persisted) calm(); }); // back button
+      })();
+    </script>
+    <script is:inline>
       /* Gust page transition, no-flash half: if the page we came from left a fresh "gust" note, paint a plain blossom cover
          (html.gust-in, see global.css) before anything else. src/scripts/gust.ts takes over and lifts it. A 3 s timer
          means a page can never stay covered, whatever happens to the script. */
@@ -36,7 +44,7 @@ const ogImage = Astro.site ? new URL('/og-image.png', Astro.site).href : '/og-im
           var h = document.documentElement, s = window.sessionStorage, raw = s.getItem('gust');
           if (!raw) return;
           var d = JSON.parse(raw), age = Date.now() - d.t, n = performance.getEntriesByType('navigation')[0];
-          if (!(age >= 0 && age < 8000) || (n && n.type === 'back_forward') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { s.removeItem('gust'); return; }
+          if (!(age >= 0 && age < 8000) || (n && n.type === 'back_forward') || h.hasAttribute('data-calm') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { s.removeItem('gust'); return; }
           h.style.setProperty('--gust-title', '"' + String(d.title || '').replace(/["\\\n]/g, '') + '"'); // the cover shows the title from the first paint
           h.classList.add('gust-in');
           window.setTimeout(function () { h.classList.remove('gust-in'); try { s.removeItem('gust'); } catch (e) {} }, 3000);

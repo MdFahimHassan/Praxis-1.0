@@ -1,3 +1,4 @@
+import { DATES } from './dates';
 /*
  * Portal seam for the signed-in pages (/dashboard first, then /journey, /week/n ...).
  *
@@ -185,11 +186,11 @@ const mock: PortalClient = {
     if (mix === 'four' && roster.length === 3) roster.push({ id: 's4', name: 'Samira Khan', github: 'samira-k', role: myRole });
     if (mix === 'shared' && roster.length === 3) roster[(at + 1) % 3] = { ...roster[(at + 1) % 3], role: myRole };
 
-    const teamsAt = new Date(landing.dates.find((x) => x[1] === 'Teams announced')![3]).getTime();
-    const open = (n: number) => new Date(landing.launch.date).getTime() + (n - 1) * d.weekLengthDays * DAY;
+    const teamsAt = new Date(DATES.teams).getTime();
+    const open = (n: number) => new Date(DATES.week1).getTime() + (n - 1) * DATES.gateDays * DAY;
     const launch = open(1);
     const rules = saved.rules?.[MOCK_TEAM] ?? noRules();
-    const usual = (n: number) => open(n) + d.weekLengthDays * DAY - 60_000;
+    const usual = (n: number) => open(n) + DATES.gateDays * DAY - 60_000;
     const close = (n: number) => rules.ext[n] ? +new Date(rules.ext[n].until) : usual(n);
     const wk = /^w([1-4])$/.exec(stage);
     const now = stage === 'before-teams' ? teamsAt - 3 * DAY

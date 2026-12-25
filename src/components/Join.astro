@@ -2,6 +2,7 @@
 import VineLine from './VineLine.astro';
 import Cta from './Cta.astro';
 import d from '../data/landing.json';
+import { withDates } from '../lib/dates';
 ---
 <section class="join section" id="join">
   <VineLine />
@@ -16,7 +17,7 @@ import d from '../data/landing.json';
         <li class={i === d.join.length - 1 ? 'last' : ''}>
           <span class="node" aria-hidden="true">{i + 1}</span>
           <h3>{title}</h3>
-          <p>{text}</p>
+          <p>{withDates(text)}</p>
         </li>
       ))}
     </ol>

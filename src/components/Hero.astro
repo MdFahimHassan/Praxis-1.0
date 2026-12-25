@@ -1,5 +1,6 @@
 ---
 import d from '../data/landing.json';
+import { DATES, regWindow } from '../lib/dates';
 import HillArt from './HillArt.astro';
 import Cta from './Cta.astro';
 import Limb from './Limb.astro';
@@ -24,7 +25,7 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
       </div>
     </div>
     <div class="packet-slot">
-      <div class="packet" data-countdown data-open={d.launch.regOpen} data-close={d.launch.regClose} data-start={d.launch.date} data-force-open={d.launch.forceOpen ? "" : undefined}>
+      <div class="packet" data-countdown data-open={DATES.regOpen} data-close={DATES.regClose} data-start={DATES.week1} data-force-open={d.launch.forceOpen ? "" : undefined}>
         <div class="crimp"></div>
         <svg class="art" viewBox="-110 -105 220 200" aria-hidden="true">
           <circle r="92" fill="#F4B6C2" fill-opacity=".45"/>
@@ -45,7 +46,7 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
             </div>
           ))}
         </div>
-        <p class="when">Registration window: {d.dates[0][0].split(' ')[0]}–{d.dates[1][0]}</p>
+        <p class="when">Registration window: {regWindow()}</p>
       </div>
     </div>
   </div>

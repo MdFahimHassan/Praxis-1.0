@@ -23,7 +23,7 @@ const motes = Array.from({ length: 16 }, (_, i) => ({
      and the intro stays display:none. Add ?intro to the address to play it again. */
   (function () {
     try {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (document.documentElement.hasAttribute('data-calm') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var again = /[?&]intro(=|&|$)/.test(window.location.search);
       if (!again && window.sessionStorage.getItem('praxis-intro')) return;
       window.sessionStorage.setItem('praxis-intro', '1');

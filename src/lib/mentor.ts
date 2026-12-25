@@ -1,3 +1,4 @@
+import { DATES } from './dates';
 /*
  * Data seam for /mentor. Today it is a MOCK kept in this browser; swap the last line for a real client.
  *
@@ -109,7 +110,7 @@ function read(): Store {
 function write(s: Store) { memory = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } }
 const wait = () => new Promise((r) => setTimeout(r, 200));
 
-const unlockDates = () => [1, 2, 3, 4].map((n) => new Date(new Date(landing.launch.date).getTime() + (n - 1) * d.weekLengthDays * DAY).toISOString());
+const unlockDates = () => [1, 2, 3, 4].map((n) => new Date(new Date(DATES.week1).getTime() + (n - 1) * DATES.gateDays * DAY).toISOString());
 const fail = (message: string): Result => ({ ok: false, message });
 function setRules(team: string, change: (r: TeamRules) => void, to = team) {
   const portal = readMockPortal(), rules = { ...portal.rules }, r = rules[team] ?? noRules();
@@ -290,7 +291,7 @@ const mock: MentorClient = {
     await wait();
     const me = await who(), clean = reason.trim(), until = new Date(`${date}T23:59:00+06:00`);
     if (!clean) return fail('Record the reason.');
-    if (Number.isNaN(+until) || +until <= Date.now() || +until <= new Date(unlockDates()[week - 1]).getTime() + d.weekLengthDays * DAY) return fail('Pick a date after today and after the usual deadline.');
+    if (Number.isNaN(+until) || +until <= Date.now() || +until <= new Date(unlockDates()[week - 1]).getTime() + DATES.gateDays * DAY) return fail('Pick a date after today and after the usual deadline.');
     setRules(team, (r) => { r.ext[week] = { until: until.toISOString(), reason: clean, by: me.name, at: new Date().toISOString() }; });
     return OK;
   },
@@ -301,7 +302,7 @@ const mock: MentorClient = {
     if (!t) return fail('That team no longer exists. Reload the page.');
     const gate = t.linked ? readMockPortal().gates[week] : t.gates[week - 1];
     const ext = readMockPortal().rules?.[team]?.ext[week];
-    const deadline = ext ? +new Date(ext.until) : +new Date(unlockDates()[week - 1]) + d.weekLengthDays * DAY - 60_000;
+    const deadline = ext ? +new Date(ext.until) : +new Date(unlockDates()[week - 1]) + DATES.gateDays * DAY - 60_000;
     if ((gate && gate.status !== 'not-sent') || Date.now() < deadline + HOURS_48) return fail('Only a team with nothing sent, 48 hours past the deadline, can be disqualified.');
     if (!clean) return fail('Record the reason.');
     setRules(team, (r) => { r.out = { reason: clean, by: me.name, at: new Date().toISOString() }; });

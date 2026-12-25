@@ -1,11 +1,11 @@
 ---
-import d from '../data/landing.json';
+import { calendar } from '../lib/dates';
 ---
 <section class="dates section" id="dates"><div class="wrap">
   <h2>Mark your calendar</h2>
   <p class="tz">All times are Bangladesh time.</p>
   <ol class="track">
-    {d.dates.map(([day, what, time, ts]) => (
+    {calendar().map(([day, what, time, ts]) => (
       <li data-ts={ts || undefined} class={ts ? '' : 'tba'}>
         <span class="mark" aria-hidden="true"></span>
         <strong>{day}</strong>

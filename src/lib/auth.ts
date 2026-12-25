@@ -1,3 +1,4 @@
+import { DATES } from './dates';
 /*
  * Auth seam for the account pages.
  *
@@ -152,7 +153,7 @@ const mock: AuthClient = {
 
   async updateRegistration(patch) {
     await wait(500);
-    if (Date.now() > Date.parse(landing.launch.regClose) && Object.keys(patch).some((k) => k !== 'github')) return { ok: false, message: 'Registration has closed.' };
+    if (Date.now() > Date.parse(DATES.regClose) && Object.keys(patch).some((k) => k !== 'github')) return { ok: false, message: 'Registration has closed.' };
     write({ ...read(), registration: { ...fakeReg, ...(read().registration ?? {}), ...patch } });
     return { ok: true };
   },

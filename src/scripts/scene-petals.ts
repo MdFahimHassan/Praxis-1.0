@@ -1,3 +1,4 @@
+import { reduced } from '../lib/calm';
 /* Drifting sakura petals for the left scene box on the login, register and waiting pages.
  * Same sprite and motion as the landing page (see Ambient.astro): notched heart-shaped petals that drift left to right,
  * sway, tumble and turn edge-on. They live in a canvas that is clipped by the scene's rounded corners. */
@@ -7,7 +8,7 @@ import { blow, settle } from './breeze';
 type Petal = { x: number; y: number; s: number; v: number; a: number; c: number; bx: number; by: number };
 
 export function scenePetals(scene: HTMLElement) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // calm mode: no moving petals, like the landing page
+  if (reduced()) return; // calm mode: no moving petals, like the landing page
 
   const canvas = document.createElement('canvas');
   canvas.className = 'scene-petals';

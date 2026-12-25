@@ -1,3 +1,4 @@
+import { reduced } from '../lib/calm';
 /* "Gust" page transition.
  *
  * A giant leaf leads a wall of sakura petals across the screen, a blossom-pink mist follows it and covers the page,
@@ -18,7 +19,7 @@ const PEAK = 1; // mist alpha when fully covered: opaque, so nothing of the page
 const html = document.documentElement;
 
 /* ---------------------------------------------------------------- helpers */
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = () => reduced();
 const ease = (p: number) => -(Math.cos(Math.PI * Math.min(1, Math.max(0, p))) - 1) / 2; // easeInOutSine
 const smooth = (p: number) => { const t = Math.min(1, Math.max(0, p)); return t * t * (3 - 2 * t); };
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);

@@ -1,3 +1,4 @@
+import { DATES } from '../lib/dates';
 /* /mentor: review queue, stuck list and admin tools. Words live in src/data/mentor.json, data in src/lib/mentor.ts. */
 import t from '../data/mentor.json';
 import d from '../data/dashboard.json';
@@ -23,7 +24,7 @@ const daysLeft = (closes: number, now: number) => {
 const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka' }).format(new Date(iso));
 const deadline = (team: MentorTeam, week: number) => {
   const ext = team.rules?.ext[week];
-  return ext ? +new Date(ext.until) : +new Date(db.unlock[week - 1]) + d.weekLengthDays * 864e5 - 6e4;
+  return ext ? +new Date(ext.until) : +new Date(db.unlock[week - 1]) + DATES.gateDays * 864e5 - 6e4;
 };
 const pill = (text: string, bad = true) => `<span class="pill ${bad ? 's-needs-fixes' : 's-not-sent'}">${esc(text)}</span>`;
 const members = (team: MentorTeam) => team.members.map((m) => m.name).join(', ');

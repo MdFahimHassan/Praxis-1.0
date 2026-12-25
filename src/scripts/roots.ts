@@ -1,3 +1,4 @@
+import { reduced } from '../lib/calm';
 // The root system under "Three roles. One plant.": tapered roots that fork and grow with scroll.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -184,13 +185,13 @@ function start(canvas: HTMLCanvasElement) {
   const loop = (now: number) => { t = now / 1000; draw(); raf = visible ? requestAnimationFrame(loop) : 0; };
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
-    if (visible && !raf && state.p > .3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) raf = requestAnimationFrame(loop);
+    if (visible && !raf && state.p > .3 && !reduced()) raf = requestAnimationFrame(loop);
   }).observe(canvas);
 
   const mm = gsap.matchMedia();
-  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 981px)', () => {
+  if (!reduced()) mm.add('(prefers-reduced-motion: no-preference) and (min-width: 981px)', () => {
     // a long scrub lets the growth glide between scroll steps
     gsap.fromTo(state, { p: 0 }, { p: 1, ease: 'none', onUpdate: () => { draw(); if (visible && !raf && state.p > .3) raf = requestAnimationFrame(loop); }, scrollTrigger: { trigger: canvas, start: 'top 92%', end: 'top 36%', scrub: 1.4 } });
   });
-  mm.add('(prefers-reduced-motion: reduce)', () => { state.p = 1; draw(); });
+  if (reduced()) { state.p = 1; draw(); }
 }

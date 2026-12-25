@@ -38,7 +38,8 @@
   @keyframes beat { to { transform: scaleX(.22); } }
 </style>
 <script>
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  import { reduced } from '../lib/calm';
+  const calm = reduced();
   const el = document.querySelector<SVGElement>('.bfly');
   const btn = document.querySelector<HTMLElement>('.nav .shelter');
   if (el && btn && !calm) {

@@ -2,6 +2,7 @@
 import d from '../data/landing.json';
 import Cta from './Cta.astro';
 import Plant from './Plant.astro';
+import CalmSwitch from './CalmSwitch.astro';
 ---
 <section class="closing">
   <div class="wrap grid">
@@ -19,6 +20,7 @@ import Plant from './Plant.astro';
         {d.nav.map((l) => <a href={l.href}>{l.label}</a>)}
         <a href={`mailto:${d.contact}`}>{d.contact}</a>
       </nav>
+      <CalmSwitch />
     </div>
   </footer>
 </section>

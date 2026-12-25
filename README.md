@@ -90,7 +90,8 @@ public/         Images and icons
 
 | To change | Edit in `src/data/` |
 |---|---|
-| Landing text, dates, FAQ, contact email | `landing.json` |
+| Landing text, FAQ, contact email | `landing.json` |
+| Every date and the length of a gate week | `dates.json` |
 | Tasks, resources, starter files, Cut Line | `tasks.json` |
 | Dashboard and account text, gate proofs | `dashboard.json` |
 | Sign-in and registration text | `accounts.json` |
