@@ -21,6 +21,10 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
       <ul class="facts">{d.facts.map((x) => <li>{x}</li>)}</ul>
       <div class="actions">
         <Cta />
+        <a class="rulebook" href="/rulebook.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5c-3.500-.5-6.500 0-8.500 1.500zm0 0v13"/></svg>
+          Rulebook
+        </a>
         <a class="skip" href="#dates">See the dates</a>
       </div>
     </div>
@@ -71,6 +75,11 @@ const units = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
   .intro { margin-top: 16px; max-width: 46ch; font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); }
   .actions { display: flex; align-items: center; gap: 10px 26px; margin-top: 30px; flex-wrap: wrap; }
   .skip { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 6px; text-decoration-thickness: 1.5px; text-decoration-color: var(--leaf); }
+
+  .rulebook { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 2px solid rgb(23 53 31 / .55); background: rgb(251 252 245 / .6); font-weight: 600; text-decoration: none; transition: transform 160ms var(--ease-out), background-color 200ms ease; }
+  .rulebook svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rulebook:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) { .rulebook:hover { background: var(--leaf-pale); } }
 
   .packet-slot { justify-self: end; width: min(372px, 100%); }
   .packet { position: relative; background: var(--paper); border-radius: 10px 10px var(--r-card) var(--r-card); padding: 34px 20px 22px; text-align: center; rotate: 4deg; box-shadow: 0 30px 50px -30px rgb(23 53 31 / .55), 0 0 0 1px rgb(23 53 31 / .08); transition: rotate 700ms var(--spring); }
