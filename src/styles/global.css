@@ -92,6 +92,10 @@ a { color: inherit; }
 html[data-calm] { scroll-behavior: auto; }
 html[data-calm] *, html[data-calm] *::before, html[data-calm] *::after { animation: none !important; transition-duration: 0ms !important; }
 
+/* out of view (scripts/pause-offscreen.ts): looping animations hold still until the block comes back */
+[data-offscreen], [data-offscreen]::before, [data-offscreen]::after,
+[data-offscreen] *, [data-offscreen] *::before, [data-offscreen] *::after { animation-play-state: paused !important; }
+
 /* wind: leaves and blooms rock slowly and out of step, so the page never moves in lockstep */
 .sway { transform-box: fill-box; transform-origin: 0% 50%; animation: sway var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate; }
 .breathe { animation: breathe 5.5s ease-in-out var(--d, 0s) infinite alternate; }

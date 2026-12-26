@@ -36,7 +36,7 @@ Access is currently checked only in the browser. It must be enforced by the back
 
 ## Tech stack
 
-- [Astro 5](https://astro.build), static output
+- [Astro 7](https://astro.build), static output
 - TypeScript and plain CSS
 - [GSAP](https://gsap.com) for animation
 - Hand-coded SVG illustrations and self-hosted fonts
@@ -44,7 +44,7 @@ Access is currently checked only in the browser. It must be enforced by the back
 
 ## Getting started
 
-Requires Node.js 20 or later.
+Requires Node.js 22.23.4 or later.
 
 ```bash
 npm install

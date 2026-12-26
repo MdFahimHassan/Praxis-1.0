@@ -176,6 +176,7 @@
     ctx.setTransform(R, 0, 0, R, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const top = heroBottom - view; // the hero has its own petals
+    if (top >= h) { requestAnimationFrame(fall); return; } // the hero fills the screen: nothing to move or draw
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, Math.max(0, top), w, h); // never paint into the hero's area
