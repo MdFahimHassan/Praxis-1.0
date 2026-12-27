@@ -7,12 +7,23 @@ const coils = [[-68, 21], [-53, 36], [-37, 48], [-20, 57], [-2, 62], [16, 63], [
 const H = 19;
 const coil = (y: number, w: number) =>
   `M${-w} ${y + 10}C${-w} ${y + 2} ${-w * .7} ${y} 0 ${y}S${w} ${y + 2} ${w} ${y + 10}C${w} ${y + 17} ${w * .7} ${y + H + 2} 0 ${y + H + 2}S${-w} ${y + 17} ${-w} ${y + 10}Z`;
+// stitches wrap the straw: closer and more slanted towards the sides, so each coil reads as round
+const stitches = (w: number) => {
+  const count = Math.round(w / 5.5);
+  return Array.from({ length: count }, (_, i) => {
+    const a = ((i + .5) / count - .5) * 2.7;
+    return { x: Math.sin(a) * w * .98, lean: Math.sin(a) * 4, dip: Math.cos(a) * 2 };
+  });
+};
 ---
 <svg class="art" viewBox="-110 -105 220 200" aria-hidden="true">
   <defs>
-    <radialGradient id="hive-straw" cx=".36" cy=".26" r=".82">
-      <stop offset="0" stop-color="#FFDF8E"/><stop offset=".42" stop-color="#EEAE3C"/><stop offset=".8" stop-color="#C27A1C"/><stop offset="1" stop-color="#8A500F"/>
+    <radialGradient id="hive-straw" cx=".36" cy=".24" r=".84">
+      <stop offset="0" stop-color="#FFE29A"/><stop offset=".42" stop-color="#EEAE3C"/><stop offset=".8" stop-color="#C27A1C"/><stop offset="1" stop-color="#8A500F"/>
     </radialGradient>
+    <linearGradient id="hive-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5A3208" stop-opacity=".18"/><stop offset=".3" stop-color="#FFF3C4" stop-opacity=".1"/><stop offset=".62" stop-color="#5A3208" stop-opacity="0"/><stop offset="1" stop-color="#5A3208" stop-opacity=".36"/>
+    </linearGradient>
     <radialGradient id="hive-dark" cx=".5" cy=".62" r=".7">
       <stop offset="0" stop-color="#140B03"/><stop offset=".7" stop-color="#2A1A0A"/><stop offset="1" stop-color="#5A3811"/>
     </radialGradient>
@@ -20,27 +31,37 @@ const coil = (y: number, w: number) =>
   </defs>
   <circle r="92" fill="#F4B6C2" fill-opacity=".45"/>
   <Limb b={[-102, -76, -48, -96, 36, -68, 100, -92]} w0={13} w1={4} wobble={1.4} seed={5} kind="root"/>
+  <path d="M-88 -80q18-7 34-5M-40 -87q14-3 24 1M28 -80q20 0 36-6" fill="none" stroke="#4A3018" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round"/>
   <g transform="translate(-60 -84) rotate(150)"><g class="sway" style="--d:-.6s;--t:3.8s"><use href="#k-leaf" y="-17" width="58" height="34" color="#4C8C3F"/></g></g>
   <g transform="translate(44 -81) rotate(28)"><g class="sway" style="--d:-2s;--t:4.4s"><use href="#k-leaf" y="-18" width="60" height="36" color="#6FA354"/></g></g>
   <g transform="translate(78 -87) rotate(-38)"><g class="sway" style="--d:-1.3s;--t:3.4s"><use href="#k-leaf" y="-12" width="40" height="24" color="#4C8C3F"/></g></g>
 
-  <path d="M-10 -66C-12 -80-8 -90 0 -89S9 -80 8 -66" fill="none" stroke="#7A5634" stroke-width="4" stroke-linecap="round"/>
-  <path d="M-9 -68C-11 -79-7 -87 0 -87" fill="none" stroke="#C9A474" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M-10 -66C-12 -80-8 -90 0 -89S9 -80 8 -66" fill="none" stroke="#7A5634" stroke-width="4.500" stroke-linecap="round"/>
+  <path d="M-10 -66C-12 -80-8 -90 0 -89S9 -80 8 -66" fill="none" stroke="#C9A474" stroke-width="2.6" stroke-dasharray="2 3"/>
+  <path d="M-7 -87q7 5 14 0M-7 -84q7 5 14 0" fill="none" stroke="#8A6038" stroke-width="2" stroke-linecap="round"/>
 
   {[...coils].reverse().map(([y, w]) => (
     <g>
-      <path d={coil(y, w)} fill="url(#hive-straw)" stroke="#7A460C" stroke-opacity=".55" stroke-width=".8"/>
-      <path d={`M${-w + 6} ${y + 6}Q0 ${y + 1} ${w - 6} ${y + 6}`} fill="none" stroke="#FFF0BC" stroke-opacity=".65" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="11 4 5 6"/>
-      <path d={`M${-w + 3} ${y + 12}Q0 ${y + 10} ${w - 3} ${y + 12}`} fill="none" stroke="#8A500F" stroke-opacity=".38" stroke-width=".9" stroke-linecap="round" stroke-dasharray="7 5 13 4"/>
-      {Array.from({ length: Math.floor(w / 9) }, (_, i) => {
-        const x = -w + 12 + i * ((2 * w - 24) / Math.max(1, Math.floor(w / 9) - 1));
-        return <path d={`M${x} ${y + 3}q4 7 1 15`} fill="none" stroke="#7A460C" stroke-opacity=".26" stroke-width="1.1" stroke-linecap="round"/>;
-      })}
+      <path d={coil(y + 2.5, w)} fill="#5A3208" fill-opacity=".3"/>
+      <path d={coil(y, w)} fill="url(#hive-straw)"/>
+      <path d={coil(y, w)} fill="url(#hive-side)" stroke="#7A460C" stroke-opacity=".65" stroke-width=".8"/>
+      {[5, 9, 13.500].map((o, k) => (
+        <path d={`M${-w + 3} ${y + o}Q0 ${y + o - 5 + k * 2} ${w - 3} ${y + o}`} fill="none" stroke={k === 1 ? '#FFE9A8' : '#8A500F'} stroke-opacity={k === 1 ? .5 : .3} stroke-width=".7" stroke-linecap="round" stroke-dasharray={k === 1 ? '13 3 6 4' : '8 3 15 5'}/>
+      ))}
+      {stitches(w).map((t) => (
+        <g fill="none" stroke-linecap="round">
+          <path d={`M${t.x} ${y + 3 + t.dip * .3}q${t.lean + 2} 7 ${t.lean * .4} ${13 + t.dip}`} stroke="#7A460C" stroke-opacity=".42" stroke-width="1.5"/>
+          <path d={`M${t.x + 1.4} ${y + 3.500 + t.dip * .3}q${t.lean + 2} 7 ${t.lean * .4} ${12 + t.dip}`} stroke="#FFE9A8" stroke-opacity=".5" stroke-width=".7"/>
+        </g>
+      ))}
+      <path d={`M${-w * .78} ${y + 6}Q${-w * .5} ${y + 1.500} ${-w * .12} ${y + 2}`} fill="none" stroke="#FFF6D2" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round"/>
     </g>
   ))}
+  <path d="M-30 -55l-6-5M41 -36l8-3M-58 8l-8 1M60 30l7 4M-49 58l-6 5" fill="none" stroke="#C27A1C" stroke-width=".9" stroke-linecap="round"/>
 
-  <ellipse cx="0" cy="34" rx="17.500" ry="16" fill="#8A500F"/>
-  <ellipse cx="0" cy="34" rx="17.500" ry="16" fill="none" stroke="#F6C35A" stroke-opacity=".8" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <ellipse cx="0" cy="35.500" rx="19" ry="17.500" fill="#5A3208" fill-opacity=".35"/>
+  <ellipse cx="0" cy="34" rx="18" ry="16.500" fill="url(#hive-straw)" stroke="#7A460C" stroke-width=".8"/>
+  <ellipse cx="0" cy="34" rx="16" ry="14.500" fill="none" stroke="#7A460C" stroke-opacity=".6" stroke-width="3" stroke-dasharray="1.200 3.400"/>
   <ellipse data-hive-hole cx="0" cy="34" rx="14" ry="12.5" fill="url(#hive-dark)"/>
 
   <g class="hive-peek" clip-path="url(#hive-hole)">
@@ -53,9 +74,11 @@ const coil = (y: number, w: number) =>
     </g>
   </g>
 
-  <path d="M-20 47q20 5 40 0l-3 6q-17 4-34 0z" fill="#8A6038" stroke="#5A3C1E" stroke-width=".8" stroke-linejoin="round"/>
-  <path d="M-17 48.500q17 3.500 34 0" fill="none" stroke="#D2AD7C" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M-21 47q21 5 42 0l-3 7q-18 4.500-36 0z" fill="#8A6038" stroke="#5A3C1E" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M-18 48.500q18 3.500 36 0" fill="none" stroke="#D2AD7C" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M-14 52q8 1.500 15 1M6 52.500q4 0 8-1" fill="none" stroke="#5A3C1E" stroke-opacity=".7" stroke-width=".7" stroke-linecap="round"/>
   <path d="M35 49c0 6-1 9 1 13a4.200 4.200 0 1 0 7-1c-1-4-2-8-1-13z" fill="#F2A51F" stroke="#B8650C" stroke-width=".7"/>
+  <path d="M37 52v8" fill="none" stroke="#FFE29A" stroke-width="1.1" stroke-linecap="round"/>
   <circle cx="38" cy="63" r="1.300" fill="#FFF2C0"/>
 </svg>
 <style>
