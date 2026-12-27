@@ -123,7 +123,11 @@ html.bz-on:not(.bz-out) .bz-bee { opacity: 1; }
 html.bz-on:not(.bz-out):not(.bz-native) .bz-dot { opacity: 1; }
 html.bz-native .bz-bee { opacity: .4; }
 html.intro-on .bz-bee, html.intro-on .bz-dot, html.gust-in .bz-bee, html.gust-in .bz-dot, html:has(.gust) .bz-bee, html:has(.gust) .bz-dot { opacity: 0 !important; }
-.bz-bee { filter: drop-shadow(0 3px 3px rgb(23 53 31 / .25)); }
+.bz-bee { filter: drop-shadow(0 3px 3px rgb(23 53 31 / .25)); transform-origin: 20px 16px; }
+/* leaving the hero's hive: visible before the mouse has moved, wings folded while still inside */
+html:not(.intro-on):not(.gust-in) .bz-bee:is(.in-hive, .free) { opacity: 1; }
+.bz-bee.in-hive { transition: none; filter: none; }
+.bz-bee.resting .wg { animation: none; transform: scaleY(.55); }
 .bz-flip { width: 40px; height: 40px; transition: transform 180ms var(--ease-out); }
 .bz-flip svg { display: block; overflow: visible; }
 .bz-bee .wg { transform-box: fill-box; transform-origin: 50% 100%; animation: bz-flap var(--flap, .14s) ease-in-out infinite alternate; }

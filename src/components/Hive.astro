@@ -1,0 +1,69 @@
+---
+// The hero's hive: a straw skep hanging from a branch. The cursor bee starts inside it (src/scripts/cursor.ts finds
+// the entrance through data-hive-hole). Where there is no cursor bee (touch, reduced motion) a still bee peeks out instead.
+import Limb from './Limb.astro';
+// straw coils, top to bottom: [top edge, half width]
+const coils = [[-68, 21], [-53, 36], [-37, 48], [-20, 57], [-2, 62], [16, 63], [34, 58], [51, 46]];
+const H = 19;
+const coil = (y: number, w: number) =>
+  `M${-w} ${y + 10}C${-w} ${y + 2} ${-w * .7} ${y} 0 ${y}S${w} ${y + 2} ${w} ${y + 10}C${w} ${y + 17} ${w * .7} ${y + H + 2} 0 ${y + H + 2}S${-w} ${y + 17} ${-w} ${y + 10}Z`;
+---
+<svg class="art" viewBox="-110 -105 220 200" aria-hidden="true">
+  <defs>
+    <radialGradient id="hive-straw" cx=".36" cy=".26" r=".82">
+      <stop offset="0" stop-color="#FFDF8E"/><stop offset=".42" stop-color="#EEAE3C"/><stop offset=".8" stop-color="#C27A1C"/><stop offset="1" stop-color="#8A500F"/>
+    </radialGradient>
+    <radialGradient id="hive-dark" cx=".5" cy=".62" r=".7">
+      <stop offset="0" stop-color="#140B03"/><stop offset=".7" stop-color="#2A1A0A"/><stop offset="1" stop-color="#5A3811"/>
+    </radialGradient>
+    <clipPath id="hive-hole"><ellipse cx="0" cy="34" rx="14" ry="12.5"/></clipPath>
+  </defs>
+  <circle r="92" fill="#F4B6C2" fill-opacity=".45"/>
+  <Limb b={[-102, -76, -48, -96, 36, -68, 100, -92]} w0={13} w1={4} wobble={1.4} seed={5} kind="root"/>
+  <g transform="translate(-60 -84) rotate(150)"><g class="sway" style="--d:-.6s;--t:3.8s"><use href="#k-leaf" y="-17" width="58" height="34" color="#4C8C3F"/></g></g>
+  <g transform="translate(44 -81) rotate(28)"><g class="sway" style="--d:-2s;--t:4.4s"><use href="#k-leaf" y="-18" width="60" height="36" color="#6FA354"/></g></g>
+  <g transform="translate(78 -87) rotate(-38)"><g class="sway" style="--d:-1.3s;--t:3.4s"><use href="#k-leaf" y="-12" width="40" height="24" color="#4C8C3F"/></g></g>
+
+  <path d="M-10 -66C-12 -80-8 -90 0 -89S9 -80 8 -66" fill="none" stroke="#7A5634" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-9 -68C-11 -79-7 -87 0 -87" fill="none" stroke="#C9A474" stroke-width="1.2" stroke-linecap="round"/>
+
+  {[...coils].reverse().map(([y, w]) => (
+    <g>
+      <path d={coil(y, w)} fill="url(#hive-straw)" stroke="#7A460C" stroke-opacity=".55" stroke-width=".8"/>
+      <path d={`M${-w + 6} ${y + 6}Q0 ${y + 1} ${w - 6} ${y + 6}`} fill="none" stroke="#FFF0BC" stroke-opacity=".65" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="11 4 5 6"/>
+      <path d={`M${-w + 3} ${y + 12}Q0 ${y + 10} ${w - 3} ${y + 12}`} fill="none" stroke="#8A500F" stroke-opacity=".38" stroke-width=".9" stroke-linecap="round" stroke-dasharray="7 5 13 4"/>
+      {Array.from({ length: Math.floor(w / 9) }, (_, i) => {
+        const x = -w + 12 + i * ((2 * w - 24) / Math.max(1, Math.floor(w / 9) - 1));
+        return <path d={`M${x} ${y + 3}q4 7 1 15`} fill="none" stroke="#7A460C" stroke-opacity=".26" stroke-width="1.1" stroke-linecap="round"/>;
+      })}
+    </g>
+  ))}
+
+  <ellipse cx="0" cy="34" rx="17.500" ry="16" fill="#8A500F"/>
+  <ellipse cx="0" cy="34" rx="17.500" ry="16" fill="none" stroke="#F6C35A" stroke-opacity=".8" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <ellipse data-hive-hole cx="0" cy="34" rx="14" ry="12.5" fill="url(#hive-dark)"/>
+
+  <g class="hive-peek" clip-path="url(#hive-hole)">
+    <g class="hive-head">
+      <ellipse cx="-8" cy="37" rx="10" ry="8" fill="#F2A51F"/>
+      <path d="M-9 29v16" stroke="#2A1A0E" stroke-width="3.500"/>
+      <circle cx="2" cy="36" r="6.500" fill="#2A2218"/>
+      <circle cx="4" cy="34" r="1.700" fill="#FBFCF5"/>
+      <path d="M4 30q1-5 6-5M6 32q4-3 7-1" fill="none" stroke="#C9A474" stroke-width=".9" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <path d="M-20 47q20 5 40 0l-3 6q-17 4-34 0z" fill="#8A6038" stroke="#5A3C1E" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M-17 48.500q17 3.500 34 0" fill="none" stroke="#D2AD7C" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M35 49c0 6-1 9 1 13a4.200 4.200 0 1 0 7-1c-1-4-2-8-1-13z" fill="#F2A51F" stroke="#B8650C" stroke-width=".7"/>
+  <circle cx="38" cy="63" r="1.300" fill="#FFF2C0"/>
+</svg>
+<style>
+  .hive-head { animation: peek 7s ease-in-out infinite; }
+  @keyframes peek { 0%, 12%, 88%, 100% { transform: translateX(-20px); } 30%, 70% { transform: translateX(0); } }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-calm])) .hive-peek { display: none; }
+  }
+  :global(html[data-calm]) .hive-head { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .hive-head { animation: none; } }
+</style>
